@@ -30,8 +30,8 @@ Unity の画面の名前は、バージョンによって少し違うことが�
 3. **Unity Hub** を Unity の公式サイト（https://unity.com/download ）の「Download for Windows」から入れて、Unity のアカウントでサインインします。
    ライセンスは、無料の Unity Personal で始められます。
 
-4. Unity Hub の「Installs」→「Install Editor」で、**Unity 6 の LTS 版**を入れます。
-   LTS と表示されているもののうち、一番新しいものを選んでください。
+4. Unity Hub の「Installs」→「Install Editor」で、**Unity 6.3 LTS（`6000.3.30f1`）**を入れます。このプロジェクトで使うと決めたバージョンです（[`decisions.md`](decisions.md) の D-30）。
+   すでに入れてあれば、この手順は飛ばします。Mac で iOS 版を作るときも、同じ番号のものを入れます。
    入れるときに、次のモジュールにチェックを入れます。
 
    - **Android Build Support**
@@ -47,7 +47,7 @@ Unity の画面の名前は、バージョンによって少し違うことが�
 > 見た目の試作（V-3）は、本番とは別の Unity プロジェクトで行います。作り方は [`../prototypes/v3_visuals/README.md`](../prototypes/v3_visuals/README.md) にあります。
 
 1. Unity Hub の「Projects」→「New project」を開きます。
-2. 上の「Editor Version」で、1-4 で入れた Unity 6 LTS を選びます。
+2. 上の「Editor Version」で、1-4 で入れた Unity 6.3 LTS（`6000.3.30f1`）を選びます。
 3. テンプレートは **「Universal 3D」** を選びます（3D 用の URP のテンプレートです）。
    遊びは平面の上で行いますが、キャラクターを浮き上がって見せたり、スキルの発動時に立体的に見せたりするために、3D のテンプレートを使います（[`decisions.md`](decisions.md) の D-13）。
 4. 次のように入力します。

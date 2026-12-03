@@ -10,7 +10,7 @@ iOS 版を作るときに作り直しが起きないように、Android 版の�
 
 ### 1-1. Unity のバージョンを固定する
 
-- Unity 6 の LTS 版（長期サポート版）を使います。
+- Unity 6 の LTS 版（長期サポート版）を使います。今は Unity 6.3 LTS（`6000.3.30f1`）です（[`decisions.md`](decisions.md) の D-30）。
 - 使うバージョンは `CutyPanic/ProjectSettings/ProjectVersion.txt` に記録され、リポジトリに入ります。
 - バージョンを上げるときは、相談してから上げます。上げたら `decisions.md` に記録します。
 

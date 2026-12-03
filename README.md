@@ -17,7 +17,7 @@
 - 残りの検証は、Unity での見た目（V-3）、組み合わせの強さの釣り合い（V-6）、敵の動きの部品（V-7）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。
   V-3 の試作は、あなたの PC の Unity で動きました（[`prototypes/v3_visuals/README.md`](prototypes/v3_visuals/README.md)）。使う Unity は Unity 6.3 LTS にしました（D-30）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。
 - 機械学習（V-5）の実験と試作の結果から、敵の動きはルールで動く部品として作り、機械学習は、まず開発の道具として使うことにしました（D-29、[`prototypes/v5_ml/README.md`](prototypes/v5_ml/README.md)）。
-- 敵の動きの部品の案（[`docs/enemy_parts.md`](docs/enemy_parts.md)）のうち11個を、ブラウザで動く試作（V-7）に入れました。組み合わせて触ってから、何を用意するかを決めます（U-32、[`prototypes/v7_enemy_parts/README.md`](prototypes/v7_enemy_parts/README.md)）。
+- 敵の動きの部品の案（[`docs/enemy_parts.md`](docs/enemy_parts.md)）のうち11個を、ブラウザで動く試作（V-7）に入れました。触った結果を受けて、新しい逃げ方、攻撃の型、緩急、1体で動きを切り替える敵を足した第2版を作りました。第2版を触ってから、何を用意するかを決めます（U-32、U-34、[`prototypes/v7_enemy_parts/README.md`](prototypes/v7_enemy_parts/README.md)）。敵のほうからぶつかってきたときは、衝突カウントは増えるが、敵にダメージは入らない、という決まりにしました（D-32）。
 - Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
 
 ## 資料

@@ -191,6 +191,11 @@ tbody th { font-weight: 800; }
 .slot-card legend { color: var(--ink); }
 .table-wrap td.wrap, .table-wrap th.wrap { white-space: normal; min-width: 9em; }
 .table-wrap small { display: block; font-weight: 700; color: var(--ink-soft); }
+#ov-result .table-wrap th.wrap { min-width: 7em; }
+.pill .new { font-size: 0.66rem; font-weight: 800; color: var(--accent); }
+.tips { padding: 10px 12px; border-radius: 12px; background: var(--page); font-size: 0.8rem; line-height: 1.55; }
+.tips b { font-weight: 800; }
+.tips ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .chip.nudge { animation: none; }
@@ -246,22 +251,35 @@ tbody th { font-weight: 800; }
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <h2 id="help-title">cutyPanic 敵の部品の試作</h2>
-    <p class="lead">敵の動きを、差し替えられる部品で作った試作です。上の「敵」のボタンで、敵の顔ぶれを選んだり、敵ごとに部品を組み合わせたりできます。本番には使わない、捨てる前提の試作です。</p>
-    <p class="note">敵1体の動きは、ふだんの動き（1つ）、反応（0〜2つ）、大技（0〜2つ）の組み合わせです。部品の案は、リポジトリの docs/enemy_parts.md にあります。玉とぷに、4つの操作、中身の変化は、V-4 の試作と同じです。</p>
-    <h3>確かめてほしいこと（V-7）</h3>
+    <p class="lead">敵の動きを、差し替えられる部品で作った試作の第2版です。上の「敵」のボタンで、敵の顔ぶれを選んだり、敵ごとに部品を組み合わせたりできます。本番には使わない、捨てる前提の試作です。</p>
+    <p class="note">敵1体の動きは、ふだんの動き（1〜3つ）、反応（0〜2つ）、大技（0〜2つ）の組み合わせです。敵ごとに、速さ、攻撃の型、緩急も変えられます。部品の案は、リポジトリの docs/enemy_parts.md にあります。玉とぷに、4つの操作、中身の変化は、V-4 の試作と同じです。</p>
+    <h3>第2版で足したもの</h3>
+    <ul class="rules">
+      <li><b>新しい逃げ方</b>：広いところへ、ジグザグ、隠れる（顔ぶれ「逃げ方いろいろ」。3体とも速さ1.25倍）</li>
+      <li><b>攻撃の型</b>：重い一撃（攻撃力を上げて、攻撃までの回数を長く）と、小刻み（攻撃力を下げて、攻撃までの回数をとても短く）（顔ぶれ「攻撃の型くらべ」）</li>
+      <li><b>動きの切り替え</b>：ふだんの動きを2つ以上選ぶと、数秒ごとに別の動きに変わります（顔ぶれ「気まぐれ」）</li>
+      <li><b>緩急</b>：ふつう → ゆっくり → 縮む → 急に速く、をくり返します</li>
+      <li><b>逃げるボスと体当たり</b>：ボスが逃げ回り、体当たりの敵が邪魔をします。ボスを倒したらクリア</li>
+      <li><b>敵ごとの速さ</b>と、<b>つまみの説明</b>（「敵」の画面）、<b>攻略法</b>（「敵」の画面で、選んだ部品の攻略法が出ます）</li>
+    </ul>
+    <h3>確かめてほしいこと（第2版）</h3>
     <ol class="checks">
-      <li><b>面白さ</b>：面白い部品や組み合わせはどれか。つまらない部品はどれか</li>
-      <li><b>読みやすさ</b>：敵が次に何をするか、動きや予兆から分かるか（「敵」の画面で、動きの目印を消しても分かるか）</li>
-      <li><b>攻略法</b>：下に書いた攻略法に、自分で気づけるか。試すと当てられるか</li>
-      <li><b>つまみ</b>：敵の速さ、よける距離、よけたあとの待ち、予兆の長さは、どのくらいがよいか</li>
-      <li><b>足りない部品</b>：ほしい動きや、要らない部品はあるか</li>
+      <li><b>逃げる敵</b>：新しい逃げ方や、速くした逃げる敵は、まだ簡単すぎるか</li>
+      <li><b>攻撃の型</b>：重い一撃と小刻みで、手応えや難しさがどう変わるか</li>
+      <li><b>気まぐれ</b>：1体がいろいろな動きに切り替える敵は面白いか。読めなさすぎないか。切り替えの合図（止まって金色の輪が回り、頭の上に次の動きの名前が出る）は分かるか</li>
+      <li><b>緩急</b>：緩急のある動きは面白いか。縮んだら急に速くなる、という合図は分かるか</li>
+      <li><b>組み合わせ</b>：逃げるボスと、邪魔をする体当たりの敵の組み合わせはどうか</li>
+      <li><b>つまみ</b>：「敵」の画面の説明を読んで、つまみが何を変えるか分かるか</li>
     </ol>
-    <h3>ふだんの動き（1体に1つ）</h3>
+    <h3>ふだんの動き（1体に1〜3つ。2つ以上なら切り替える）</h3>
     <dl class="ops-list parts-list">
       <div><dt>うろうろ</dt><dd>ときどき、向きと速さをでたらめに変えます。<b>攻略法</b>：向きを変えた直後を狙う</dd></div>
       <div><dt>巡回</dt><dd>決まった道（円、往復、8の字）を、決まった速さでまわります。<b>攻略法</b>：通る場所に、先にユニットを送る</dd></div>
       <div><dt>壁ぞい</dt><dd>盤面の外側を、壁にそってまわります。<b>攻略法</b>：壁の跳ね返りを使う。「引っ張る」で道を描いて当てる</dd></div>
       <div><dt>遠い角へ</dt><dd>ユニットから遠い角へ逃げます（V-5 の手書きの敵）。<b>攻略法</b>：角に追い込む</dd></div>
+      <div><dt>広いところへ（新）</dt><dd>ユニットから遠く、壁からも離れた広い場所へ逃げます。角に追い込まれにくい逃げ方です。<b>攻略法</b>：2方向から挟む（集合や拡散で囲んでから当てる）</dd></div>
+      <div><dt>ジグザグ（新）</dt><dd>いちばん近いユニットから、左右に向きを変えながら逃げます。壁に近づくと内側へ戻ります。<b>攻略法</b>：曲がる瞬間を狙う。拡散で広く当てる</dd></div>
+      <div><dt>隠れる（新）</dt><dd>ほかの敵の後ろ（ユニットから見て反対側）に隠れます。盾になる敵がいないときは、広いところへ逃げます。<b>攻略法</b>：壁の跳ね返りで後ろを狙う。盾になっている敵を先に倒す</dd></div>
       <div><dt>近づく</dt><dd>いちばん近いユニットに寄ってきて、ぶつかると少し下がります。ぶつかられると衝突カウントが増えて、敵の攻撃が早まります。<b>攻略法</b>：寄ってくる道にユニットを置く。ぶつかられないように離れる</dd></div>
       <div><dt>守る</dt><dd>ボスと、ボスにいちばん近いユニットの間に立ちます。ボスがいないときは、HP がいちばん多い敵を守ります。<b>攻略法</b>：回り込む。「拡散」で崩す。壁の跳ね返りでボスを狙う</dd></div>
     </dl>
@@ -276,14 +294,25 @@ tbody th { font-weight: 800; }
       <div><dt>ダッシュ</dt><dd>止まって光り、向きの矢印を出してから、まっすぐ速く動きます。<b>攻略法</b>：止まった先を狙う</dd></div>
       <div><dt>ワープ</dt><dd>行き先に印を出してから、消えて、そこに現れます。現れた場所にユニットがいると、ぶつかったことになります。<b>攻略法</b>：印の場所に、先にユニットを送る</dd></div>
     </dl>
+    <h3>敵ごとに変えられること（第2版）</h3>
+    <dl class="ops-list parts-list">
+      <div><dt>速さ</dt><dd>ゆっくり（0.75倍）、ふつう、速い（1.25倍）、とても速い（1.5倍）。「全体の速さ」に掛けます。</dd></div>
+      <div><dt>攻撃の型</dt><dd>ふつう、重い一撃（攻撃力1.4倍、攻撃までの回数1.5倍）、小刻み（攻撃力0.3倍、攻撃までの回数0.25倍）。ふつうの敵なら、攻撃力50で24回ごと、70で36回ごと、15で6回ごとです。</dd></div>
+      <div><dt>緩急</dt><dd>ふつう → ゆっくり → 縮む → 急に速く（2倍）、をくり返します。<b>攻略法</b>：縮んだら急に速くなる合図。動き出す先を狙う</dd></div>
+      <div><dt>切り替え</dt><dd>ふだんの動きを2つ以上選ぶと、4〜8秒ごとに、別の動きに変わります。変わる前に止まって金色の輪が回り、頭の上に次の動きの名前が出ます。<b>攻略法</b>：止まった瞬間を狙う。次の動きを見てから構える</dd></div>
+    </dl>
     <h3>顔ぶれ（「敵」の画面で選べます）</h3>
     <ul class="rules">
       <li><b>ふつうの敵</b>：うろうろ＋ダッシュが3体（V-4 の敵と同じ動き）</li>
-      <li><b>逃げる敵</b>：遠い角へ＋よけるが3体（V-5 の手書きの敵）</li>
+      <li><b>逃げる敵</b>：遠い角へ＋よけるが3体（V-5 の手書きの敵。第1版のまま）</li>
       <li><b>体当たりの敵</b>：近づく＋ダッシュが3体</li>
       <li><b>見張り</b>：巡回＋攻撃の前の動きが3体（道は円、往復、8の字）</li>
       <li><b>ボスと護衛</b>：ボス（うろうろ＋体力で変わる＋ワープ）と、護衛（守る＋よける）が2体。ボスを倒したらクリア</li>
       <li><b>いろいろ</b>：壁ぞい、遠い角へ＋よける、近づく＋ダッシュが1体ずつ</li>
+      <li><b>逃げ方いろいろ</b>（新）：広いところへ、ジグザグ、隠れるが1体ずつ（どれも、よける付きで、速さ1.25倍）</li>
+      <li><b>攻撃の型くらべ</b>（新）：遠い角へ＋よけるが3体。攻撃の型は、敵1がふつう、敵2が重い一撃、敵3が小刻み</li>
+      <li><b>逃げるボスと体当たり</b>（新）：ボス（広いところへ＋よける。速さ1.25倍）と、体当たりの敵（近づく＋ダッシュ）が2体。ボスを倒したらクリア</li>
+      <li><b>気まぐれ</b>（新。最初はこれ）：3つの動きを切り替える敵が3体。敵1（うろうろ／近づく／ジグザグ＋よける＋ダッシュ）と敵2（広いところへ／近づく／巡回＋ワープ）は緩急つき、敵3（壁ぞい／隠れる／遠い角へ＋攻撃の前の動き＋ダッシュ）は緩急なし</li>
     </ul>
     <h3>操作</h3>
     <dl class="ops-list">
@@ -297,7 +326,7 @@ tbody th { font-weight: 800; }
       <li>クリアの条件は「敵」の画面で選べます（敵を全部倒す、ボスを倒す）。チームHPが0になったらゲームオーバーです。</li>
       <li>戦闘はリアルタイムで進みます。操作のあとには待ち時間があり、指で狙っている間は時間がゆっくり進みます。</li>
       <li>衝突カウントは、ぶつかったときに関係したぷにの数だけ増えます。空の玉と壁は数えません。</li>
-      <li>敵のほうからぶつかってきたとき（ユニットより敵のほうが速く近づいたとき）は、衝突カウントは増えますが、敵にダメージは入りません（V-7 で足した仮の決まり）。</li>
+      <li>敵のほうからぶつかってきたとき（ユニットより敵のほうが速く近づいたとき）は、衝突カウントは増えますが、敵にダメージは入りません。</li>
       <li>敵の右上の数字は「攻撃まであと何回か」です。衝突カウントが増えると減り、0になると攻撃してきます。</li>
       <li>金色の輪はスキルのゲージです。ぷにがぶつかると、そのぷにが最初にいたユニットのゲージが溜まります。満タンになったら下のボタンで使えます。</li>
       <li>強くぶつかると、玉の中身が変わります（飛び出し、融合、入れ替え、割れる、合体。V-4 で確かめた仕組み）。設定で、起きやすさを変えたり、起きないようにしたりできます。</li>
@@ -386,7 +415,7 @@ tbody th { font-weight: 800; }
 <div class="overlay" id="ov-enemies" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="enemies-title">
     <h2 id="enemies-title">敵の動き</h2>
-    <p class="note">顔ぶれを選ぶと、下の「敵ごとの部品」に入ります。そこから部品を変えることもできます。顔ぶれ、部品、クリアの条件を変えると、閉じたときにやり直しになります。つまみと表示は、すぐに変わります。</p>
+    <p class="note">顔ぶれを選ぶと、下の「敵ごとの部品」に入ります。そこから部品を変えることもできます。顔ぶれ、敵ごとの部品（速さ、攻撃の型、緩急も）、クリアの条件を変えると、閉じたときにやり直しになります。下の「全体のつまみ」と表示は、すぐに変わります。</p>
     <form class="settings" id="enemy-form">
       <fieldset>
         <legend>顔ぶれ</legend>
@@ -411,7 +440,8 @@ tbody th { font-weight: 800; }
             <div class="pills" id="body-pills"></div>
           </fieldset>
           <fieldset id="fs-base">
-            <legend>ふだんの動き（1つ）</legend>
+            <legend>ふだんの動き（3つまで）</legend>
+            <p class="note">2つ以上選ぶと、4〜8秒ごとに、別の動きに切り替えます。切り替える前に止まって、頭の上に次の動きの名前を出します。</p>
             <div class="pills" id="base-pills"></div>
           </fieldset>
           <fieldset id="fs-route">
@@ -430,28 +460,47 @@ tbody th { font-weight: 800; }
             <legend>大技（2つまで）</legend>
             <div class="pills" id="special-pills"></div>
           </fieldset>
+          <fieldset id="fs-sspeed">
+            <legend>この敵の速さ</legend>
+            <div class="pills" id="sspeed-pills"></div>
+          </fieldset>
+          <fieldset id="fs-attack">
+            <legend>攻撃の型</legend>
+            <div class="pills" id="attack-pills"></div>
+            <p class="note" id="attack-note"></p>
+          </fieldset>
+          <fieldset id="fs-tempo">
+            <legend>緩急</legend>
+            <label class="check"><input type="checkbox" id="opt-tempo">緩急をつける（ふつう → ゆっくり → 縮む → 急に速く）</label>
+          </fieldset>
+          <div class="tips" id="tips"></div>
         </div>
       </fieldset>
+      <h3>全体のつまみ（すべての敵に効きます。すぐに変わります）</h3>
       <fieldset>
-        <legend>敵の速さ（難しさのつまみ）</legend>
+        <legend>全体の速さ</legend>
+        <p class="note">すべての敵の速さを、まとめて変えます（敵ごとの速さに掛けます）。遅くするほど、当てやすくなります。</p>
         <div class="pills" id="speed-pills"></div>
       </fieldset>
       <fieldset>
-        <legend>よける距離（当たりそうと見なす近さ）</legend>
+        <legend>よけ始める近さ</legend>
+        <p class="note">「よける」を持つ敵だけに効きます。ユニットが敵のこの近さを通りそうになると、よけます。「近い」はかすめるくらいまでよけず、「遠い」は体1つ分ほど離れていてもよけます。</p>
         <div class="pills" id="reach-pills"></div>
       </fieldset>
       <fieldset>
-        <legend>よけたあと、次によけるまでの待ち</legend>
+        <legend>次によけるまでの休み</legend>
+        <p class="note">「よける」を持つ敵だけに効きます。一度よけてから、次によけられるようになるまでの時間です。短いほど続けてよけるので、フェイントが効きにくくなります。</p>
         <div class="pills" id="rest-pills"></div>
       </fieldset>
       <fieldset>
-        <legend>予兆の長さ（ダッシュと怒る。ワープは1.6倍）</legend>
+        <legend>合図（予兆）の長さ</legend>
+        <p class="note">急な動きの前に見せる合図の長さです。ダッシュの前に光る、怒って震える、動きを切り替える前に止まる、の長さで、ワープの印はこの1.6倍の間出ます。長いほど、見てから動けます。</p>
         <div class="pills" id="tele-pills"></div>
       </fieldset>
       <fieldset>
         <legend>表示</legend>
         <label class="check"><input type="checkbox" id="opt-partnames">敵の下に、部品の名前を出す</label>
-        <label class="check"><input type="checkbox" id="opt-marks">動きの目印（巡回の道、向かう角、守る相手、近づく相手）を出す</label>
+        <label class="check"><input type="checkbox" id="opt-marks">動きの目印（巡回の道、向かう場所、守る相手、近づく相手、盾にしている敵）を出す</label>
       </fieldset>
     </form>
     <div class="sheet-actions">
@@ -469,7 +518,7 @@ tbody th { font-weight: 800; }
     <h3>敵ごとの記録</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col" class="l">敵</th><th scope="col">当てた</th><th scope="col">よけた</th><th scope="col">倒した</th></tr></thead>
+        <thead><tr><th scope="col" class="l">敵</th><th scope="col">当てた</th><th scope="col">よけた</th><th scope="col">攻撃<small>ダメージ</small></th><th scope="col">倒した</th></tr></thead>
         <tbody id="result-enemies"></tbody>
       </table>
     </div>
@@ -565,7 +614,7 @@ tbody th { font-weight: 800; }
   };
   // ---- 敵の動きの部品（V-7。docs/enemy_parts.md の5章の11個） ----
   const BODY_LABEL = { normal: 'ふつう', minion: '小さい', boss: 'ボス', none: '出さない' };
-  const BASES = { wander: 'うろうろ', patrol: '巡回', wall: '壁ぞい', corner: '遠い角へ', chase: '近づく', guard: '守る' };
+  const BASES = { wander: 'うろうろ', patrol: '巡回', wall: '壁ぞい', corner: '遠い角へ', open: '広いところへ', zigzag: 'ジグザグ', hide: '隠れる', chase: '近づく', guard: '守る' };
   const REACTIONS = { dodge: 'よける', hp: '体力で変わる', charge: '攻撃の前の動き' };
   const SPECIALS = { dash: 'ダッシュ', warp: 'ワープ' };
   const ROUTES = { circle: '円', line: '往復', eight: '8の字' };
@@ -576,6 +625,29 @@ tbody th { font-weight: 800; }
   const RESTS = [0, 0.5, 1, 2];
   const TELES = [0.3, 0.5, 0.8];
   const MAX_PICK = 2;                              // 反応と大技は、それぞれ2つまで
+  const MAX_BASES = 3;                             // ふだんの動きは3つまで。2つ以上なら、ときどき切り替える（第2版）
+  const SWITCH_EVERY = [4, 8];                     // 動きを切り替える間隔（秒）
+  const SLOT_SPEEDS = [0.75, 1, 1.25, 1.5];        // 敵ごとの速さ（全体の速さに掛ける）
+  const SLOT_SPEED_LABEL = { 0.75: 'ゆっくり（0.75倍）', 1: 'ふつう', 1.25: '速い（1.25倍）', 1.5: 'とても速い（1.5倍）' };
+  const ATTACKS = {                                // 攻撃の型：攻撃力と、攻撃までの回数に掛ける数（第2版）
+    normal: { label: 'ふつう', atk: 1, every: 1 },
+    heavy: { label: '重い一撃', atk: 1.4, every: 1.5 },
+    rapid: { label: '小刻み', atk: 0.3, every: 0.25 },
+  };
+  // 緩急：[速さの倍率, 短いとき, 長いとき（秒）]。ふつう → ゆっくり → 縮む（合図） → 急に速く、をくり返す（第2版）
+  const TEMPO = { cruise: [1, 1.2, 2.6], slow: [0.3, 0.5, 1.0], crouch: [0, 0.25, 0.25], burst: [2.0, 0.35, 0.6] };
+  const TEMPO_NEXT = { cruise: 'slow', slow: 'crouch', crouch: 'burst', burst: 'cruise' };
+  const TEMPO_BURST_MIN = 2.0;                     // 緩急の「急に速く」は、ゆっくり動く部品でも、ふだんの速さのこの倍より遅くしない
+  const OPEN_MARGIN = 70;                          // 広いところへ：壁からこれだけ離れた場所だけを選ぶ
+  // 部品ごとの攻略法（「敵」の画面に出す）
+  const TIPS = {
+    wander: '向きを変えた直後を狙う', patrol: '通る場所に、先にユニットを送る', wall: '壁の跳ね返りを使う。「引っ張る」で道を描いて当てる',
+    corner: '角に追い込む', open: '2方向から挟む（集合や拡散で囲んでから当てる）', zigzag: '曲がる瞬間を狙う。拡散で広く当てる',
+    hide: '壁の跳ね返りで後ろを狙う。盾になっている敵を先に倒す', chase: '寄ってくる道にユニットを置く。ぶつかられないように離れる',
+    guard: '回り込む。拡散で崩す。壁の跳ね返りでボスを狙う', dodge: 'フェイント。1つ目でよけさせて、2つ目で当てる',
+    hp: '変わる前に、一気に削る', charge: '力をためている間に集中して当てる', dash: '止まった先を狙う', warp: '印の場所に、先にユニットを送る',
+    tempo: '縮んだら、急に速くなる合図。動き出す先を狙う', switch: '止まって次の動きの名前が出たら、切り替わる合図。止まった瞬間を狙う',
+  };
   const DASH_MUL = 2.6, DASH_TIME = 0.6;           // ダッシュ：ふだんの速さの何倍で、何秒動くか（V-4 と同じ）
   const DODGE_MUL = 2.4, DODGE_TIME = 0.32;        // よける：ふだんの速さの何倍で、何秒動くか
   const DODGE_MIN_SPEED = 200, DODGE_HORIZON = 0.8;   // この速さより速く、この秒数のうちに近くを通るユニットをよける（V-5 と同じ）
@@ -585,7 +657,8 @@ tbody th { font-weight: 800; }
   const PUSH_SPEED = 45;                           // 近づく：ユニットを押しのけるときの速さ（衝突として数える 90 より遅い）
   const SPECIAL_FIRST = [2.5, 5], SPECIAL_EVERY = [6, 10];   // 大技を使う間隔（秒）
   const own = (table, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
-  const slotDef = (body, base, reactions, specials, extra) => ({ body, base, reactions, specials, route: 'circle', hpTo: 'chase', ...extra });
+  const toNum = (v) => ((typeof v === 'number' || typeof v === 'string') && v !== '' ? Number(v) : NaN);
+  const slotDef = (body, bases, reactions, specials, extra) => ({ body, bases: [].concat(bases), reactions, specials, route: 'circle', hpTo: 'chase', speed: 1, attack: 'normal', tempo: false, ...extra });
   const PRESETS = [
     { id: 'wander', name: 'ふつうの敵', win: 'all', slots: [0, 1, 2].map(() => slotDef('normal', 'wander', [], ['dash'])) },
     { id: 'flee', name: '逃げる敵', win: 'all', slots: [0, 1, 2].map(() => slotDef('normal', 'corner', ['dodge'], [])) },
@@ -593,12 +666,21 @@ tbody th { font-weight: 800; }
     { id: 'patrol', name: '見張り', win: 'all', slots: ['circle', 'line', 'eight'].map((route) => slotDef('normal', 'patrol', ['charge'], [], { route })) },
     { id: 'boss', name: 'ボスと護衛', win: 'boss', slots: [slotDef('boss', 'wander', ['hp'], ['warp']), slotDef('minion', 'guard', ['dodge'], []), slotDef('minion', 'guard', ['dodge'], [])] },
     { id: 'mix', name: 'いろいろ', win: 'all', slots: [slotDef('normal', 'wall', [], []), slotDef('normal', 'corner', ['dodge'], []), slotDef('normal', 'chase', [], ['dash'])] },
+    // 第2版で足した顔ぶれ（V-7 を触った感想から）
+    { id: 'flee2', name: '逃げ方いろいろ', win: 'all', isNew: true, slots: ['open', 'zigzag', 'hide'].map((b) => slotDef('normal', b, ['dodge'], [], { speed: 1.25 })) },
+    { id: 'atk', name: '攻撃の型くらべ', win: 'all', isNew: true, slots: ['normal', 'heavy', 'rapid'].map((attack) => slotDef('normal', 'corner', ['dodge'], [], { attack })) },
+    { id: 'runboss', name: '逃げるボスと体当たり', win: 'boss', isNew: true, slots: [slotDef('boss', 'open', ['dodge'], [], { speed: 1.25 }), slotDef('minion', 'chase', [], ['dash']), slotDef('minion', 'chase', [], ['dash'])] },
+    { id: 'whim', name: '気まぐれ', win: 'all', isNew: true, slots: [
+      slotDef('normal', ['wander', 'chase', 'zigzag'], ['dodge'], ['dash'], { tempo: true }),
+      slotDef('normal', ['open', 'chase', 'patrol'], [], ['warp'], { tempo: true }),
+      slotDef('normal', ['wall', 'hide', 'corner'], ['charge'], ['dash']),
+    ] },
   ];
   const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
   const copy = (o) => JSON.parse(JSON.stringify(o));
   const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 6, reenter: true, eventText: true, capNum: true,
-    lineup: copy(presetById('mix').slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: true, marks: true };
-  const STORE_KEY = 'cutypanic-proto-v7';
+    lineup: copy(presetById('whim').slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: true, marks: true };
+  const STORE_KEY = 'cutypanic-proto-v7-2';   // 第2版。部品の持ち方が変わったので、第1版とは別に保存する
 
   // ---- 画面の部品 ----
   const $ = (id) => document.getElementById(id);
@@ -658,17 +740,22 @@ tbody th { font-weight: 800; }
     const o = slotDef('normal', 'wander', [], []);
     if (!x || typeof x !== 'object') return o;
     if (own(BODY_LABEL, x.body)) o.body = x.body;
-    if (own(BASES, x.base)) o.base = x.base;
-    const pick = (list, table) => (Array.isArray(list) ? list.filter((v, i) => own(table, v) && list.indexOf(v) === i).slice(0, MAX_PICK) : []);
-    o.reactions = pick(x.reactions, REACTIONS);
-    o.specials = pick(x.specials, SPECIALS);
+    const pick = (list, table, max) => (Array.isArray(list) ? list.filter((v, i) => own(table, v) && list.indexOf(v) === i).slice(0, max) : []);
+    const bases = pick(Array.isArray(x.bases) ? x.bases : [x.base], BASES, MAX_BASES);
+    if (bases.length) o.bases = bases;
+    o.reactions = pick(x.reactions, REACTIONS, MAX_PICK);
+    o.specials = pick(x.specials, SPECIALS, MAX_PICK);
     if (own(ROUTES, x.route)) o.route = x.route;
     if (own(HP_TO, x.hpTo)) o.hpTo = x.hpTo;
+    if (SLOT_SPEEDS.includes(toNum(x.speed))) o.speed = toNum(x.speed);
+    if (own(ATTACKS, x.attack)) o.attack = x.attack;
+    if (typeof x.tempo === 'boolean') o.tempo = x.tempo;
     return o;
   }
   const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
-  const sameSlot = (a, b) => a.body === b.body && (a.body === 'none' || (a.base === b.base && sameSet(a.reactions, b.reactions) && sameSet(a.specials, b.specials)
-    && (a.base !== 'patrol' || a.route === b.route) && (!a.reactions.includes('hp') || a.hpTo === b.hpTo)));
+  const sameSlot = (a, b) => a.body === b.body && (a.body === 'none' || (sameSet(a.bases, b.bases) && sameSet(a.reactions, b.reactions) && sameSet(a.specials, b.specials)
+    && (!a.bases.includes('patrol') || a.route === b.route) && (!a.reactions.includes('hp') || a.hpTo === b.hpTo)
+    && a.speed === b.speed && a.attack === b.attack && a.tempo === b.tempo));
   // 今の顔ぶれが、どの顔ぶれ（プリセット）と同じか。どれとも違えば 'custom'
   function presetOf(lineup) {
     const p = PRESETS.find((q) => q.slots.every((s, i) => sameSlot(s, lineup[i])));
@@ -677,12 +764,19 @@ tbody th { font-weight: 800; }
   const hasBoss = (lineup) => lineup.some((s) => s.body === 'boss');
   const winNow = () => (settings.win === 'boss' && hasBoss(settings.lineup) ? 'boss' : 'all');
   function partsLabel(s, sep) {
-    const base = BASES[s.base] + (s.base === 'patrol' ? '（' + ROUTES[s.route] + '）' : '');
+    const one = (b) => BASES[b] + (b === 'patrol' ? '（' + ROUTES[s.route] + '）' : '');
+    const base = s.bases.map(one).join('／') + (s.bases.length > 1 ? '（切り替え）' : '');
     const react = s.reactions.map((r) => (r === 'hp' ? REACTIONS.hp + '（→' + HP_TO[s.hpTo] + '）' : REACTIONS[r]));
-    return [base].concat(react, s.specials.map((p) => SPECIALS[p])).join(sep || '＋');
+    const extra = [];
+    if (s.tempo) extra.push('緩急');
+    if (s.speed !== 1) extra.push('速さ' + s.speed + '倍');
+    if (s.attack !== 'normal') extra.push(ATTACKS[s.attack].label);
+    return [base].concat(react, s.specials.map((p) => SPECIALS[p])).join(sep || '＋') + (extra.length ? '・' + extra.join('・') : '');
   }
+  // 敵の下に出す名前。切り替える敵は、今の動きに「（切替）」を付ける
   function shortLabel(e) {
-    return [BASES[e.base]].concat(e.reactions.map((r) => SHORT[r] || REACTIONS[r]), e.specials.map((p) => SPECIALS[p])).join('＋');
+    const base = BASES[e.base] + (e.bases.length > 1 ? '（切替）' : '');
+    return [base].concat(e.reactions.map((r) => SHORT[r] || REACTIONS[r]), e.specials.map((p) => SPECIALS[p]), e.tempo ? ['緩急'] : []).join('＋');
   }
 
   function sanitize(s) {
@@ -703,11 +797,10 @@ tbody th { font-weight: 800; }
       const l = s.lineup.map(sanitizeSlot);
       if (l.some((x) => x.body !== 'none')) o.lineup = l;
     }
-    const num = (v) => ((typeof v === 'number' || typeof v === 'string') && v !== '' ? Number(v) : NaN);
-    if (SPEEDS.includes(num(s.speed))) o.speed = num(s.speed);
+    if (SPEEDS.includes(toNum(s.speed))) o.speed = toNum(s.speed);
     if (own(REACH, s.reach)) o.reach = s.reach;
-    if (RESTS.includes(num(s.rest))) o.rest = num(s.rest);
-    if (TELES.includes(num(s.tele))) o.tele = num(s.tele);
+    if (RESTS.includes(toNum(s.rest))) o.rest = toNum(s.rest);
+    if (TELES.includes(toNum(s.tele))) o.tele = toNum(s.tele);
     if (typeof s.partNames === 'boolean') o.partNames = s.partNames;
     if (typeof s.marks === 'boolean') o.marks = s.marks;
     if (!hasBoss(o.lineup)) o.win = 'all';
@@ -780,8 +873,13 @@ tbody th { font-weight: 800; }
   // 敵1体：体の数値（ENEMY_TYPES）と、動きの部品の組み合わせ
   function makeEnemy(s, i) {
     const t = ENEMY_TYPES[s.body];
-    return { kind: 'enemy', id: 'E' + i, no: i + 1, body: s.body, slot: copy(s), ...t, hpMax: t.hp, countdown: t.interval,
-      base: s.base, reactions: s.reactions.slice(), specials: s.specials.slice(), routeType: s.route, hpTo: s.hpTo,
+    const at = ATTACKS[s.attack] || ATTACKS.normal;
+    const atk = Math.round(t.atk * at.atk), interval = Math.max(3, Math.round(t.interval * at.every));
+    return { kind: 'enemy', id: 'E' + i, no: i + 1, body: s.body, slot: copy(s), ...t, atk, interval, hpMax: t.hp, countdown: interval,
+      base: s.bases[0], bases: s.bases.slice(), reactions: s.reactions.slice(), specials: s.specials.slice(), routeType: s.route, hpTo: s.hpTo,
+      speedMul: s.speed, tempo: s.tempo, tempoPhase: 'cruise', tempoT: rand(0.6, 2),
+      switchT: s.bases.length > 1 ? rand(SWITCH_EVERY[0], SWITCH_EVERY[1]) : Infinity, nextBase: null,
+      goalPt: null, shield: null, hidePt: null, zzSide: Math.random() < 0.5 ? 1 : -1, zzT: 0, switches: 0, attacksDone: 0, dmgDone: 0,
       x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, wvx: 0, wvy: 0, wt: rand(0.2, 0.9), spot: [0.5, 0.3],
       act: null, actT: 0, actLen: 1, dashX: 0, dashY: 0, warpX: 0, warpY: 0,
       dodgeRest: 0, backoff: 0, backFrom: null, decideT: 0, specialT: rand(SPECIAL_FIRST[0], SPECIAL_FIRST[1]),
@@ -895,6 +993,8 @@ tbody th { font-weight: 800; }
     const bodies = allBodies();
     for (const b of bodies) wallCollide(b);
     for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) collidePair(bodies[i], bodies[j]);
+    // 玉どうしの重なりを直すと、壁ぎわの玉が壁に食い込むことがあるので、位置だけ壁の内側に戻す（第2版。残った重なりは次のコマで直る）
+    for (const b of bodies) { b.x = clamp(b.x, RIM + b.r, W - RIM - b.r); b.y = clamp(b.y, RIM + b.r, H - RIM - b.r); }
   }
   function steerTo(u, tx, ty, maxSp, k, dt) {
     const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
@@ -924,7 +1024,7 @@ tbody th { font-weight: 800; }
   // 優先の順：している途中の動き（予兆、ダッシュ、ワープ、よける、怒る）→ 反応「よける」→ 大技 → ふだんの動き
   const baseOf = (e) => (e.enraged && e.hpTo !== 'same' ? e.hpTo : e.base);
   const chargeAt = (e) => Math.ceil(e.interval / 4);   // 攻撃まであと何回になったら力をため始めるか
-  const speedOf = (e) => e.vmax * settings.speed * (e.enraged ? ENRAGE_SPEED : 1);
+  const speedOf = (e) => e.vmax * settings.speed * e.speedMul * (e.enraged ? ENRAGE_SPEED : 1);
   const enemyName = (e) => (e.boss ? 'ボス' : '敵' + e.no);
   function nearestUnit(x, y) {
     let best = null, bd = Infinity;
@@ -955,6 +1055,9 @@ tbody th { font-weight: 800; }
       } else if (e.act === 'rage') {               // 体力で変わる：震える
         e.tvx = 0; e.tvy = 0;
         if (e.actT <= 0) endAct(e);
+      } else if (e.act === 'switch') {             // 動きの切り替え：止まって、頭の上に次の動きの名前を出す
+        e.tvx = 0; e.tvy = 0;
+        if (e.actT <= 0) finishSwitch(e);
       }
     } else if (!charging && e.reactions.includes('dodge') && e.dodgeRest <= 0 && tryDodge(e, v)) {
       k = 10;
@@ -963,10 +1066,24 @@ tbody th { font-weight: 800; }
         e.specialT -= dt;
         if (e.specialT <= 0) { e.specialT = rand(SPECIAL_EVERY[0], SPECIAL_EVERY[1]); startSpecial(e); }
       }
+      if (!e.act && !charging && canSwitch(e)) {
+        e.switchT -= dt;
+        if (e.switchT <= 0) startSwitch(e);
+      }
       if (!e.act) {
-        const want = baseVelocity(e, v, dt);
-        const mul = charging ? CHARGE_SLOW : 1;
-        e.tvx = want.x * mul; e.tvy = want.y * mul; k = want.k;
+        // 力をためている間は遅く、緩急がある敵は、ふつう → ゆっくり → 縮む → 急に速く
+        const mul = charging ? CHARGE_SLOW : tempoMul(e, dt);
+        const want = baseVelocity(e, v * mul, dt);
+        e.tvx = want.x; e.tvy = want.y; k = want.k;
+        if (!charging && e.tempo && e.tempoPhase === 'crouch') k = Math.max(k, 7);
+        if (!charging && e.tempo && e.tempoPhase === 'burst') k = Math.max(k, 12);   // 急に速く：すぐに速さに乗る
+        if (!charging && e.tempo && e.tempoPhase === 'burst') {   // 急に速く：ゆっくり動く部品でも、ふだんの2倍より遅くしない
+          let bx = e.tvx, by = e.tvy, bn = Math.hypot(bx, by);
+          if (bn < v * 0.2) { bx = e.vx; by = e.vy; bn = Math.hypot(bx, by); }
+          if (bn < 1) { const ang = rand(0, TAU); bx = Math.cos(ang); by = Math.sin(ang); bn = 1; }
+          const bs = Math.max(Math.hypot(e.tvx, e.tvy), v * TEMPO_BURST_MIN);
+          e.tvx = (bx / bn) * bs; e.tvy = (by / bn) * bs;
+        }
       }
     }
     const a = Math.min(1, k * dt);
@@ -978,8 +1095,8 @@ tbody th { font-weight: 800; }
     e.act = null; e.actT = 0;
     if (was !== 'dodge') { e.wt = 0; e.decideT = 0; e.routeKey = ''; }
   }
-  function enemyNote(e, short, long) {
-    floatText(e.x, e.y - e.r - 30, short, 'attack', 1.1);
+  function enemyNote(e, short, long, style) {
+    floatText(e.x, e.y - e.r - 30, short, style || 'attack', style ? 1.4 : 1.1);
     if (settings.eventText) { state.lastEvent = long; state.lastEventT = state.t; }
   }
   function baseVelocity(e, v, dt) {
@@ -987,10 +1104,40 @@ tbody th { font-weight: 800; }
       case 'patrol': return followRoute(e, routeFor(e, 'patrol'), v, dt);
       case 'wall': return followRoute(e, routeFor(e, 'wall'), v, dt);
       case 'corner': return toCorner(e, v);
+      case 'open': return toOpen(e, v);
+      case 'zigzag': return zigzag(e, v, dt);
+      case 'hide': return hide(e, v);
       case 'chase': return approach(e, v, dt);
       case 'guard': return guard(e, v, dt);
       default: return wanderVel(e, v, dt);
     }
+  }
+  // 緩急（第2版）：速さに掛ける数を返す
+  function tempoMul(e, dt) {
+    if (!e.tempo) return 1;
+    e.tempoT -= dt;
+    if (e.tempoT <= 0) {
+      e.tempoPhase = TEMPO_NEXT[e.tempoPhase];
+      const t = TEMPO[e.tempoPhase];
+      e.tempoT = e.tempoPhase === 'crouch' ? Math.max(0.2, settings.tele * 0.5) : rand(t[1], t[2]);   // 縮む合図の長さは、予兆の長さに合わせる
+    }
+    return TEMPO[e.tempoPhase][0];
+  }
+  // 動きの切り替え（第2版）：ふだんの動きを2つ以上持つ敵は、ときどき別の動きに変わる。変わる前に止まって、次の動きの名前を出す
+  const canSwitch = (e) => e.bases.length > 1 && !(e.enraged && e.hpTo !== 'same');
+  function startSwitch(e) {
+    e.nextBase = pickOne(e.bases.filter((b) => b !== e.base));
+    e.switchT = rand(SWITCH_EVERY[0], SWITCH_EVERY[1]);
+    e.act = 'switch'; e.actT = e.actLen = Math.max(0.3, settings.tele);
+    e.tvx = 0; e.tvy = 0;
+    enemyNote(e, '→' + BASES[e.nextBase], enemyName(e) + 'が「' + BASES[e.nextBase] + '」に切り替える', 'skill');
+  }
+  function finishSwitch(e) {
+    e.base = e.nextBase || e.base;
+    e.nextBase = null;
+    e.switches += 1;
+    e.goal = -1; e.goalPt = null; e.target = null; e.shield = null; e.hidePt = null;
+    endAct(e);
   }
 
   // ふだんの動き：うろうろ（V-4 の敵から、ダッシュを大技に分けたもの）
@@ -1097,6 +1244,68 @@ tbody th { font-weight: 800; }
     return { x: (dx / d) * sp, y: (dy / d) * sp, k: 2.2 };
   }
 
+  // ふだんの動き：広いところへ（第2版）。ユニットから遠く、壁からも離れた場所へ逃げる（V-5 の「壁から離れた遠い場所」と同じ考え方）
+  function openSpot(e) {
+    const m = RIM + e.r + OPEN_MARGIN;
+    let best = null, bs = -Infinity;
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 10; j++) {
+      const x = m + ((W - 2 * m) * i) / 6, y = m + ((H - 2 * m) * j) / 10;
+      let d = Infinity;
+      for (const u of state.units) d = Math.min(d, Math.hypot(u.x - x, u.y - y));
+      if (!isFinite(d)) d = 0;
+      let sc = d - 0.15 * Math.hypot(x - e.x, y - e.y);              // 遠すぎる場所へ行ったり来たりしない
+      for (const o of state.enemies) if (o !== e && o.alive && o.goalPt && baseOf(o) === 'open' && Math.hypot(o.goalPt.x - x, o.goalPt.y - y) < 140) sc -= 120;
+      if (sc > bs) { bs = sc; best = { x, y }; }
+    }
+    return best;
+  }
+  function toOpen(e, v) {
+    if (e.decideT <= 0 || !e.goalPt) { e.decideT = 0.3; e.goalPt = openSpot(e); }
+    const c = e.goalPt;
+    const tx = c.x + Math.cos(state.t * 1.6 + e.seed) * 14, ty = c.y + Math.sin(state.t * 1.6 + e.seed) * 14;   // 着いても、少し動き続ける
+    const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
+    const sp = v * Math.min(1, d / 30);
+    return { x: (dx / d) * sp, y: (dy / d) * sp, k: 2.6 };
+  }
+  // ふだんの動き：ジグザグ（第2版）。いちばん近いユニットから、左右に向きを変えながら逃げる。壁に近づくと、内側へ戻る
+  function zigzag(e, v, dt) {
+    e.zzT -= dt;
+    if (e.zzT <= 0) { e.zzSide = -e.zzSide; e.zzT = rand(0.35, 0.75); }
+    const th = nearestUnit(e.x, e.y);
+    let fx = 0, fy = -1;
+    if (th) { const dx = e.x - th.x, dy = e.y - th.y, d = Math.hypot(dx, dy) || 1; fx = dx / d; fy = dy / d; }
+    const m = 130;
+    fx += (e.x < m ? (m - e.x) / m : 0) * 1.6 - (e.x > W - m ? (e.x - (W - m)) / m : 0) * 1.6;
+    fy += (e.y < m ? (m - e.y) / m : 0) * 1.6 - (e.y > H - m ? (e.y - (H - m)) / m : 0) * 1.6;
+    const fn = Math.hypot(fx, fy) || 1; fx /= fn; fy /= fn;
+    const x = fx * 0.5 - fy * e.zzSide * 0.87, y = fy * 0.5 + fx * e.zzSide * 0.87;   // 逃げる向きから、左右に60°ずつ
+    return { x: x * v, y: y * v, k: 5 };
+  }
+  // ふだんの動き：隠れる（第2版）。ほかの敵の後ろ（ユニットから見て反対側）に隠れる。盾になる敵がいなければ、広いところへ
+  function shieldFor(e) {
+    let best = null, bs = Infinity;
+    for (const o of state.enemies) {
+      if (o === e || !o.alive) continue;
+      if (baseOf(o) === 'hide' && o.no > e.no) continue;   // 隠れる敵どうしで、互いを盾にしない
+      const d = Math.hypot(o.x - e.x, o.y - e.y) - o.r * 2;   // 大きい敵ほど選びやすい
+      if (d < bs) { bs = d; best = o; }
+    }
+    return best;
+  }
+  function hide(e, v) {
+    if (!e.shield || !e.shield.alive || e.decideT <= 0) { e.shield = shieldFor(e); e.decideT = 0.6; }
+    const sh = e.shield;
+    const th = sh ? nearestUnit(sh.x, sh.y) : null;
+    if (!sh || !th) { e.hidePt = null; return toOpen(e, v); }
+    const dx = sh.x - th.x, dy = sh.y - th.y, d = Math.hypot(dx, dy) || 1;
+    const dist = sh.r + e.r + 16, m = RIM + e.r + 4;
+    const tx = clamp(sh.x + (dx / d) * dist, m, W - m), ty = clamp(sh.y + (dy / d) * dist, m, H - m);
+    e.hidePt = { x: tx, y: ty };
+    const ex = tx - e.x, ey = ty - e.y, ed = Math.hypot(ex, ey) || 1;
+    const sp = Math.min(v * 1.2, ed * 3);
+    return { x: (ex / ed) * sp, y: (ey / ed) * sp, k: 3 };
+  }
+
   // ふだんの動き：近づく（いちばん近いユニットへ。ぶつかったら少し下がる）
   function approach(e, v, dt) {
     if (e.backoff > 0 && e.backFrom) {
@@ -1184,7 +1393,7 @@ tbody th { font-weight: 800; }
     e.enraged = true;
     e.act = 'rage'; e.actT = e.actLen = settings.tele;
     e.tvx = 0; e.tvy = 0;
-    e.target = null; e.goal = -1;
+    e.target = null; e.goal = -1; e.goalPt = null; e.shield = null;
     addRing(e.x, e.y, e.r, e.r + 70, 0.55, COL.accent, 8);
     const to = e.hpTo === 'same' ? '速くなった' : '「' + HP_TO[e.hpTo] + '」に変わった';
     enemyNote(e, '怒った！', enemyName(e) + 'が 怒った（' + to + '）');
@@ -1218,6 +1427,11 @@ tbody th { font-weight: 800; }
     } else if (b === 'patrol' || b === 'wall') {
       const p = routeAt(routeFor(e, b), e.s);
       return Math.atan2(p.ty * e.dir, p.tx * e.dir);
+    } else if (b === 'open' || b === 'hide' || b === 'zigzag') {   // 逃げる敵：行き先が遠ければそちらへ、近ければユニットから離れる向きへ
+      const p = b === 'open' ? e.goalPt : b === 'hide' ? e.hidePt : null;
+      if (p && Math.hypot(p.x - e.x, p.y - e.y) > 120) return Math.atan2(p.y - e.y, p.x - e.x);
+      const th = nearestUnit(e.x, e.y);
+      if (th) return Math.atan2(e.y - th.y, e.x - th.x) + rand(-0.5, 0.5);
     }
     const nearEdge = e.x < 110 || e.x > W - 110 || e.y < 110 || e.y > H - 110;
     return nearEdge ? Math.atan2(H * 0.42 - e.y, W / 2 - e.x) + rand(-0.6, 0.6) : rand(0, TAU);
@@ -1400,6 +1614,7 @@ tbody th { font-weight: 800; }
   function enemyAttack(e) {
     state.teamHp -= e.atk;
     state.attacks += 1;
+    e.attacksDone += 1; e.dmgDone += e.atk;
     addRing(e.x, e.y, e.r, e.r + 150, 0.6, COL.accent, 10);
     floatText(e.x, e.y - e.r - 24, '攻撃 -' + e.atk, 'attack');
     state.shake = reduceMotion ? 0 : 0.28;
@@ -2059,9 +2274,22 @@ tbody th { font-weight: 800; }
       const n = Math.hypot(e.dashX, e.dashY) || 1, ux = e.dashX / n, uy = e.dashY / n;
       drawArrow(ux * (r + 16), uy * (r + 16), ux * (r + 40 + 24 * k), uy * (r + 40 + 24 * k), COL.accent);
     }
+    // 動きの切り替え（第2版）：止まっている間、金色の点線の輪が回る
+    if (e.act === 'switch') {
+      ctx.save();
+      ctx.setLineDash([8, 8]); ctx.lineDashOffset = reduceMotion ? 0 : -state.t * 60;
+      ctx.lineWidth = 4; ctx.strokeStyle = COL.gold;
+      ctx.beginPath(); ctx.arc(0, 0, r + 10, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
     // 怒った直後は震える。ワープの予兆では、小さく薄くなって消えていく
     if (e.act === 'rage' && !reduceMotion) ctx.translate(rand(-3.5, 3.5), rand(-3.5, 3.5));
     if (e.act === 'warp') { ctx.globalAlpha = 1 - 0.75 * k; const sc = 1 - 0.4 * k; ctx.scale(sc, sc); }
+    // 緩急（第2版）：縮むのが、急に速くなる合図。速いときは、進む向きに伸びる
+    if (e.tempo && !e.act && !e.charging) {
+      if (e.tempoPhase === 'crouch') { ctx.translate(0, r * 0.1); ctx.scale(1.16, 0.84); }
+      else if (e.tempoPhase === 'burst') { const a = Math.atan2(e.vy, e.vx); ctx.rotate(a); ctx.scale(1.12, 0.9); ctx.rotate(-a); }
+    }
     ctx.beginPath();
     const N = 26;
     for (let i = 0; i <= N; i++) {
@@ -2148,8 +2376,13 @@ tbody th { font-weight: 800; }
           ctx.setLineDash([10, 12]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(62,52,116,0.17)';
           ctx.beginPath(); rt.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke();
           ctx.setLineDash([]);
-        } else if (b === 'corner' && e.goal >= 0) {
-          const c = cornerPoint(e, e.goal);
+        } else if ((b === 'corner' && e.goal >= 0) || (b === 'open' && e.goalPt) || (b === 'hide' && e.hidePt)) {
+          const c = b === 'corner' ? cornerPoint(e, e.goal) : b === 'open' ? e.goalPt : e.hidePt;
+          if (b === 'hide' && e.shield && e.shield.alive) {   // 隠れる：盾にしている敵との線
+            ctx.setLineDash([4, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(62,52,116,0.25)';
+            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.shield.x, e.shield.y); ctx.stroke();
+            ctx.setLineDash([]);
+          }
           ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(62,52,116,0.25)';
           ctx.beginPath(); ctx.arc(c.x, c.y, 16, 0, TAU); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(c.x - 7, c.y); ctx.lineTo(c.x + 7, c.y); ctx.moveTo(c.x, c.y - 7); ctx.lineTo(c.x, c.y + 7); ctx.stroke();
@@ -2317,7 +2550,7 @@ tbody th { font-weight: 800; }
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
   }
   const presetName = (id) => (presetById(id) ? presetById(id).name : '自分で組み立てた顔ぶれ');
-  const knobLabel = () => '敵の速さ：' + settings.speed + '倍 ・ よける距離：' + REACH[settings.reach].label + ' ・ よけたあとの待ち：' + (settings.rest ? settings.rest + '秒' : 'なし') + ' ・ 予兆：' + settings.tele + '秒';
+  const knobLabel = () => '全体の速さ：' + settings.speed + '倍 ・ よけ始める近さ：' + REACH[settings.reach].label + ' ・ 次によけるまでの休み：' + (settings.rest ? settings.rest + '秒' : 'なし') + ' ・ 合図の長さ：' + settings.tele + '秒';
   const modeLabel = () => '顔ぶれ：' + presetName(state.preset) + ' ・ ' + knobLabel() + ' ・ 中身の変化：' + FREQ_LABEL[settings.freq] + ' ・ ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : '指の動かし方');
   function applySettings() {
     opsEl.hidden = settings.input !== 'buttons';
@@ -2362,7 +2595,7 @@ tbody th { font-weight: 800; }
       const dd = document.createElement('dd'); dd.textContent = row[1];
       dl.append(dt, dd);
     }
-    // 敵ごとの記録（当てた回数、よけた回数、倒した時間）
+    // 敵ごとの記録（当てた回数、よけた回数、攻撃した回数とダメージ、倒した時間）
     const tb = $('result-enemies');
     tb.textContent = '';
     for (const e of state.enemies) {
@@ -2372,8 +2605,11 @@ tbody th { font-weight: 800; }
       th.textContent = '敵' + e.no + '（' + BODY_LABEL[e.body] + '）';
       const sm = document.createElement('small'); sm.textContent = partsLabel(e.slot); th.append(sm);
       tr.append(th);
-      for (const c of [e.hits + '回', e.reactions.includes('dodge') ? e.dodges + '回' : '—', e.downAt !== null ? e.downAt.toFixed(1) + '秒' : '残った']) {
-        const td = document.createElement('td'); td.textContent = c; tr.append(td);
+      const cells = [[e.hits + '回'], [e.reactions.includes('dodge') ? e.dodges + '回' : '—'], [e.attacksDone + '回', String(e.dmgDone)], [e.downAt !== null ? e.downAt.toFixed(1) + '秒' : '残った']];
+      for (const [main, sub] of cells) {
+        const td = document.createElement('td'); td.textContent = main;
+        if (sub !== undefined) { const sm2 = document.createElement('small'); sm2.textContent = sub; td.append(sm2); }
+        tr.append(td);
       }
       tb.append(tr);
     }
@@ -2387,14 +2623,17 @@ tbody th { font-weight: 800; }
   }
   function buildEnemyForm() {
     const fill = (el, type, name, entries) => { $(el).innerHTML = entries.map(([v, label]) => pillHTML(type, name, v, label)).join(''); };
-    fill('preset-pills', 'radio', 'preset', PRESETS.map((p) => [p.id, p.name]));
+    const NEW = '<span class="new">新</span>';
+    fill('preset-pills', 'radio', 'preset', PRESETS.map((p) => [p.id, p.name + (p.isNew ? NEW : '')]));
     fill('slot-tabs', 'radio', 'slot', [[0, '敵1'], [1, '敵2'], [2, '敵3']]);
     fill('body-pills', 'radio', 'body', Object.entries(BODY_LABEL));
-    fill('base-pills', 'radio', 'base', Object.entries(BASES));
+    fill('base-pills', 'checkbox', 'base', Object.entries(BASES).map(([k, v]) => [k, v + (['open', 'zigzag', 'hide'].includes(k) ? NEW : '')]));
     fill('route-pills', 'radio', 'route', Object.entries(ROUTES));
     fill('react-pills', 'checkbox', 'react', Object.entries(REACTIONS));
     fill('hpto-pills', 'radio', 'hpto', Object.entries(HP_TO));
     fill('special-pills', 'checkbox', 'special', Object.entries(SPECIALS));
+    fill('sspeed-pills', 'radio', 'sspeed', SLOT_SPEEDS.map((v) => [v, SLOT_SPEED_LABEL[v]]));
+    fill('attack-pills', 'radio', 'attack', Object.entries(ATTACKS).map(([k, a]) => [k, a.label]));
     fill('speed-pills', 'radio', 'speed', SPEEDS.map((v) => [v, v + '倍']));
     fill('reach-pills', 'radio', 'reach', Object.entries(REACH).map(([key, r]) => [key, r.label]));
     fill('rest-pills', 'radio', 'rest', RESTS.map((v) => [v, v ? v + '秒' : 'なし']));
@@ -2418,15 +2657,32 @@ tbody th { font-weight: 800; }
     set('body', s.body);
     $('body-none').disabled = !settings.lineup.some((x, i) => i !== slotTab && x.body !== 'none');   // 敵は1体以上
     const on = s.body !== 'none';
-    for (const id of ['fs-base', 'fs-react', 'fs-special']) $(id).hidden = !on;
-    $('fs-route').hidden = !on || s.base !== 'patrol';
+    for (const id of ['fs-base', 'fs-react', 'fs-special', 'fs-sspeed', 'fs-attack', 'fs-tempo', 'tips']) $(id).hidden = !on;
+    $('fs-route').hidden = !on || !s.bases.includes('patrol');
     $('fs-hpto').hidden = !on || !s.reactions.includes('hp');
-    set('base', s.base); set('route', s.route); set('hpto', s.hpTo);
+    for (const el of enemyForm.querySelectorAll('input[name="base"]')) { el.checked = s.bases.includes(el.value); el.disabled = !el.checked && s.bases.length >= MAX_BASES; }
+    set('route', s.route); set('hpto', s.hpTo); set('sspeed', s.speed); set('attack', s.attack);
+    $('opt-tempo').checked = s.tempo;
+    if (on) {
+      const t = ENEMY_TYPES[s.body], at = ATTACKS[s.attack];
+      $('attack-note').textContent = '攻撃力' + Math.round(t.atk * at.atk) + '、衝突カウント' + Math.max(3, Math.round(t.interval * at.every)) + '回ごとに攻撃'
+        + (s.attack === 'normal' ? '' : '（ふつうは攻撃力' + t.atk + '、' + t.interval + '回ごと）');
+      $('tips').innerHTML = '<b>この敵の攻略法</b><ul>' + tipsFor(s).map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+    }
     for (const el of enemyForm.querySelectorAll('input[name="react"]')) { el.checked = s.reactions.includes(el.value); el.disabled = !el.checked && s.reactions.length >= MAX_PICK; }
     for (const el of enemyForm.querySelectorAll('input[name="special"]')) { el.checked = s.specials.includes(el.value); el.disabled = !el.checked && s.specials.length >= MAX_PICK; }
     set('speed', settings.speed); set('reach', settings.reach); set('rest', settings.rest); set('tele', settings.tele);
     $('opt-partnames').checked = settings.partNames;
     $('opt-marks').checked = settings.marks;
+  }
+  // 選んだ部品の攻略法（「敵」の画面に出す）
+  function tipsFor(s) {
+    const out = s.bases.map((b) => BASES[b] + '：' + TIPS[b]);
+    for (const r of s.reactions) out.push(REACTIONS[r] + '：' + TIPS[r]);
+    for (const q of s.specials) out.push(SPECIALS[q] + '：' + TIPS[q]);
+    if (s.tempo) out.push('緩急：' + TIPS.tempo);
+    if (s.bases.length > 1) out.push('切り替え：' + TIPS.switch);
+    return out;
   }
   function onEnemyFormChange(ev) {
     const t = ev.target;
@@ -2438,7 +2694,15 @@ tbody th { font-weight: 800; }
     } else if (t.name === 'win') { settings.win = t.value; needRestart = true; }
     else if (t.name === 'slot') slotTab = clamp(Number(t.value) || 0, 0, 2);
     else if (t.name === 'body') { s.body = t.value; lineupChanged(); }
-    else if (t.name === 'base') { s.base = t.value; lineupChanged(); }
+    else if (t.name === 'base') {                     // ふだんの動きは1〜3つ（最後の1つは外せない）
+      const i = s.bases.indexOf(t.value);
+      if (t.checked && i < 0 && s.bases.length < MAX_BASES) s.bases.push(t.value);
+      if (!t.checked && i >= 0 && s.bases.length > 1) s.bases.splice(i, 1);
+      lineupChanged();
+    }
+    else if (t.name === 'sspeed') { s.speed = Number(t.value); lineupChanged(); }
+    else if (t.name === 'attack') { s.attack = t.value; lineupChanged(); }
+    else if (t.id === 'opt-tempo') { s.tempo = t.checked; lineupChanged(); }
     else if (t.name === 'route') { s.route = t.value; lineupChanged(); }
     else if (t.name === 'hpto') { s.hpTo = t.value; lineupChanged(); }
     else if (t.name === 'react' || t.name === 'special') {
@@ -2603,7 +2867,37 @@ tbody th { font-weight: 800; }
   } catch (_) { start({}); }
 
   // ---- 検証用（自動テストから状態を読んだり、決まった操作を速回しで試したりするため） ----
-  function botAct() {
+  // 速回しの確認用の自動の操作。lead のときは、敵の動く先を読んで狙う（人に近い狙い方）
+  // 狙いをしぼる自動の操作（第2版。試験用）：1体を3回続けて狙う。止まりかけのユニットのうち的に近いものを、動く先を読んで強めにはじく
+  // delay 秒前に見た位置と速さから、動く先を読む（人は、見てから指を離すまでに時間がかかるため）
+  function botFocus(delay) {
+    endGather();
+    const last = state.botLast;
+    if (last && last.target.hits > last.hits0) last.target.shotHits += 1;   // 前の1回が、次の操作までに当たったか
+    state.botLast = null;
+    const alive = state.enemies.filter((e) => e.alive);
+    if (!alive.length || !state.units.length) return;
+    state.botTurn = (state.botTurn || 0) + 1;
+    const target = alive[Math.floor(state.botTurn / 3) % alive.length];
+    let u = null, bs = Infinity;
+    for (const o of state.units) {
+      const sc = Math.hypot(target.x - o.x, target.y - o.y) + (Math.hypot(o.vx, o.vy) > 250 ? 300 : 0);
+      if (sc < bs) { bs = sc; u = o; }
+    }
+    let seen = { t: state.t, x: target.x, y: target.y, vx: target.vx, vy: target.vy };
+    if (delay > 0 && target.seen) for (const sn of target.seen) if (sn.t <= state.t - delay) seen = sn;
+    const sp = 1250 * rand(0.75, 1) * u.speed;
+    let tx = seen.x, ty = seen.y;
+    for (let k = 0; k < 3; k++) { const t = state.t - seen.t + Math.hypot(tx - u.x, ty - u.y) / sp; tx = seen.x + seen.vx * t; ty = seen.y + seen.vy * t; }
+    tx = clamp(tx, RIM + target.r, W - RIM - target.r); ty = clamp(ty, RIM + target.r, H - RIM - target.r);
+    target.shotsAt += 1;
+    state.botLast = { target, hits0: target.hits };
+    const ang = Math.atan2(ty - u.y, tx - u.x) + rand(-0.06, 0.06);
+    u.mode = null; u.path = null;
+    u.vx = Math.cos(ang) * sp; u.vy = Math.sin(ang) * sp;
+    state.ops += 1;
+  }
+  function botAct(lead) {
     const r = Math.random();
     if (r < 0.15) { doGather(rand(100, W - 100), rand(150, H - 150)); return; }
     if (r < 0.22) { doScatter(rand(100, W - 100), rand(150, H - 150)); return; }
@@ -2613,8 +2907,12 @@ tbody th { font-weight: 800; }
     const others = state.units.filter((o) => o !== u);
     const target = r < 0.7 && alive.length ? pickOne(alive) : others.length ? pickOne(others) : null;
     if (!target) return;
-    const ang = Math.atan2(target.y - u.y, target.x - u.x) + rand(-0.15, 0.15);
     const sp = 1250 * rand(0.45, 1) * u.speed;
+    let tx = target.x, ty = target.y;
+    if (lead && target.kind === 'enemy') {
+      for (let k = 0; k < 2; k++) { const t = Math.hypot(tx - u.x, ty - u.y) / sp; tx = target.x + target.vx * t; ty = target.y + target.vy * t; }
+    }
+    const ang = Math.atan2(ty - u.y, tx - u.x) + rand(-0.15, 0.15);
     u.mode = null; u.path = null;
     u.vx = Math.cos(ang) * sp; u.vy = Math.sin(ang) * sp;
     state.ops += 1;
@@ -2625,12 +2923,15 @@ tbody th { font-weight: 800; }
     if (o.freq) settings.freq = o.freq;
     state.noEnd = true;
     if (o.invulnerable) for (const e of state.enemies) { e.hp = 1e9; e.hpMax = 1e9; }
+    for (const e of state.enemies) { e.shotsAt = 0; e.shotHits = 0; e.seen = null; }
+    state.botLast = null;
     const every = o.every || 1.2;
     let next = state.t + 0.2;
     const steps = Math.round(sec / STEP);
     try {
       for (let i = 0; i < steps; i++) {
-        if (o.bot !== false && state.t >= next) { botAct(); next = state.t + every; }
+        if (o.bot !== false && state.t >= next) { if (o.aim === 'focus' || o.aim === 'human') botFocus(o.aim === 'human' ? (o.delay || 0.35) : 0); else botAct(o.aim === 'lead'); next = state.t + every; }
+        if (o.aim === 'human' && i % 6 === 0) for (const e of state.enemies) { (e.seen || (e.seen = [])).push({ t: state.t, x: e.x, y: e.y, vx: e.vx, vy: e.vy }); if (e.seen.length > 24) e.seen.shift(); }
         step(STEP);
         if (i % 2 === 1) { processContacts(); updateContents(2 * STEP); }
         updateFx(STEP);
@@ -2639,8 +2940,8 @@ tbody th { font-weight: 800; }
     } finally {
       settings.freq = prevFreq;
     }
-    return { t: +state.t.toFixed(1), count: state.count, attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events },
-      enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, enraged: e.enraged })) };
+    return { t: +state.t.toFixed(1), count: state.count, attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp,
+      enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, switches: e.switches, enraged: e.enraged, atk: e.atk, interval: e.interval, attacks: e.attacksDone, dmg: e.dmgDone, shotsAt: e.shotsAt, shotHits: e.shotHits })) };
   }
   function applyPreset(id) {
     const p = presetById(id);
@@ -2650,6 +2951,6 @@ tbody th { font-weight: 800; }
     return true;
   }
   window.__cutyProto = { get state() { return state; }, get settings() { return settings; }, get H() { return H; }, simulate, reset: () => resetGame(),
-    presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf } };
+    presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf, shieldFor, openSpot } };
 })();
 </script>

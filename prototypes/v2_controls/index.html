@@ -1,0 +1,1353 @@
+<title>cutyPanic 操作試作</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: a one-screen toy. HUD strip on top, the tray (canvas) fills the middle, the control dock sits at the bottom.
+   One deliberate light look on purpose (pastel tray, glass capsules, indigo "panic" blobs); it is not theme-switched. */
+:root {
+  color-scheme: light;
+  --page: #EEF4F3;
+  --tray: #DDF2EC;
+  --tray-dot: #C4E5DC;
+  --rim: #F3B3C6;
+  --ink: #2A2346;
+  --ink-soft: #5F5984;
+  --panel: #FFFFFF;
+  --line: #DAE2E9;
+  --accent: #FF6F91;
+  --accent-soft: #FFE3EA;
+  --go: #33B57C;
+  --go-soft: #DCF4E8;
+  --go-ink: #1B6B47;
+  --gold: #FFBE3D;
+  --gold-soft: #FFEDC2;
+  --gold-ink: #6F4A00;
+  --on-ink: #FFFFFF;
+  --scrim: rgba(42, 35, 70, 0.42);
+  --font-display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --font-body: "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, .pill:has(input:focus-visible), .check:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+}
+
+/* HUD */
+.hud { display: grid; gap: 6px; }
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: 0.01em; line-height: 1.1; }
+.brand small { margin-left: 8px; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.08em; }
+.hud-actions { display: flex; gap: 6px; }
+.pill-btn { border: 2px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 13px; font-weight: 800; font-size: 0.8rem; }
+.meters { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+.hp-label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.hp-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+#hp-fill { height: 100%; width: 100%; background: var(--go); border-radius: inherit; transition: width 0.25s ease, background-color 0.25s ease; }
+#hp-fill.low { background: var(--accent); }
+.count { text-align: right; line-height: 1; }
+.count span { display: block; font-size: 0.66rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.05em; margin-bottom: 3px; }
+.count strong { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.mode-link { border: 0; background: none; padding: 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
+.chip { border-radius: 999px; padding: 3px 11px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; background: var(--line); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chip.ready { background: var(--go-soft); color: var(--go-ink); }
+.chip.wait { background: var(--line); color: var(--ink-soft); }
+.chip.slow { background: var(--gold-soft); color: var(--gold-ink); }
+.chip.end { background: var(--ink); color: var(--on-ink); }
+.chip.nudge { animation: nudge 0.35s ease; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Stage */
+.stage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+#field { display: block; touch-action: none; border-radius: 26px; box-shadow: 0 8px 24px rgba(42, 35, 70, 0.12); }
+.toast {
+  position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 6px);
+  max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 14px;
+  background: var(--ink); color: var(--on-ink); font-size: 0.8rem; font-weight: 700; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Dock */
+.dock { display: grid; gap: 7px; }
+.ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.op {
+  min-height: 50px; border-radius: 15px; border: 2px solid var(--line); background: var(--panel);
+  font-weight: 800; font-size: 0.92rem; display: grid; place-content: center; gap: 1px; line-height: 1.15; padding: 4px 2px;
+}
+.op small { font-size: 0.62rem; font-weight: 700; color: var(--ink-soft); }
+.op[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
+.op[aria-pressed="true"] small { color: var(--on-ink); }
+.gesture-hint {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px;
+  padding: 8px 12px; border-radius: 15px; border: 2px solid var(--line); background: var(--panel);
+  font-size: 0.72rem; color: var(--ink-soft); font-weight: 700;
+}
+.gesture-hint b { color: var(--ink); font-weight: 800; margin-right: 4px; }
+.skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.skill { position: relative; overflow: hidden; min-height: 40px; border-radius: 13px; border: 2px solid var(--line); background: var(--panel); color: var(--ink-soft); font-size: 0.78rem; font-weight: 700; padding: 0 4px; }
+.skill-fill { position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left center; transform: scaleX(var(--fill, 0)); transition: transform 0.2s ease; }
+.skill-text { position: relative; }
+.skill-text b { color: var(--ink); font-weight: 800; margin-right: 2px; }
+.skill.full { border-color: var(--gold); color: var(--ink); background: var(--gold-soft); }
+.skill.full .skill-fill { background: var(--gold); opacity: 0.45; }
+
+/* Overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: var(--scrim);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  width: min(100%, 540px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--panel); color: var(--ink); border-radius: 22px; padding: 18px 18px 16px;
+  display: grid; gap: 12px; box-shadow: 0 12px 40px rgba(42, 35, 70, 0.28);
+  -webkit-user-select: text; user-select: text;
+}
+.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; text-wrap: balance; }
+.sheet h3 { margin: 4px 0 0; font-size: 0.86rem; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-soft); }
+.sheet p, .sheet li, .sheet dd { font-size: 0.86rem; line-height: 1.65; }
+.sheet p { margin: 0; }
+.lead { color: var(--ink); }
+.note { color: var(--ink-soft); font-size: 0.8rem !important; }
+.checks, .rules { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.ops-list { margin: 0; display: grid; gap: 6px; }
+.ops-list div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.ops-list dt { font-weight: 800; font-size: 0.86rem; }
+.ops-list dd { margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:nth-child(2) { text-align: left; }
+thead th { color: var(--ink-soft); font-weight: 700; }
+tbody th { font-weight: 800; }
+.sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); font-weight: 800; font-size: 0.9rem; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+/* Settings */
+.settings { display: grid; gap: 12px; }
+.settings fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.settings fieldset:disabled { opacity: 0.45; }
+.settings legend { padding: 0; margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill, .check { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.result-stats { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.result-stats dt { color: var(--ink-soft); font-weight: 700; }
+.result-stats dd { margin: 0; font-weight: 800; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.nudge { animation: none; }
+  .toast, #hp-fill, .skill-fill { transition: none; }
+}
+</style>
+
+<div class="app" id="app">
+  <header class="hud">
+    <div class="hud-top">
+      <h1 class="brand">cutyPanic<small>操作の試作</small></h1>
+      <div class="hud-actions">
+        <button type="button" class="pill-btn" id="btn-help">説明</button>
+        <button type="button" class="pill-btn" id="btn-settings">設定</button>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="hp">
+        <div class="hp-label"><span>チームHP</span><span id="hp-text">770 / 770</span></div>
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+      </div>
+      <div class="count"><span>衝突カウント</span><strong id="count-text">0</strong></div>
+    </div>
+    <div class="status">
+      <button type="button" class="mode-link" id="mode-text">ターン制 ・ ボタンで選ぶ</button>
+      <span id="state-chip" class="chip ready" role="status">操作できます</span>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="field" aria-label="フィールド。白いまるのユニットと、動き回る敵がいます"></canvas>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="dock">
+    <div class="ops" id="ops" role="group" aria-label="操作を選ぶ">
+      <button type="button" class="op" data-op="gather" aria-pressed="true">集合<small>場所をタップ</small></button>
+      <button type="button" class="op" data-op="scatter" aria-pressed="false">拡散<small>場所をタップ</small></button>
+      <button type="button" class="op" data-op="flick" aria-pressed="false">はじく<small>引いて離す</small></button>
+      <button type="button" class="op" data-op="pull" aria-pressed="false">引っ張る<small>道をなぞる</small></button>
+    </div>
+    <div class="gesture-hint" id="gesture-hint" hidden>
+      <span><b>タップ</b>集合</span>
+      <span><b>長押し</b>拡散</span>
+      <span><b>ユニットから引いて離す</b>はじく</span>
+      <span><b>ユニットを長押し→なぞる</b>引っ張る</span>
+    </div>
+    <div class="skills" id="skills" role="group" aria-label="スキル"></div>
+  </footer>
+</div>
+
+<div class="overlay" id="ov-help" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h2 id="help-title">cutyPanic 操作の試作</h2>
+    <p class="lead">本番には使わない、捨てる前提の試作です。ぷにはどれも同じ白いまるで、ステータスだけが違います。動き回る敵を相手に、操作を触り比べてください。</p>
+    <h3>確かめてほしいこと</h3>
+    <ol class="checks">
+      <li><b>戦闘の進み方（U-09）</b>：「ターン制」と「リアルタイム」のどちらが楽しいか</li>
+      <li><b>操作の選び方（U-13）</b>：「ボタンで選ぶ」と「指の動かし方」のどちらが分かりやすいか</li>
+      <li><b>タップのしやすさ</b>：動いているユニットに、思いどおりに触れるか</li>
+      <li><b>衝突カウント（U-27）</b>：増え方と、敵が攻撃してくる頻度</li>
+    </ol>
+    <p class="note">進み方と操作の選び方は、上の「設定」で切り替えます。</p>
+    <h3>操作</h3>
+    <dl class="ops-list">
+      <div><dt>集合</dt><dd>指定した場所に全員が向かいます。最初の1体が着いたら、集合は終わります。</dd></div>
+      <div><dt>拡散</dt><dd>指定した場所から遠ざかる向きに、全員が飛びます。</dd></div>
+      <div><dt>はじく</dt><dd>ユニットから指を引いて離すと、引いたのと反対向きに飛びます。</dd></div>
+      <div><dt>引っ張る</dt><dd>ユニットから道をなぞると、その道に沿って進みます。強くぶつかると道から外れます。</dd></div>
+    </dl>
+    <h3>ルール（仮）</h3>
+    <ul class="rules">
+      <li>敵を全部倒したらクリア、チームHPが0になったらゲームオーバーです。設定で「ボスを倒したらクリア」にもできます。</li>
+      <li>衝突カウントは、ぶつかったときに関係したぷにの数だけ増えます（玉に3体なら+3）。壁は数えません。</li>
+      <li>敵の右上の数字は「攻撃まであと何回か」です。衝突カウントが増えると減り、0になると攻撃してきます。</li>
+      <li>ユニットの周りの金色の輪はスキルのゲージです。自分がぶつかると溜まり、満タンになったら下のボタンで使えます。</li>
+    </ul>
+    <h3>ユニット（数値はすべて仮）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">名前</th><th scope="col">中身</th><th scope="col">重さ</th><th scope="col">大きさ</th><th scope="col">跳ね返り</th><th scope="col">速さ</th><th scope="col">攻撃</th></tr></thead>
+        <tbody id="unit-rows"></tbody>
+      </table>
+    </div>
+    <div class="sheet-actions"><button type="button" class="btn primary" id="btn-help-close">はじめる</button></div>
+  </section>
+</div>
+
+<div class="overlay" id="ov-settings" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <h2 id="settings-title">設定</h2>
+    <form class="settings" id="settings-form">
+      <fieldset>
+        <legend>戦闘の進み方（U-09）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="flow" id="flow-turn" value="turn">ターン制</label>
+          <label class="pill"><input type="radio" name="flow" id="flow-realtime" value="realtime">リアルタイム</label>
+        </div>
+      </fieldset>
+      <fieldset id="rt-options">
+        <legend>リアルタイムのとき</legend>
+        <label class="check"><input type="checkbox" id="opt-slowmo">狙っている間はスローにする</label>
+        <div class="pills" role="radiogroup" aria-label="操作のあとの待ち時間">
+          <label class="pill"><input type="radio" name="cooldown" id="cd-06" value="0.6">待ち 0.6秒</label>
+          <label class="pill"><input type="radio" name="cooldown" id="cd-12" value="1.2">待ち 1.2秒</label>
+          <label class="pill"><input type="radio" name="cooldown" id="cd-20" value="2">待ち 2秒</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>操作の選び方（U-13）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="input" id="input-buttons" value="buttons">ボタンで選ぶ</label>
+          <label class="pill"><input type="radio" name="input" id="input-gestures" value="gestures">指の動かし方</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>ユニットに触れたと見なす範囲</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="touch" id="touch-10" value="1">見た目どおり</label>
+          <label class="pill"><input type="radio" name="touch" id="touch-15" value="1.5">1.5倍</label>
+          <label class="pill"><input type="radio" name="touch" id="touch-20" value="2">2倍</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>拡散の強さ</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="scatter" id="sc-uniform" value="uniform">どこでも同じ</label>
+          <label class="pill"><input type="radio" name="scatter" id="sc-near" value="near">中心に近いほど強い</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>クリアの条件（変えるとやり直しになります）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="win" id="win-all" value="all">敵を全部倒す</label>
+          <label class="pill"><input type="radio" name="win" id="win-boss" value="boss">ボスを倒す</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>表示</legend>
+        <label class="check"><input type="checkbox" id="opt-counts">衝突カウントの増え方を数字で出す</label>
+      </fieldset>
+    </form>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-restart">やり直す</button>
+      <button type="button" class="btn primary" id="btn-settings-close">閉じる</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="ov-result" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <h2 id="result-title">クリア！</h2>
+    <p class="note" id="result-mode"></p>
+    <dl class="result-stats" id="result-stats"></dl>
+    <p class="note">設定で進み方や操作の選び方を変えて、もう一度試してみてください。</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-result-settings">設定を変える</button>
+      <button type="button" class="btn primary" id="btn-again">もう一度</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- 定数（数値はすべて仮） ----
+  const TAU = Math.PI * 2;
+  const W = 600;                 // フィールドの幅（論理単位）。高さは画面に合わせて決める
+  const RIM = 9;                 // 壁の厚さ
+  const MIN_H = 720, MAX_H = 1120;
+  const STEP = 1 / 120;          // 物理計算の刻み（秒）
+  const DAMP = 1.1, SLOW_DAMP = 4.2, SLOW_SPEED = 55, STOP_SPEED = 6;
+  const COUNT_MIN_SPEED = 90;    // これより遅い接触は衝突として数えない
+  const PAIR_COOLDOWN = 0.6;     // 同じ組み合わせの衝突は、この秒数に1回まで数える
+  const READY_SPEED = 14;        // ターン制で「止まった」と見なす速さ
+  const SKILL_MAX = 18;
+  const MAX_PATH = 1100;         // 引っ張るで描ける道の長さ
+  const HOLD_UNIT_MS = 300, HOLD_SPACE_MS = 480, MOVE_PX = 10;
+  const FONT = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif';
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const UNIT_DEFS = [
+    { id: 'A', puni: 3, capsule: true,  r: 40, mass: 3.6, rest: 0.82, speed: 0.95, atk: 30, desc: '玉にぷに3体' },
+    { id: 'B', puni: 2, capsule: true,  r: 35, mass: 2.5, rest: 0.86, speed: 1.05, atk: 26, desc: '玉にぷに2体' },
+    { id: 'C', puni: 1, capsule: true,  r: 30, mass: 1.4, rest: 0.90, speed: 1.15, atk: 22, desc: '玉にぷに1体' },
+    { id: 'D', puni: 1, capsule: false, r: 26, mass: 1.0, rest: 0.55, speed: 1.25, atk: 20, desc: '玉なしのぷに' },
+  ];
+  const PUNI_HP = 110;
+  const ENEMY_TYPES = {
+    // ぷにの数で数えると1回の集合で10回以上増えるため、攻撃までの回数は大きめにしている
+    normal: { r: 42, mass: 7,  hp: 240, interval: 24, atk: 50, vmin: 60, vmax: 120, boss: false },
+    minion: { r: 34, mass: 5,  hp: 150, interval: 20, atk: 35, vmin: 70, vmax: 130, boss: false },
+    boss:   { r: 64, mass: 18, hp: 650, interval: 32, atk: 90, vmin: 40, vmax: 80,  boss: true },
+  };
+  const INNER = {
+    1: [[0, 0, 0.66]],
+    2: [[-0.36, 0.06, 0.47], [0.36, -0.04, 0.47]],
+    3: [[-0.34, 0.24, 0.42], [0.36, 0.2, 0.42], [0, -0.34, 0.42]],
+  };
+  const DEFAULTS = { flow: 'turn', input: 'buttons', slowmo: true, cooldown: 1.2, touch: 1.5, scatter: 'uniform', win: 'all', showCounts: true };
+  const STORE_KEY = 'cutypanic-proto-v2';
+
+  // ---- 画面の部品 ----
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('field');
+  const ctx = canvas.getContext('2d');
+  const stageEl = $('stage');
+  const hpFill = $('hp-fill'), hpText = $('hp-text'), countText = $('count-text');
+  const chip = $('state-chip'), modeText = $('mode-text'), toastEl = $('toast');
+  const opsEl = $('ops'), hintEl = $('gesture-hint'), skillsEl = $('skills');
+  const ovHelp = $('ov-help'), ovSettings = $('ov-settings'), ovResult = $('ov-result');
+  const overlays = [ovHelp, ovSettings, ovResult];
+  const form = $('settings-form');
+
+  const css = getComputedStyle(document.documentElement);
+  const tok = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
+  const COL = {
+    tray: tok('--tray', '#DDF2EC'), dot: tok('--tray-dot', '#C4E5DC'), rim: tok('--rim', '#F3B3C6'),
+    ink: tok('--ink', '#2A2346'), accent: tok('--accent', '#FF6F91'), go: tok('--go', '#33B57C'),
+    goInk: tok('--go-ink', '#1B6B47'), gold: tok('--gold', '#FFBE3D'), goldInk: tok('--gold-ink', '#6F4A00'),
+  };
+
+  // ---- 状態 ----
+  let settings = { ...DEFAULTS };
+  let H = 900;
+  let state = null;
+  let pointer = null;
+  let holdTimer = 0;
+  let currentOp = 'gather';
+  let lastNow = performance.now();
+  let acc = 0;
+  let needRestart = false;
+  let started = false;
+  let skillBtns = [];
+  let hudCache = {};
+  let toastTimer = 0;
+  const trayCanvas = document.createElement('canvas');
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const easeOut = (k) => 1 - (1 - k) * (1 - k);
+
+  function sanitize(s) {
+    const o = { ...DEFAULTS };
+    if (!s || typeof s !== 'object') return o;
+    if (s.flow === 'turn' || s.flow === 'realtime') o.flow = s.flow;
+    if (s.input === 'buttons' || s.input === 'gestures') o.input = s.input;
+    if (typeof s.slowmo === 'boolean') o.slowmo = s.slowmo;
+    if ([0.6, 1.2, 2].includes(Number(s.cooldown))) o.cooldown = Number(s.cooldown);
+    if ([1, 1.5, 2].includes(Number(s.touch))) o.touch = Number(s.touch);
+    if (s.scatter === 'uniform' || s.scatter === 'near') o.scatter = s.scatter;
+    if (s.win === 'all' || s.win === 'boss') o.win = s.win;
+    if (typeof s.showCounts === 'boolean') o.showCounts = s.showCounts;
+    return o;
+  }
+  function loadSettings() {
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) return sanitize(JSON.parse(raw)); } catch (_) { /* 保存できない環境では既定値 */ }
+    return { ...DEFAULTS };
+  }
+  function saveSettings() { try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (_) { /* 無視 */ } }
+
+  // ---- ゲームの準備 ----
+  function newState() {
+    const units = UNIT_DEFS.map((d) => ({ kind: 'unit', ...d, x: 0, y: 0, vx: 0, vy: 0, mode: null, path: null, pathIdx: 0, pathTime: 0, gauge: 0, sq: 0, sqV: 0, sqA: 0 }));
+    const kinds = settings.win === 'boss' ? ['boss', 'minion', 'minion'] : ['normal', 'normal', 'normal'];
+    const enemies = kinds.map((k, i) => {
+      const t = ENEMY_TYPES[k];
+      return { kind: 'enemy', id: 'E' + i, ...t, hpMax: t.hp, countdown: t.interval, x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, wt: rand(0.2, 0.9), tele: 0, dash: 0, dashX: 0, dashY: 0, hitFlash: 0, alive: true, rest: 0.9, seed: rand(0, TAU) };
+    });
+    const teamMax = units.reduce((s, u) => s + u.puni * PUNI_HP, 0);
+    return { units, enemies, win: settings.win, t: 0, phase: 'play', paused: false, teamHp: teamMax, teamMax, count: 0, ops: 0, attacks: 0, cooldown: 0, gather: null, gatherArrived: false, frameContacts: [], pairLast: new Map(), fx: [], shake: 0, flash: 0 };
+  }
+  function placeBodies() {
+    const n = state.units.length;
+    state.units.forEach((u, i) => { u.x = (W * (i + 1)) / (n + 1); u.y = H - 140; u.vx = 0; u.vy = 0; });
+    const spots = state.win === 'boss' ? [[0.5, 0.26], [0.2, 0.44], [0.8, 0.44]] : [[0.24, 0.22], [0.74, 0.3], [0.46, 0.46]];
+    state.enemies.forEach((e, i) => { e.x = W * spots[i][0]; e.y = H * spots[i][1]; });
+  }
+  function resetGame() {
+    clearHoldTimer();
+    pointer = null;
+    state = newState();
+    placeBodies();
+    acc = 0;
+    hudCache = {};
+    needRestart = false;
+    ovResult.hidden = true;
+    state.paused = anyOverlayOpen();
+  }
+
+  // ---- 画面の大きさ ----
+  function layout() {
+    const rect = stageEl.getBoundingClientRect();
+    const aw = Math.max(200, rect.width), ah = Math.max(240, rect.height);
+    const newH = Math.round(clamp((W * ah) / aw, MIN_H, MAX_H));
+    const sc = Math.min(aw / W, ah / newH);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cssW = Math.floor(W * sc), cssH = Math.floor(newH * sc);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    if (state && newH !== H) {
+      const ratio = newH / H;
+      for (const b of allBodies()) b.y = clamp(b.y * ratio, RIM + b.r, newH - RIM - b.r);
+    }
+    H = newH;
+    paintTray();
+  }
+  function paintTray() {
+    trayCanvas.width = canvas.width;
+    trayCanvas.height = canvas.height;
+    const t = trayCanvas.getContext('2d');
+    t.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    t.fillStyle = COL.tray;
+    t.fillRect(0, 0, W, H);
+    t.fillStyle = COL.dot;
+    for (let row = 0, y = 30; y < H; row++, y += 34) {
+      for (let x = 26 + (row % 2) * 17; x < W; x += 34) { t.beginPath(); t.arc(x, y, 2.3, 0, TAU); t.fill(); }
+    }
+    t.lineWidth = RIM * 2;
+    t.strokeStyle = COL.rim;
+    roundRectPath(t, 0, 0, W, H, 26);
+    t.stroke();
+    t.lineWidth = 2;
+    t.strokeStyle = 'rgba(255,255,255,0.7)';
+    roundRectPath(t, RIM + 1, RIM + 1, W - 2 * RIM - 2, H - 2 * RIM - 2, 18);
+    t.stroke();
+  }
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  // ---- 物理 ----
+  const allBodies = () => state.units.concat(state.enemies.filter((e) => e.alive));
+
+  function step(dt) {
+    state.t += dt;
+    const units = state.units;
+    if (state.gather) {
+      const g = state.gather;
+      g.t += dt;
+      for (const u of units) {
+        if (u.mode !== 'gather') continue;
+        steerTo(u, g.x, g.y, 440 * u.speed, 7, dt);
+        if (Math.hypot(u.x - g.x, u.y - g.y) < Math.max(12, u.r * 0.55)) state.gatherArrived = true;
+      }
+      if (state.gatherArrived || g.t > 3.2) endGather();
+    }
+    for (const u of units) if (u.mode === 'path') followPath(u, dt);
+    for (const e of state.enemies) if (e.alive) wander(e, dt);
+    for (const u of units) {
+      if (u.mode === null) {
+        const sp = Math.hypot(u.vx, u.vy);
+        const f = Math.exp(-(sp < SLOW_SPEED ? SLOW_DAMP : DAMP) * dt);
+        u.vx *= f; u.vy *= f;
+        if (sp * f < STOP_SPEED) { u.vx = 0; u.vy = 0; }
+      }
+      u.x += u.vx * dt; u.y += u.vy * dt;
+    }
+    for (const e of state.enemies) { if (e.alive) { e.x += e.vx * dt; e.y += e.vy * dt; } }
+    const bodies = allBodies();
+    for (const b of bodies) wallCollide(b);
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) collidePair(bodies[i], bodies[j]);
+  }
+  function steerTo(u, tx, ty, maxSp, k, dt) {
+    const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
+    const want = Math.min(maxSp, d * 5);
+    const a = Math.min(1, k * dt);
+    u.vx += ((dx / d) * want - u.vx) * a;
+    u.vy += ((dy / d) * want - u.vy) * a;
+  }
+  function followPath(u, dt) {
+    const p = u.path;
+    u.pathTime -= dt;
+    while (u.pathIdx < p.length && Math.hypot(p[u.pathIdx].x - u.x, p[u.pathIdx].y - u.y) < 18) u.pathIdx++;
+    if (u.pathIdx >= p.length || u.pathTime <= 0) { endPath(u, true); return; }
+    const tgt = p[u.pathIdx];
+    const sp = 430 * u.speed;
+    const dx = tgt.x - u.x, dy = tgt.y - u.y, d = Math.hypot(dx, dy) || 1;
+    const a = Math.min(1, 12 * dt);
+    u.vx += ((dx / d) * sp - u.vx) * a;
+    u.vy += ((dy / d) * sp - u.vy) * a;
+  }
+  function endPath(u, reached) {
+    u.mode = null; u.path = null; u.pathIdx = 0;
+    if (reached) { u.vx *= 0.3; u.vy *= 0.3; }
+  }
+  function wander(e, dt) {
+    if (e.tele > 0) {
+      e.tele -= dt;
+      if (e.tele <= 0) { e.dash = 0.6; e.tvx = e.dashX; e.tvy = e.dashY; }
+    } else if (e.dash > 0) {
+      e.dash -= dt;
+      if (e.dash <= 0) e.wt = 0;
+    } else {
+      e.wt -= dt;
+      if (e.wt <= 0) {
+        let ang = rand(0, TAU);
+        const nearEdge = e.x < 110 || e.x > W - 110 || e.y < 110 || e.y > H - 110;
+        if (nearEdge) ang = Math.atan2(H * 0.42 - e.y, W / 2 - e.x) + rand(-0.6, 0.6);
+        const sp = rand(e.vmin, e.vmax);
+        if (Math.random() < 0.18) {
+          e.tele = 0.45; e.dashX = Math.cos(ang) * sp * 2.6; e.dashY = Math.sin(ang) * sp * 2.6; e.tvx = 0; e.tvy = 0;
+        } else {
+          e.tvx = Math.cos(ang) * sp; e.tvy = Math.sin(ang) * sp;
+        }
+        e.wt = rand(0.9, 2.3);
+      }
+    }
+    const k = Math.min(1, (e.dash > 0 ? 6 : 2.2) * dt);
+    e.vx += (e.tvx - e.vx) * k;
+    e.vy += (e.tvy - e.vy) * k;
+  }
+  function wallCollide(b) {
+    const minX = RIM + b.r, maxX = W - RIM - b.r, minY = RIM + b.r, maxY = H - RIM - b.r;
+    const e = b.kind === 'unit' ? b.rest : 0.9;
+    const isEnemy = b.kind === 'enemy';
+    if (b.x < minX) {
+      b.x = minX;
+      if (b.vx < 0) { const imp = -b.vx; b.vx = -b.vx * e; onWall(b, imp, Math.PI); if (isEnemy) { b.tvx = Math.abs(b.tvx); b.dashX = Math.abs(b.dashX); } }
+    } else if (b.x > maxX) {
+      b.x = maxX;
+      if (b.vx > 0) { const imp = b.vx; b.vx = -b.vx * e; onWall(b, imp, 0); if (isEnemy) { b.tvx = -Math.abs(b.tvx); b.dashX = -Math.abs(b.dashX); } }
+    }
+    if (b.y < minY) {
+      b.y = minY;
+      if (b.vy < 0) { const imp = -b.vy; b.vy = -b.vy * e; onWall(b, imp, -Math.PI / 2); if (isEnemy) { b.tvy = Math.abs(b.tvy); b.dashY = Math.abs(b.dashY); } }
+    } else if (b.y > maxY) {
+      b.y = maxY;
+      if (b.vy > 0) { const imp = b.vy; b.vy = -b.vy * e; onWall(b, imp, Math.PI / 2); if (isEnemy) { b.tvy = -Math.abs(b.tvy); b.dashY = -Math.abs(b.dashY); } }
+    }
+  }
+  function onWall(b, impact, ang) { if (b.kind === 'unit') squash(b, impact, ang); }
+  function collidePair(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, rs = a.r + b.r;
+    const d2 = dx * dx + dy * dy;
+    if (d2 >= rs * rs) return;
+    let d = Math.sqrt(d2), nx, ny;
+    if (d < 1e-6) { const ang = rand(0, TAU); nx = Math.cos(ang); ny = Math.sin(ang); d = 0; } else { nx = dx / d; ny = dy / d; }
+    const ia = 1 / a.mass, ib = 1 / b.mass;
+    const corr = ((rs - d) / (ia + ib)) * 0.9;
+    a.x -= nx * corr * ia; a.y -= ny * corr * ia;
+    b.x += nx * corr * ib; b.y += ny * corr * ib;
+    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (vn >= 0) return;
+    const e = (a.rest + b.rest) / 2;
+    const j = (-(1 + e) * vn) / (ia + ib);
+    a.vx -= j * nx * ia; a.vy -= j * ny * ia;
+    b.vx += j * nx * ib; b.vy += j * ny * ib;
+    const impact = -vn;
+    squash(a, impact, Math.atan2(ny, nx));
+    squash(b, impact, Math.atan2(-ny, -nx));
+    if (a.kind === 'enemy' && b.kind === 'enemy') return;
+    state.frameContacts.push({ a, b, impact, x: a.x + nx * a.r, y: a.y + ny * a.r });
+  }
+  function squash(b, impact, ang) {
+    if (b.kind !== 'unit') { b.hitFlash = Math.max(b.hitFlash, Math.min(0.12, impact / 3000)); return; }
+    const amt = Math.min(0.3, impact / 1800) * (b.capsule ? 1 : 1.35);
+    if (amt > b.sq) { b.sq = amt; b.sqV = 0; b.sqA = ang; }
+  }
+
+  // ---- 衝突の数え方（D-12 と U-27 の仮のルール） ----
+  function processContacts() {
+    const list = state.frameContacts;
+    state.frameContacts = [];
+    if (!list.length) return;
+    const valid = [];
+    for (const c of list) {
+      if (c.impact < COUNT_MIN_SPEED) continue;
+      const key = c.a.id < c.b.id ? c.a.id + '|' + c.b.id : c.b.id + '|' + c.a.id;
+      const lastT = state.pairLast.get(key);
+      if (lastT !== undefined && state.t - lastT < PAIR_COOLDOWN) continue;
+      state.pairLast.set(key, state.t);
+      valid.push(c);
+    }
+    if (!valid.length) return;
+    // 同じ瞬間（同じ画面の更新）に起きた衝突を、つながっているものごとにまとめる
+    const parent = new Map();
+    const find = (x) => { let r = x; while (parent.get(r) !== r) r = parent.get(r); let c = x; while (parent.get(c) !== r) { const n = parent.get(c); parent.set(c, r); c = n; } return r; };
+    const add = (x) => { if (!parent.has(x)) parent.set(x, x); };
+    for (const c of valid) { add(c.a); add(c.b); const ra = find(c.a), rb = find(c.b); if (ra !== rb) parent.set(ra, rb); }
+    const groups = new Map();
+    for (const c of valid) {
+      const root = find(c.a);
+      if (!groups.has(root)) groups.set(root, { members: new Set(), contacts: [] });
+      const g = groups.get(root);
+      g.members.add(c.a); g.members.add(c.b); g.contacts.push(c);
+    }
+    let added = 0;
+    for (const g of groups.values()) {
+      let n = 0;
+      for (const m of g.members) if (m.kind === 'unit') { n += m.puni; m.gauge = Math.min(SKILL_MAX, m.gauge + m.puni); }
+      if (n <= 0) continue;
+      added += n;
+      if (settings.showCounts) {
+        let sx = 0, sy = 0;
+        for (const c of g.contacts) { sx += c.x; sy += c.y; }
+        floatText(sx / g.contacts.length, sy / g.contacts.length - 18, '+' + n, 'count');
+      }
+    }
+    for (const c of valid) {
+      const u = c.a.kind === 'unit' ? c.a : c.b.kind === 'unit' ? c.b : null;
+      const e = c.a.kind === 'enemy' ? c.a : c.b.kind === 'enemy' ? c.b : null;
+      if (u && e && e.alive) {
+        const dmg = Math.round(u.atk * clamp(c.impact / 300, 0.4, 2.5));
+        damageEnemy(e, dmg, c.x, c.y - 10, 'dmg');
+      }
+      for (const body of [c.a, c.b]) if (body.kind === 'unit' && body.mode === 'path' && c.impact > 220) endPath(body, false);
+    }
+    if (added > 0) {
+      state.count += added;
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        e.countdown -= added;
+        while (e.countdown <= 0 && state.phase === 'play') { enemyAttack(e); e.countdown += e.interval; }
+      }
+    }
+  }
+  function damageEnemy(e, dmg, x, y, style) {
+    e.hp -= dmg;
+    e.hitFlash = 0.14;
+    floatText(x, y, String(dmg), style);
+    if (e.hp <= 0 && e.alive) {
+      e.alive = false;
+      addRing(e.x, e.y, e.r * 0.6, e.r * 1.8, 0.5, COL.ink, 6);
+      floatText(e.x, e.y - 10, e.boss ? 'ボス撃破' : '撃破', 'info');
+    }
+  }
+  function enemyAttack(e) {
+    state.teamHp -= e.atk;
+    state.attacks += 1;
+    addRing(e.x, e.y, e.r, e.r + 150, 0.6, COL.accent, 10);
+    floatText(e.x, e.y - e.r - 24, '攻撃 -' + e.atk, 'attack');
+    state.shake = reduceMotion ? 0 : 0.28;
+    state.flash = 0.35;
+  }
+  function checkEnd() {
+    if (state.phase !== 'play') return;
+    if (state.teamHp <= 0) { finish('over'); return; }
+    const won = state.win === 'boss' ? !state.enemies.some((e) => e.boss && e.alive) : state.enemies.every((e) => !e.alive);
+    if (won) finish('clear');
+  }
+  function finish(kind) {
+    state.phase = kind;
+    endGather();
+    clearHoldTimer();
+    pointer = null;
+    const s = state;
+    setTimeout(() => { if (state === s) showResult(); }, 800);
+  }
+
+  // ---- 操作 ----
+  function unitsSettled() {
+    return !state.gather && state.units.every((u) => u.mode === null && Math.hypot(u.vx, u.vy) < READY_SPEED);
+  }
+  function canOperate() {
+    if (state.phase !== 'play' || state.paused) return false;
+    return settings.flow === 'turn' ? unitsSettled() : state.cooldown <= 0;
+  }
+  function consumeOperation() {
+    state.ops += 1;
+    if (settings.flow === 'realtime') state.cooldown = settings.cooldown;
+  }
+  function blocked() {
+    toast(settings.flow === 'turn' ? '全員が止まるまで待ってください' : '待ち時間が終わるまで操作できません');
+    chip.classList.remove('nudge');
+    void chip.offsetWidth;
+    chip.classList.add('nudge');
+  }
+  function doGather(x, y) {
+    const gx = clamp(x, RIM + 30, W - RIM - 30), gy = clamp(y, RIM + 30, H - RIM - 30);
+    state.gather = { x: gx, y: gy, t: 0 };
+    state.gatherArrived = false;
+    for (const u of state.units) { u.mode = 'gather'; u.path = null; }
+    addRing(gx, gy, 70, 14, 0.4, COL.go, 5);
+    consumeOperation();
+  }
+  function endGather() {
+    state.gather = null;
+    for (const u of state.units) if (u.mode === 'gather') u.mode = null;
+  }
+  function doScatter(x, y) {
+    endGather();
+    for (const u of state.units) {
+      let dx = u.x - x, dy = u.y - y, d = Math.hypot(dx, dy);
+      if (d < 1) { const a = rand(0, TAU); dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+      const fall = settings.scatter === 'near' ? clamp(1.45 - d / 480, 0.35, 1.45) : 1;
+      const v0 = 340 * u.speed * fall * DAMP * 1.08;
+      u.mode = null; u.path = null;
+      u.vx = (dx / d) * v0; u.vy = (dy / d) * v0;
+    }
+    addRing(x, y, 12, 120, 0.45, COL.go, 6);
+    consumeOperation();
+  }
+  function launchFlick(pt) {
+    const u = pt.unit;
+    const dx = pt.x - u.x, dy = pt.y - u.y, len = Math.hypot(dx, dy);
+    if (len < 24) { toast('もう少し大きく引いてから離してください'); return; }
+    const power = Math.min(1, len / 230);
+    const sp = 1250 * power * u.speed;
+    u.mode = null; u.path = null;
+    u.vx = (-dx / len) * sp; u.vy = (-dy / len) * sp;
+    consumeOperation();
+  }
+  function beginPath(pt) { pt.path = [{ x: pt.unit.x, y: pt.unit.y }]; pt.len = 0; }
+  function addPathPoint(pt) {
+    const path = pt.path, last = path[path.length - 1];
+    let dx = pt.x - last.x, dy = pt.y - last.y, d = Math.hypot(dx, dy);
+    if (d < 10 || pt.len >= MAX_PATH) return;
+    if (pt.len + d > MAX_PATH) { const k = (MAX_PATH - pt.len) / d; dx *= k; dy *= k; d = MAX_PATH - pt.len; }
+    path.push({ x: last.x + dx, y: last.y + dy });
+    pt.len += d;
+  }
+  function launchPath(pt) {
+    if (!pt.path || pt.len < 40) { toast('道が短すぎます。もう少し長くなぞってください'); return; }
+    const u = pt.unit;
+    u.path = pt.path.slice(1).map((q) => ({ x: clamp(q.x, RIM + u.r, W - RIM - u.r), y: clamp(q.y, RIM + u.r, H - RIM - u.r) }));
+    u.mode = 'path';
+    u.pathIdx = 0;
+    u.pathTime = (pt.len / (430 * u.speed)) * 1.8 + 0.6;
+    consumeOperation();
+  }
+  function useSkill(i) {
+    const u = state && state.units[i];
+    if (!u || state.phase !== 'play' || state.paused) return;
+    if (u.gauge < SKILL_MAX) { toast(u.id + ' のゲージがまだ溜まっていません'); return; }
+    u.gauge = 0;
+    const R = 170;
+    addRing(u.x, u.y, u.r, u.r + R, 0.55, COL.gold, 9);
+    floatText(u.x, u.y - u.r - 20, u.id + ' スキル', 'skill');
+    for (const e of state.enemies) {
+      if (!e.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy) || 1;
+      if (d - e.r <= R + u.r) {
+        damageEnemy(e, 40 + 20 * u.puni, e.x, e.y - e.r - 6, 'skill');
+        const push = 2200 / e.mass;
+        e.vx += (dx / d) * push; e.vy += (dy / d) * push;
+      }
+    }
+  }
+
+  // ---- 指の操作 ----
+  function toField(ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((ev.clientX - r.left) * W) / r.width, y: ((ev.clientY - r.top) * H) / r.height };
+  }
+  function pickUnit(x, y) {
+    let best = null, bestD = Infinity;
+    for (const u of state.units) {
+      const d = Math.hypot(u.x - x, u.y - y);
+      if (d <= Math.max(u.r * settings.touch, 30) && d < bestD) { best = u; bestD = d; }
+    }
+    return best;
+  }
+  function clearHoldTimer() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } }
+  const aimingActive = () => !!pointer && (pointer.kind === 'flick' || pointer.kind === 'pull');
+
+  function onDown(ev) {
+    if (!state || state.phase !== 'play' || state.paused || pointer) return;
+    ev.preventDefault();
+    try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* 古いブラウザ */ }
+    const p = toField(ev);
+    const base = { id: ev.pointerId, x: p.x, y: p.y, sx: p.x, sy: p.y, cx: ev.clientX, cy: ev.clientY, t0: performance.now(), moved: false };
+    const u = pickUnit(p.x, p.y);
+    if (settings.input === 'buttons') {
+      if (currentOp === 'flick' || currentOp === 'pull') {
+        if (!u) { toast('ユニットに触れてからドラッグしてください'); pointer = { ...base, kind: 'ignore' }; return; }
+        if (!canOperate()) { blocked(); pointer = { ...base, kind: 'ignore' }; return; }
+        pointer = { ...base, kind: currentOp, unit: u };
+        if (currentOp === 'pull') beginPath(pointer);
+      } else {
+        pointer = { ...base, kind: 'tap', op: currentOp };
+      }
+    } else {
+      pointer = { ...base, kind: 'pending', unit: u };
+      holdTimer = setTimeout(onHold, u ? HOLD_UNIT_MS : HOLD_SPACE_MS);
+    }
+  }
+  function onHold() {
+    holdTimer = 0;
+    if (!pointer || pointer.kind !== 'pending' || pointer.moved) return;
+    if (!canOperate()) { blocked(); pointer.kind = 'ignore'; return; }
+    if (pointer.unit) { pointer.kind = 'pull'; beginPath(pointer); addPathPoint(pointer); }
+    else { doScatter(pointer.sx, pointer.sy); pointer.kind = 'done'; }
+  }
+  function onMove(ev) {
+    if (!pointer || ev.pointerId !== pointer.id) return;
+    const p = toField(ev);
+    pointer.x = p.x; pointer.y = p.y;
+    if (!pointer.moved && Math.hypot(ev.clientX - pointer.cx, ev.clientY - pointer.cy) > MOVE_PX) pointer.moved = true;
+    if (pointer.kind === 'pending' && pointer.moved) {
+      clearHoldTimer();
+      if (!pointer.unit) pointer.kind = 'ignore';
+      else if (canOperate()) pointer.kind = 'flick';
+      else { blocked(); pointer.kind = 'ignore'; }
+    } else if (pointer.kind === 'pull') {
+      addPathPoint(pointer);
+    }
+  }
+  function onUp(ev) {
+    if (!pointer || ev.pointerId !== pointer.id) return;
+    clearHoldTimer();
+    const pt = pointer;
+    pointer = null;
+    if (!state || state.phase !== 'play') return;
+    if (pt.kind === 'flick') launchFlick(pt);
+    else if (pt.kind === 'pull') launchPath(pt);
+    else if ((pt.kind === 'tap' || pt.kind === 'pending') && !pt.moved) {
+      if (!canOperate()) { blocked(); return; }
+      if (pt.kind === 'tap' && pt.op === 'scatter') doScatter(pt.sx, pt.sy);
+      else doGather(pt.sx, pt.sy);
+    }
+  }
+  function onCancel(ev) { if (pointer && ev.pointerId === pointer.id) { clearHoldTimer(); pointer = null; } }
+
+  // ---- 演出 ----
+  function addRing(x, y, r0, r1, life, color, width) { if (state) state.fx.push({ type: 'ring', x, y, r0, r1, t: 0, life, color, width }); }
+  function floatText(x, y, text, style) { if (state) state.fx.push({ type: 'text', x, y, text, style, t: 0, life: 0.95 }); }
+  function updateFx(dt) {
+    for (const f of state.fx) f.t += dt;
+    state.fx = state.fx.filter((f) => f.t < f.life);
+    state.shake = Math.max(0, state.shake - dt);
+    state.flash = Math.max(0, state.flash - dt);
+    for (const u of state.units) {
+      u.sqV += (-260 * u.sq - 14 * u.sqV) * dt;
+      u.sq += u.sqV * dt;
+      if (Math.abs(u.sq) < 0.0005 && Math.abs(u.sqV) < 0.01) { u.sq = 0; u.sqV = 0; }
+    }
+    for (const e of state.enemies) e.hitFlash = Math.max(0, e.hitFlash - dt);
+  }
+
+  // ---- 描画 ----
+  function render() {
+    const sx = canvas.width / W, sy = canvas.height / H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!state) return;
+    const k = state.shake > 0 ? (state.shake / 0.28) * 6 : 0;
+    const ox = k ? rand(-k, k) : 0, oy = k ? rand(-k, k) : 0;
+    ctx.setTransform(1, 0, 0, 1, ox * sx, oy * sy);
+    ctx.drawImage(trayCanvas, 0, 0);
+    ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
+    drawGatherMarker();
+    for (const u of state.units) if (u.mode === 'path' && u.path) drawPathLine(u, u.path.slice(u.pathIdx), 0.3, 5);
+    const bodies = allBodies();
+    for (const b of bodies) drawShadow(b);
+    for (const e of state.enemies) if (e.alive) drawEnemy(e);
+    for (const u of state.units) drawUnit(u);
+    drawAim();
+    drawPending();
+    drawFx();
+    if (state.flash > 0) { ctx.fillStyle = 'rgba(255,111,145,' + (state.flash * 0.45).toFixed(3) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
+  }
+  function drawShadow(b) {
+    const cx = b.x + b.r * 0.22, cy = b.y + b.r * 0.4;
+    const g = ctx.createRadialGradient(cx, cy, b.r * 0.2, cx, cy, b.r * 1.08);
+    g.addColorStop(0, 'rgba(42,35,70,0.26)');
+    g.addColorStop(1, 'rgba(42,35,70,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, cy, b.r * 1.08, b.r * 0.96, 0, 0, TAU); ctx.fill();
+  }
+  function applySquash(ang, s) { if (!s) return; ctx.rotate(ang); ctx.scale(1 - s, 1 + s * 0.7); ctx.rotate(-ang); }
+  function drawPuni(x, y, r, bare) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.12, x, y, r);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.62, '#F3F4FA'); g.addColorStop(1, '#D3D7EA');
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = bare ? 1.6 : 1.2; ctx.strokeStyle = 'rgba(95,89,132,0.32)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.44, r * 0.24, r * 0.13, -0.6, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+  }
+  function drawUnit(u) {
+    const r = u.r;
+    ctx.save();
+    ctx.translate(u.x, u.y);
+    // スキルのゲージ
+    const f = u.gauge / SKILL_MAX;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,190,61,0.25)';
+    ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, TAU); ctx.stroke();
+    if (f > 0) {
+      ctx.strokeStyle = COL.gold;
+      ctx.globalAlpha = f >= 1 && !reduceMotion ? 0.65 + 0.35 * Math.sin(state.t * 8) : 1;
+      ctx.beginPath(); ctx.arc(0, 0, r + 7, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (pointer && pointer.unit === u && (pointer.kind === 'flick' || pointer.kind === 'pull')) {
+      ctx.lineWidth = 3; ctx.strokeStyle = COL.accent;
+      ctx.beginPath(); ctx.arc(0, 0, r + 13, 0, TAU); ctx.stroke();
+    }
+    ctx.save();
+    applySquash(u.sqA, u.capsule ? u.sq * 0.45 : u.sq);
+    if (u.capsule) {
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(0.75, 'rgba(205,238,232,0.3)'); g.addColorStop(1, 'rgba(120,190,185,0.45)');
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+      // 中のぷに（押し込まれて少し重なっている）
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, TAU); ctx.clip();
+      const jx = Math.cos(u.sqA) * u.sq * r * 0.18, jy = Math.sin(u.sqA) * u.sq * r * 0.18;
+      INNER[u.puni].forEach(([px, py, pr], i) => {
+        ctx.save();
+        ctx.translate(px * r + jx * (1 + i * 0.3), py * r + jy * (1 + i * 0.3));
+        applySquash(u.sqA, u.sq * 1.1);
+        drawPuni(0, 0, pr * r, false);
+        ctx.restore();
+      });
+      ctx.restore();
+      // ガラスの縁と光
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r - 3, 0, TAU); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(70,130,140,0.35)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.8, Math.PI * 1.06, Math.PI * 1.42); ctx.lineWidth = r * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(r * 0.46, r * 0.5, r * 0.07, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+    } else {
+      drawPuni(0, 0, r, true);
+    }
+    ctx.restore();
+    // 名前の札
+    const bx = r * 0.76, by = -r * 0.76;
+    ctx.beginPath(); ctx.arc(bx, by, 11, 0, TAU); ctx.fillStyle = COL.ink; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(u.id, bx, by + 0.5);
+    ctx.restore();
+  }
+  function drawEnemy(e) {
+    const r = e.r;
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    if (e.tele > 0) {
+      const k = 1 - e.tele / 0.45;
+      ctx.beginPath(); ctx.arc(0, 0, r + 8 + k * 10, 0, TAU);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,111,145,' + (0.35 + 0.5 * Math.abs(Math.sin(state.t * 20))).toFixed(3) + ')';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    const N = 26;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * TAU;
+      const wob = 1 + 0.045 * Math.sin(a * 3 + state.t * 3.2 + e.seed) + (e.boss ? 0.06 * Math.sin(a * 7 - state.t * 2) : 0);
+      const px = Math.cos(a) * r * wob, py = Math.sin(a) * r * wob;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.05);
+    if (e.hitFlash > 0) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#B9B0E0'); }
+    else if (e.boss) { g.addColorStop(0, '#6E5BB4'); g.addColorStop(1, '#2C2257'); }
+    else { g.addColorStop(0, '#7C6CC0'); g.addColorStop(1, '#3E3474'); }
+    ctx.fillStyle = g; ctx.fill();
+    const sp = Math.hypot(e.vx, e.vy) || 1;
+    const lx = (e.vx / sp) * r * 0.07, ly = (e.vy / sp) * r * 0.07;
+    for (const s of [-1, 1]) {
+      const ex = s * r * 0.3, ey = -r * 0.1;
+      ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.17, r * 0.2, 0, 0, TAU); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + lx, ey + ly + r * 0.03, r * 0.085, 0, TAU); ctx.fillStyle = '#1B1533'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ex + s * r * 0.18, ey - r * 0.32); ctx.lineTo(ex - s * r * 0.16, ey - r * 0.2);
+      ctx.lineWidth = r * 0.07; ctx.lineCap = 'round'; ctx.strokeStyle = '#1B1533'; ctx.stroke();
+    }
+    ctx.restore();
+    // HP
+    const bw = r * 1.6, bx = e.x - bw / 2, by = e.y - r - 16;
+    ctx.fillStyle = 'rgba(42,35,70,0.18)'; roundRectPath(ctx, bx, by, bw, 7, 3.5); ctx.fill();
+    const frac = clamp(e.hp / e.hpMax, 0, 1);
+    if (frac > 0) { ctx.fillStyle = COL.accent; roundRectPath(ctx, bx, by, Math.max(7, bw * frac), 7, 3.5); ctx.fill(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (e.boss) { ctx.fillStyle = COL.ink; ctx.font = '800 13px ' + FONT; ctx.fillText('BOSS', e.x, by - 10); }
+    // 攻撃まであと何回か
+    const cx = e.x + r * 0.8, cy = e.y - r * 0.62, near = e.countdown <= 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 15, 0, TAU);
+    ctx.fillStyle = near ? COL.accent : '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = near ? COL.accent : COL.ink; ctx.stroke();
+    ctx.fillStyle = near ? '#FFFFFF' : COL.ink; ctx.font = '800 15px ' + FONT;
+    ctx.fillText(String(Math.max(0, e.countdown)), cx, cy + 0.5);
+  }
+  function drawGatherMarker() {
+    if (!state.gather) return;
+    const g = state.gather;
+    const pulse = reduceMotion ? 0 : Math.sin(state.t * 10) * 4;
+    ctx.lineWidth = 3; ctx.strokeStyle = COL.go;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 24 + pulse, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(g.x - 10, g.y); ctx.lineTo(g.x + 10, g.y); ctx.moveTo(g.x, g.y - 10); ctx.lineTo(g.x, g.y + 10); ctx.stroke();
+  }
+  function drawPathLine(u, pts, alpha, width) {
+    if (!pts.length) return;
+    ctx.save();
+    ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,111,145,' + alpha + ')';
+    ctx.beginPath(); ctx.moveTo(u.x, u.y);
+    for (const q of pts) ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawAim() {
+    if (!pointer) return;
+    if (pointer.kind === 'flick') {
+      const u = pointer.unit;
+      const dx = pointer.x - u.x, dy = pointer.y - u.y, len = Math.hypot(dx, dy);
+      ctx.save();
+      ctx.setLineDash([6, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(42,35,70,0.4)';
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+      ctx.setLineDash([]);
+      if (len > 24) {
+        const power = Math.min(1, len / 230), nx = -dx / len, ny = -dy / len;
+        const L = 50 + power * 190;
+        const sx = u.x + nx * (u.r + 10), sy = u.y + ny * (u.r + 10), ex = sx + nx * L, ey = sy + ny * L;
+        ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = COL.accent;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = COL.accent;
+        ctx.beginPath(); ctx.moveTo(ex + nx * 16, ey + ny * 16); ctx.lineTo(ex - ny * 11, ey + nx * 11); ctx.lineTo(ex + ny * 11, ey - nx * 11); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    } else if (pointer.kind === 'pull' && pointer.path) {
+      const u = pointer.unit;
+      drawPathLine(u, pointer.path.slice(1), 0.6, 7);
+      const left = 1 - pointer.len / MAX_PATH;
+      ctx.save();
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(42,35,70,0.15)';
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = COL.accent;
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * left); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function drawPending() {
+    if (!pointer || pointer.kind !== 'pending') return;
+    const el = performance.now() - pointer.t0;
+    if (el < 90) return;
+    const hold = pointer.unit ? HOLD_UNIT_MS : HOLD_SPACE_MS;
+    const frac = clamp(el / hold, 0, 1);
+    const ok = canOperate();
+    const r = pointer.unit ? pointer.unit.r + 16 : 34;
+    const x = pointer.unit ? pointer.unit.x : pointer.sx, y = pointer.unit ? pointer.unit.y : pointer.sy;
+    ctx.save();
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = ok ? (pointer.unit ? COL.accent : COL.go) : 'rgba(42,35,70,0.3)';
+    ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * frac); ctx.stroke();
+    ctx.restore();
+  }
+  function drawFx() {
+    for (const f of state.fx) {
+      const k = clamp(f.t / f.life, 0, 1);
+      if (f.type === 'ring') {
+        const r = f.r0 + (f.r1 - f.r0) * easeOut(k);
+        ctx.globalAlpha = 1 - k;
+        ctx.lineWidth = Math.max(1, f.width * (1 - k * 0.6));
+        ctx.strokeStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, Math.max(1, r), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else {
+        const y = f.y - 34 * easeOut(k);
+        const size = f.style === 'count' ? 22 : f.style === 'attack' ? 21 : f.style === 'info' ? 19 : 20;
+        const color = f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : COL.accent;
+        ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+        ctx.font = '800 ' + size + 'px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeText(f.text, f.x, y);
+        ctx.fillStyle = color;
+        ctx.fillText(f.text, f.x, y);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  // ---- 画面の表示（HUD） ----
+  function setText(el, key, val) { if (hudCache[key] !== val) { hudCache[key] = val; el.textContent = val; } }
+  function updateHud() {
+    if (!state) return;
+    const hpPct = clamp(state.teamHp / state.teamMax, 0, 1);
+    const w = (hpPct * 100).toFixed(1) + '%';
+    if (hudCache.hpw !== w) { hudCache.hpw = w; hpFill.style.width = w; hpFill.classList.toggle('low', hpPct < 0.3); }
+    setText(hpText, 'hp', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax);
+    setText(countText, 'count', String(state.count));
+    let text, cls;
+    if (state.phase === 'clear') { text = 'クリア'; cls = 'chip end'; }
+    else if (state.phase === 'over') { text = 'ゲームオーバー'; cls = 'chip end'; }
+    else if (settings.flow === 'turn') {
+      if (unitsSettled()) { text = '操作できます'; cls = 'chip ready'; } else { text = '動いています…'; cls = 'chip wait'; }
+    } else if (aimingActive() && settings.slowmo) { text = 'スロー中'; cls = 'chip slow'; }
+    else if (state.cooldown > 0) { text = '待ち ' + state.cooldown.toFixed(1) + '秒'; cls = 'chip wait'; }
+    else { text = '操作できます'; cls = 'chip ready'; }
+    setText(chip, 'chip', text);
+    if (hudCache.chipCls !== cls) { hudCache.chipCls = cls; chip.className = cls; }
+    state.units.forEach((u, i) => {
+      const b = skillBtns[i];
+      if (!b) return;
+      const v = (u.gauge / SKILL_MAX).toFixed(2);
+      if (hudCache['sk' + i] !== v) {
+        hudCache['sk' + i] = v;
+        b.style.setProperty('--fill', v);
+        const full = u.gauge >= SKILL_MAX;
+        b.classList.toggle('full', full);
+        b.setAttribute('aria-label', u.id + ' のスキル（ゲージ ' + Math.round((u.gauge / SKILL_MAX) * 100) + '%）');
+      }
+    });
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+  }
+  const modeLabel = () => (settings.flow === 'turn' ? 'ターン制' : 'リアルタイム' + (settings.slowmo ? '（狙う間スロー）' : '')) + ' ・ ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : '指の動かし方');
+  function applySettings() {
+    modeText.textContent = modeLabel();
+    opsEl.hidden = settings.input !== 'buttons';
+    hintEl.hidden = settings.input === 'buttons';
+    $('rt-options').disabled = settings.flow !== 'realtime';
+    hudCache.chip = null; hudCache.chipCls = null;
+    if (state && settings.flow === 'turn') state.cooldown = 0;
+  }
+  function syncForm() {
+    const pick = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
+    pick('flow', settings.flow); pick('input', settings.input); pick('cooldown', String(settings.cooldown));
+    pick('touch', String(settings.touch)); pick('scatter', settings.scatter); pick('win', settings.win);
+    $('opt-slowmo').checked = settings.slowmo;
+    $('opt-counts').checked = settings.showCounts;
+    $('rt-options').disabled = settings.flow !== 'realtime';
+  }
+  function showResult() {
+    const clear = state.phase === 'clear';
+    $('result-title').textContent = clear ? 'クリア！' : 'ゲームオーバー';
+    $('result-mode').textContent = 'この回の設定：' + modeLabel() + ' ・ ' + (state.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア');
+    const rows = [
+      ['かかった時間', state.t.toFixed(1) + ' 秒'],
+      ['操作した回数', state.ops + ' 回'],
+      ['衝突カウント', String(state.count)],
+      ['敵から受けた攻撃', state.attacks + ' 回'],
+      ['残りのチームHP', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax],
+    ];
+    const dl = $('result-stats');
+    dl.textContent = '';
+    for (const [k, v] of rows) {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    openOverlay(ovResult);
+  }
+
+  // ---- 重なる画面（説明・設定・結果） ----
+  const anyOverlayOpen = () => overlays.some((o) => !o.hidden);
+  function openOverlay(o) {
+    o.hidden = false;
+    if (state) state.paused = true;
+    clearHoldTimer();
+    pointer = null;
+    const f = o.querySelector('.btn.primary');
+    if (f) { try { f.focus({ preventScroll: true }); } catch (_) { f.focus(); } }
+  }
+  function closeOverlay(o) {
+    o.hidden = true;
+    if (state) state.paused = anyOverlayOpen();
+    lastNow = performance.now();
+  }
+
+  // ---- つなぎ込み ----
+  function buildSkillButtons() {
+    skillsEl.textContent = '';
+    skillBtns = UNIT_DEFS.map((d, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'skill';
+      b.innerHTML = '<span class="skill-fill"></span><span class="skill-text"><b>' + d.id + '</b>スキル</span>';
+      b.addEventListener('click', () => useSkill(i));
+      skillsEl.appendChild(b);
+      return b;
+    });
+  }
+  function buildUnitTable() {
+    $('unit-rows').innerHTML = UNIT_DEFS.map((d) => '<tr><th scope="row">' + d.id + '</th><td>' + d.desc + '</td><td>' + d.mass + '</td><td>' + d.r + '</td><td>' + d.rest + '</td><td>' + d.speed + '</td><td>' + d.atk + '</td></tr>').join('');
+  }
+  function selectOp(op) {
+    currentOp = op;
+    for (const b of opsEl.querySelectorAll('.op')) b.setAttribute('aria-pressed', String(b.dataset.op === op));
+  }
+  function wireEvents() {
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onCancel);
+    canvas.addEventListener('lostpointercapture', onCancel);
+    window.addEventListener('pointerup', (ev) => { if (pointer && ev.pointerId === pointer.id) onUp(ev); });
+    canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    for (const b of opsEl.querySelectorAll('.op')) b.addEventListener('click', () => selectOp(b.dataset.op));
+    $('btn-help').addEventListener('click', () => openOverlay(ovHelp));
+    $('btn-help-close').addEventListener('click', () => {
+      closeOverlay(ovHelp);
+      try { localStorage.setItem(STORE_KEY + '-intro', '1'); } catch (_) { /* 無視 */ }
+    });
+    const openSettings = () => { syncForm(); openOverlay(ovSettings); };
+    $('btn-settings').addEventListener('click', openSettings);
+    modeText.addEventListener('click', openSettings);
+    $('btn-settings-close').addEventListener('click', () => { closeOverlay(ovSettings); if (needRestart) resetGame(); });
+    $('btn-restart').addEventListener('click', () => { closeOverlay(ovSettings); resetGame(); });
+    $('btn-again').addEventListener('click', () => { closeOverlay(ovResult); resetGame(); });
+    $('btn-result-settings').addEventListener('click', () => { closeOverlay(ovResult); needRestart = true; openSettings(); });
+    form.addEventListener('submit', (ev) => ev.preventDefault());
+    form.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (t.name === 'flow') settings.flow = t.value;
+      else if (t.name === 'input') settings.input = t.value;
+      else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
+      else if (t.name === 'touch') settings.touch = Number(t.value);
+      else if (t.name === 'scatter') settings.scatter = t.value;
+      else if (t.name === 'win') { settings.win = t.value; needRestart = true; }
+      else if (t.id === 'opt-slowmo') settings.slowmo = t.checked;
+      else if (t.id === 'opt-counts') settings.showCounts = t.checked;
+      saveSettings();
+      applySettings();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      if (!ovSettings.hidden) { closeOverlay(ovSettings); if (needRestart) resetGame(); }
+      else if (!ovHelp.hidden) closeOverlay(ovHelp);
+    });
+    document.addEventListener('visibilitychange', () => { lastNow = performance.now(); });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => layout()).observe(stageEl);
+    else window.addEventListener('resize', layout);
+  }
+  function frame(now) {
+    const dtReal = clamp((now - lastNow) / 1000, 0, 0.05);
+    lastNow = now;
+    if (state && !state.paused) {
+      if (state.phase === 'play') {
+        state.cooldown = Math.max(0, state.cooldown - dtReal);
+        const ts = settings.flow === 'realtime' && settings.slowmo && aimingActive() ? 0.3 : 1;
+        acc += dtReal * ts;
+        let n = 0;
+        while (acc >= STEP && n < 10) { step(STEP); acc -= STEP; n++; }
+        if (n >= 10) acc = 0;
+        processContacts();
+        checkEnd();
+        updateFx(dtReal * ts);
+      } else {
+        updateFx(dtReal);
+      }
+    }
+    render();
+    updateHud();
+    requestAnimationFrame(frame);
+  }
+  function init() {
+    if (started) return;
+    started = true;
+    buildSkillButtons();
+    buildUnitTable();
+    wireEvents();
+    selectOp(currentOp);
+    applySettings();
+    layout();
+    resetGame();
+    let seen = false;
+    try { seen = localStorage.getItem(STORE_KEY + '-intro') === '1'; } catch (_) { /* 無視 */ }
+    if (!seen) openOverlay(ovHelp);
+    requestAnimationFrame((t) => { lastNow = t; requestAnimationFrame(frame); });
+  }
+  function start(data) {
+    settings = data && data.settings ? sanitize(data.settings) : loadSettings();
+    init();
+  }
+
+  // 公開ページの更新を受け取ったとき、設定を引き継ぐ
+  try { if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === 'function') window.claude.hot.snapshot(() => ({ settings })); } catch (_) { /* 無視 */ }
+  try {
+    if (window.claude && window.claude.hot && typeof window.claude.hot.ready === 'function') window.claude.hot.ready(start);
+    else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+  } catch (_) { start({}); }
+
+  // 検証用（自動テストから状態を読むため）
+  window.__cutyProto = { get state() { return state; }, get settings() { return settings; }, get H() { return H; } };
+})();
+</script>

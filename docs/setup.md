@@ -28,11 +28,12 @@ Unity の画面の名前は、バージョンによって少し違うことが�
 
 ## 2. Unity プロジェクトを作る
 
-> **まだ作らないでください。** 立体感の出し方（[`decisions.md`](decisions.md) の U-23）によって、3 で選ぶテンプレートが変わります。U-23 が決まったら、この章を書き直します。1章のインストールは先に進めてかまいません。
+> 今は構想を検証している段階（[`decisions.md`](decisions.md) の D-09）なので、急いで作る必要はありません。Unity に慣れるために先に作っておくのはかまいません。
 
 1. Unity Hub の「Projects」→「New project」を開きます。
 2. 上の「Editor Version」で、1-3 で入れた Unity 6 LTS を選びます。
-3. テンプレートは **「Universal 2D」** を選びます（2D 用の URP のテンプレートです）。
+3. テンプレートは **「Universal 3D」** を選びます（3D 用の URP のテンプレートです）。
+   遊びは平面の上で行いますが、キャラクターを浮き上がって見せたり、スキルの発動時に立体的に見せたりするために、3D のテンプレートを使います（[`decisions.md`](decisions.md) の D-13）。
 4. 次のように入力します。
    - Project name：**`CutyPanic`**
    - Location：**クローンした `cutyPanic` フォルダ**
@@ -51,7 +52,8 @@ Unity の画面の名前は、バージョンによって少し違うことが�
    - Configuration → Target Architectures：**ARM64 だけ**にチェック
    - Configuration → Api Compatibility Level：**.NET Standard 2.1**
    - Identification → Package Name：**アプリの ID が決まるまで変えません**（[`decisions.md`](decisions.md) の未決事項）
-4. Unity を閉じます。
+4. Window → **Package Manager** を開き、左の「Built-in」で **Physics 2D** が有効（Enabled）になっていることを確かめます。遊びの動きと当たり判定に使います。
+5. Unity を閉じます。
 
 ## 4. コミットしてプッシュする
 

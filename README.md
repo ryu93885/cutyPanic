@@ -11,7 +11,8 @@
 
 - 開発方針と、iOS 版へ移りやすくするための取り決めを決めました。
 - ゲームの構想の草案（第1版）を受け取り、本番のプログラムを作る前に検証しています。
-- Unity プロジェクトはまだありません。立体感の出し方が決まってから作ります（[`docs/setup.md`](docs/setup.md)）。
+- 戦闘の進み方と操作の見分け方を比べるために、ブラウザで動く操作の試作を作りました（[`prototypes/`](prototypes/)）。
+- Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
 
 ## 資料
 
@@ -39,4 +40,5 @@ CutyPanic/         Unity プロジェクト（PC の Unity Hub で作る）
   Packages/
   ProjectSettings/
 tests/             ゲームのルール部分のテスト（dotnet test で実行）
+prototypes/        検証用の試作（捨てる前提。本番には使わない）
 ```

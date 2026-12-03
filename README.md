@@ -10,16 +10,18 @@
 ## 今の状態
 
 - 開発方針と、iOS 版へ移りやすくするための取り決めを決めました。
-- ゲームの構想はこれから受け取ります。
-- Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
+- ゲームの構想の草案（第1版）を受け取り、本番のプログラムを作る前に検証しています。
+- Unity プロジェクトはまだありません。立体感の出し方が決まってから作ります（[`docs/setup.md`](docs/setup.md)）。
 
 ## 資料
 
 | ファイル | 内容 |
 |---|---|
+| [`docs/concept/draft_v1.md`](docs/concept/draft_v1.md) | ゲームの構想の草案（第1版、原文） |
+| [`docs/concept/review_v1.md`](docs/concept/review_v1.md) | 草案（第1版）の検証の結果 |
+| [`docs/decisions.md`](docs/decisions.md) | 決まったことと、まだ決めていないこと |
 | [`docs/platform_policy.md`](docs/platform_policy.md) | iOS 版へ移りやすくするための取り決め（開発の基本ルール） |
 | [`docs/setup.md`](docs/setup.md) | PC の準備と、Unity プロジェクトの作り方 |
-| [`docs/decisions.md`](docs/decisions.md) | 決まったことと、まだ決めていないこと |
 
 ## ディレクトリ構成（予定）
 
@@ -27,6 +29,7 @@
 README.md          このファイル
 CLAUDE.md          Claude Code 向けの作業ルール
 docs/              設計資料
+  concept/         ゲームの構想の草案と、その検証の結果（版ごと）
 CutyPanic/         Unity プロジェクト（PC の Unity Hub で作る）
   Assets/
     Scripts/

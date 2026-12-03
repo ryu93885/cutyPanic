@@ -1,0 +1,2655 @@
+<title>cutyPanic 敵の部品の試作</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: a one-screen toy. HUD strip on top, the tray (canvas) fills the middle, the control dock sits at the bottom.
+   One deliberate light look on purpose (pastel tray, glass capsules, indigo "panic" blobs); it is not theme-switched.
+   V-7 adds the "敵" sheet: presets, a per-enemy builder of movement parts, and the knobs. */
+:root {
+  color-scheme: light;
+  --page: #EEF4F3;
+  --tray: #DDF2EC;
+  --tray-dot: #C4E5DC;
+  --rim: #F3B3C6;
+  --ink: #2A2346;
+  --ink-soft: #5F5984;
+  --panel: #FFFFFF;
+  --line: #DAE2E9;
+  --accent: #FF6F91;
+  --accent-soft: #FFE3EA;
+  --go: #33B57C;
+  --go-soft: #DCF4E8;
+  --go-ink: #1B6B47;
+  --gold: #FFBE3D;
+  --gold-soft: #FFEDC2;
+  --gold-ink: #6F4A00;
+  --event: #2F5FD0;
+  --on-ink: #FFFFFF;
+  --scrim: rgba(42, 35, 70, 0.42);
+  --font-display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --font-body: "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, .pill:has(input:focus-visible), .check:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+}
+
+/* HUD */
+.hud { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: 0.01em; line-height: 1.1; }
+.brand small { margin-left: 8px; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.08em; }
+@media (max-width: 359px) { .brand small { display: none; } }
+.hud-actions { display: flex; gap: 6px; }
+.pill-btn { border: 2px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 11px; font-weight: 800; font-size: 0.8rem; }
+.meters { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+.hp-label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.hp-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+#hp-fill { height: 100%; width: 100%; background: var(--go); border-radius: inherit; transition: width 0.25s ease, background-color 0.25s ease; }
+#hp-fill.low { background: var(--accent); }
+.count { text-align: right; line-height: 1; }
+.count span { display: block; font-size: 0.66rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.05em; margin-bottom: 3px; }
+.count strong { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.event-line { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s ease; }
+.event-line.fresh { color: var(--event); }
+.chip { border-radius: 999px; padding: 3px 11px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; background: var(--line); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chip.ready { background: var(--go-soft); color: var(--go-ink); }
+.chip.wait { background: var(--line); color: var(--ink-soft); }
+.chip.slow { background: var(--gold-soft); color: var(--gold-ink); }
+.chip.end { background: var(--ink); color: var(--on-ink); }
+.chip.nudge { animation: nudge 0.35s ease; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* Stage */
+.stage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+#field { display: block; touch-action: none; border-radius: 26px; box-shadow: 0 8px 24px rgba(42, 35, 70, 0.12); }
+.toast {
+  position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 6px);
+  max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 14px;
+  background: var(--ink); color: var(--on-ink); font-size: 0.8rem; font-weight: 700; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Dock */
+.dock { display: grid; gap: 7px; }
+.ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.op {
+  min-height: 50px; border-radius: 15px; border: 2px solid var(--line); background: var(--panel);
+  font-weight: 800; font-size: 0.92rem; display: grid; place-content: center; gap: 1px; line-height: 1.15; padding: 4px 2px;
+}
+.op small { font-size: 0.62rem; font-weight: 700; color: var(--ink-soft); }
+.op[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
+.op[aria-pressed="true"] small { color: var(--on-ink); }
+.gesture-hint {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px;
+  padding: 8px 12px; border-radius: 15px; border: 2px solid var(--line); background: var(--panel);
+  font-size: 0.72rem; color: var(--ink-soft); font-weight: 700;
+}
+.gesture-hint b { color: var(--ink); font-weight: 800; margin-right: 4px; }
+.skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.skill { position: relative; overflow: hidden; min-height: 42px; border-radius: 13px; border: 2px solid var(--line); background: var(--panel); color: var(--ink-soft); font-size: 0.78rem; font-weight: 700; padding: 2px 4px; }
+.skill-fill { position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left center; transform: scaleX(var(--fill, 0)); transition: transform 0.2s ease; }
+.skill-text { position: relative; display: grid; line-height: 1.15; }
+.skill-text b { color: var(--ink); font-weight: 800; }
+.skill-text small { font-size: 0.62rem; font-weight: 700; }
+.skill.full { border-color: var(--gold); color: var(--ink); background: var(--gold-soft); }
+.skill.full .skill-fill { background: var(--gold); opacity: 0.45; }
+
+/* Overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: var(--scrim);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  width: min(100%, 540px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--panel); color: var(--ink); border-radius: 22px; padding: 18px 18px 16px;
+  display: grid; gap: 12px; box-shadow: 0 12px 40px rgba(42, 35, 70, 0.28);
+  -webkit-user-select: text; user-select: text;
+}
+.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; text-wrap: balance; }
+.sheet h3 { margin: 4px 0 0; font-size: 0.86rem; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-soft); }
+.sheet p, .sheet li, .sheet dd { font-size: 0.86rem; line-height: 1.65; }
+.sheet p { margin: 0; }
+.lead { color: var(--ink); }
+.note { color: var(--ink-soft); font-size: 0.8rem !important; }
+.checks, .rules { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.ops-list { margin: 0; display: grid; gap: 6px; }
+.ops-list div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.ops-list dt { font-weight: 800; font-size: 0.86rem; }
+.ops-list dd { margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.l, td.l { text-align: left; }
+thead th { color: var(--ink-soft); font-weight: 700; }
+tbody th { font-weight: 800; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(42, 35, 70, 0.2); vertical-align: -1px; }
+.sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); font-weight: 800; font-size: 0.9rem; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+#ov-result .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; }
+#ov-result .sheet-actions .primary { grid-column: 1 / -1; }
+
+/* Settings */
+.settings { display: grid; gap: 12px; }
+.settings fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.settings legend { padding: 0; margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill, .check { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.pill:has(input:disabled) { opacity: 0.42; cursor: not-allowed; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.result-stats { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.result-stats dt { color: var(--ink-soft); font-weight: 700; }
+.result-stats dd { margin: 0; font-weight: 800; text-align: right; }
+.result-stats .sep { grid-column: 1 / -1; margin-top: 4px; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
+
+/* Enemy parts (V-7) */
+.parts-list div { grid-template-columns: 6.4em minmax(0, 1fr); }
+.parts-list dd b { font-weight: 800; color: var(--ink); }
+.lineup { margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 4px; border-radius: 14px; background: var(--page); font-size: 0.8rem; line-height: 1.5; }
+.lineup li { display: grid; grid-template-columns: 2.8em minmax(0, 1fr); gap: 6px; }
+.lineup b { font-weight: 800; }
+.lineup .off { color: var(--ink-soft); }
+.slot-tabs .pill { min-width: 64px; justify-content: center; }
+.slot-card { display: grid; gap: 12px; padding: 14px 12px; border-radius: 16px; border: 2px solid var(--line); }
+.slot-card legend { color: var(--ink); }
+.table-wrap td.wrap, .table-wrap th.wrap { white-space: normal; min-width: 9em; }
+.table-wrap small { display: block; font-weight: 700; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.nudge { animation: none; }
+  .toast, #hp-fill, .skill-fill, .event-line { transition: none; }
+}
+</style>
+
+<div class="app" id="app">
+  <header class="hud">
+    <div class="hud-top">
+      <h1 class="brand">cutyPanic<small>敵の部品</small></h1>
+      <div class="hud-actions">
+        <button type="button" class="pill-btn" id="btn-help">説明</button>
+        <button type="button" class="pill-btn" id="btn-enemies">敵</button>
+        <button type="button" class="pill-btn" id="btn-settings">設定</button>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="hp">
+        <div class="hp-label"><span>チームHP</span><span id="hp-text">770 / 770</span></div>
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+      </div>
+      <div class="count"><span>衝突カウント</span><strong id="count-text">0</strong></div>
+    </div>
+    <div class="status">
+      <p class="event-line" id="event-line" role="status" aria-live="polite">「敵」のボタンで、敵の部品を選べます</p>
+      <span id="state-chip" class="chip ready">操作できます</span>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="field" aria-label="フィールド。番号の付いたぷにと、ぷにを入れた玉と、部品の組み合わせで動く敵がいます"></canvas>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="dock">
+    <div class="ops" id="ops" role="group" aria-label="操作を選ぶ">
+      <button type="button" class="op" data-op="gather" aria-pressed="true">集合<small>場所をタップ</small></button>
+      <button type="button" class="op" data-op="scatter" aria-pressed="false">拡散<small>場所をタップ</small></button>
+      <button type="button" class="op" data-op="flick" aria-pressed="false">はじく<small>引いて離す</small></button>
+      <button type="button" class="op" data-op="pull" aria-pressed="false">引っ張る<small>道をなぞる</small></button>
+    </div>
+    <div class="gesture-hint" id="gesture-hint" hidden>
+      <span><b>タップ</b>集合</span>
+      <span><b>ユニットを引いて離す</b>はじく</span>
+      <span><b>長押し</b>拡散</span>
+      <span><b>ユニットを長押し→なぞる</b>引っ張る</span>
+    </div>
+    <div class="skills" id="skills" role="group" aria-label="スキル"></div>
+  </footer>
+</div>
+
+<div class="overlay" id="ov-help" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h2 id="help-title">cutyPanic 敵の部品の試作</h2>
+    <p class="lead">敵の動きを、差し替えられる部品で作った試作です。上の「敵」のボタンで、敵の顔ぶれを選んだり、敵ごとに部品を組み合わせたりできます。本番には使わない、捨てる前提の試作です。</p>
+    <p class="note">敵1体の動きは、ふだんの動き（1つ）、反応（0〜2つ）、大技（0〜2つ）の組み合わせです。部品の案は、リポジトリの docs/enemy_parts.md にあります。玉とぷに、4つの操作、中身の変化は、V-4 の試作と同じです。</p>
+    <h3>確かめてほしいこと（V-7）</h3>
+    <ol class="checks">
+      <li><b>面白さ</b>：面白い部品や組み合わせはどれか。つまらない部品はどれか</li>
+      <li><b>読みやすさ</b>：敵が次に何をするか、動きや予兆から分かるか（「敵」の画面で、動きの目印を消しても分かるか）</li>
+      <li><b>攻略法</b>：下に書いた攻略法に、自分で気づけるか。試すと当てられるか</li>
+      <li><b>つまみ</b>：敵の速さ、よける距離、よけたあとの待ち、予兆の長さは、どのくらいがよいか</li>
+      <li><b>足りない部品</b>：ほしい動きや、要らない部品はあるか</li>
+    </ol>
+    <h3>ふだんの動き（1体に1つ）</h3>
+    <dl class="ops-list parts-list">
+      <div><dt>うろうろ</dt><dd>ときどき、向きと速さをでたらめに変えます。<b>攻略法</b>：向きを変えた直後を狙う</dd></div>
+      <div><dt>巡回</dt><dd>決まった道（円、往復、8の字）を、決まった速さでまわります。<b>攻略法</b>：通る場所に、先にユニットを送る</dd></div>
+      <div><dt>壁ぞい</dt><dd>盤面の外側を、壁にそってまわります。<b>攻略法</b>：壁の跳ね返りを使う。「引っ張る」で道を描いて当てる</dd></div>
+      <div><dt>遠い角へ</dt><dd>ユニットから遠い角へ逃げます（V-5 の手書きの敵）。<b>攻略法</b>：角に追い込む</dd></div>
+      <div><dt>近づく</dt><dd>いちばん近いユニットに寄ってきて、ぶつかると少し下がります。ぶつかられると衝突カウントが増えて、敵の攻撃が早まります。<b>攻略法</b>：寄ってくる道にユニットを置く。ぶつかられないように離れる</dd></div>
+      <div><dt>守る</dt><dd>ボスと、ボスにいちばん近いユニットの間に立ちます。ボスがいないときは、HP がいちばん多い敵を守ります。<b>攻略法</b>：回り込む。「拡散」で崩す。壁の跳ね返りでボスを狙う</dd></div>
+    </dl>
+    <h3>反応（2つまで）</h3>
+    <dl class="ops-list parts-list">
+      <div><dt>よける</dt><dd>当たりそうになると「！」を出して、横へよけます。よけたあと少しの間は、よけません。「守る」敵は、守る相手に向かうユニットはよけずに、体で止めます。<b>攻略法</b>：フェイント。1つ目でよけさせて、2つ目で当てる（集合や拡散で何体も同時に向かわせると、やりやすい）</dd></div>
+      <div><dt>体力で変わる</dt><dd>HP が半分になると、怒って震えたあと、ふだんの動きが変わり、速くなります（変わる先は敵ごとに選べます）。<b>攻略法</b>：変わる前に、一気に削る</dd></div>
+      <div><dt>攻撃の前の動き</dt><dd>攻撃まであと少しになると、遅くなって力をためます（攻撃が近いほど光が強くなる）。この間は、よけたり大技を使ったりしません。<b>攻略法</b>：力をためている間に集中して当てて、攻撃の前に倒す</dd></div>
+    </dl>
+    <h3>大技（予兆を見せてから）</h3>
+    <dl class="ops-list parts-list">
+      <div><dt>ダッシュ</dt><dd>止まって光り、向きの矢印を出してから、まっすぐ速く動きます。<b>攻略法</b>：止まった先を狙う</dd></div>
+      <div><dt>ワープ</dt><dd>行き先に印を出してから、消えて、そこに現れます。現れた場所にユニットがいると、ぶつかったことになります。<b>攻略法</b>：印の場所に、先にユニットを送る</dd></div>
+    </dl>
+    <h3>顔ぶれ（「敵」の画面で選べます）</h3>
+    <ul class="rules">
+      <li><b>ふつうの敵</b>：うろうろ＋ダッシュが3体（V-4 の敵と同じ動き）</li>
+      <li><b>逃げる敵</b>：遠い角へ＋よけるが3体（V-5 の手書きの敵）</li>
+      <li><b>体当たりの敵</b>：近づく＋ダッシュが3体</li>
+      <li><b>見張り</b>：巡回＋攻撃の前の動きが3体（道は円、往復、8の字）</li>
+      <li><b>ボスと護衛</b>：ボス（うろうろ＋体力で変わる＋ワープ）と、護衛（守る＋よける）が2体。ボスを倒したらクリア</li>
+      <li><b>いろいろ</b>：壁ぞい、遠い角へ＋よける、近づく＋ダッシュが1体ずつ</li>
+    </ul>
+    <h3>操作</h3>
+    <dl class="ops-list">
+      <div><dt>集合</dt><dd>指定した場所に全員が向かいます。最初の1体が着いたら、集合は終わります。</dd></div>
+      <div><dt>拡散</dt><dd>指定した場所から遠ざかる向きに、全員が飛びます。</dd></div>
+      <div><dt>はじく</dt><dd>ユニットから指を引いて離すと、引いたのと反対向きに飛びます。</dd></div>
+      <div><dt>引っ張る</dt><dd>ユニットから道をなぞると、その道に沿って進みます。強くぶつかると道から外れます。</dd></div>
+    </dl>
+    <h3>ルール（仮）</h3>
+    <ul class="rules">
+      <li>クリアの条件は「敵」の画面で選べます（敵を全部倒す、ボスを倒す）。チームHPが0になったらゲームオーバーです。</li>
+      <li>戦闘はリアルタイムで進みます。操作のあとには待ち時間があり、指で狙っている間は時間がゆっくり進みます。</li>
+      <li>衝突カウントは、ぶつかったときに関係したぷにの数だけ増えます。空の玉と壁は数えません。</li>
+      <li>敵のほうからぶつかってきたとき（ユニットより敵のほうが速く近づいたとき）は、衝突カウントは増えますが、敵にダメージは入りません（V-7 で足した仮の決まり）。</li>
+      <li>敵の右上の数字は「攻撃まであと何回か」です。衝突カウントが増えると減り、0になると攻撃してきます。</li>
+      <li>金色の輪はスキルのゲージです。ぷにがぶつかると、そのぷにが最初にいたユニットのゲージが溜まります。満タンになったら下のボタンで使えます。</li>
+      <li>強くぶつかると、玉の中身が変わります（飛び出し、融合、入れ替え、割れる、合体。V-4 で確かめた仕組み）。設定で、起きやすさを変えたり、起きないようにしたりできます。</li>
+    </ul>
+    <h3>玉（数値はすべて仮）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" class="l">名前</th><th scope="col" class="l">素材</th><th scope="col">入る数</th><th scope="col">入る大きさ</th><th scope="col" class="l">最初の中身</th></tr></thead>
+        <tbody id="capsule-rows"></tbody>
+      </table>
+    </div>
+    <h3>ぷに</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" class="l">番号</th><th scope="col" class="l">大きさ</th><th scope="col">重さ</th><th scope="col">攻撃</th><th scope="col" class="l">特性</th></tr></thead>
+        <tbody id="puni-rows"></tbody>
+      </table>
+    </div>
+    <div class="sheet-actions"><button type="button" class="btn primary" id="btn-help-close">はじめる</button></div>
+  </section>
+</div>
+
+<div class="overlay" id="ov-settings" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <h2 id="settings-title">設定</h2>
+    <form class="settings" id="settings-form">
+      <fieldset>
+        <legend>中身の変化の起きやすさ</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="freq" id="freq-off" value="off">起きない</label>
+          <label class="pill"><input type="radio" name="freq" id="freq-low" value="low">少なめ</label>
+          <label class="pill"><input type="radio" name="freq" id="freq-normal" value="normal">ふつう</label>
+          <label class="pill"><input type="radio" name="freq" id="freq-high" value="high">多め</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>割れた玉が元に戻るまで</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="restore" id="rs-3" value="3">3秒</label>
+          <label class="pill"><input type="radio" name="restore" id="rs-6" value="6">6秒</label>
+          <label class="pill"><input type="radio" name="restore" id="rs-0" value="0">戻らない</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>飛び出したぷに</legend>
+        <label class="check"><input type="checkbox" id="opt-reenter">空きのある玉にぶつかったら入り直す</label>
+      </fieldset>
+      <fieldset>
+        <legend>知らせ方と表示</legend>
+        <label class="check"><input type="checkbox" id="opt-eventtext">何が起きたかを文字でも出す</label>
+        <label class="check"><input type="checkbox" id="opt-capnum">玉に入っている大きさを数字で出す</label>
+        <label class="check"><input type="checkbox" id="opt-counts">衝突カウントの増え方を数字で出す</label>
+      </fieldset>
+      <fieldset>
+        <legend>リアルタイムの設定</legend>
+        <label class="check"><input type="checkbox" id="opt-slowmo">狙っている間はスローにする</label>
+        <div class="pills" role="radiogroup" aria-label="操作のあとの待ち時間">
+          <label class="pill"><input type="radio" name="cooldown" id="cd-06" value="0.6">待ち 0.6秒</label>
+          <label class="pill"><input type="radio" name="cooldown" id="cd-12" value="1.2">待ち 1.2秒</label>
+          <label class="pill"><input type="radio" name="cooldown" id="cd-20" value="2">待ち 2秒</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>操作の選び方</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="input" id="input-buttons" value="buttons">ボタンで選ぶ（初心者向け）</label>
+          <label class="pill"><input type="radio" name="input" id="input-gestures" value="gestures">指の動かし方（上級者向け）</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>拡散の強さ</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="scatter" id="sc-uniform" value="uniform">どこでも同じ</label>
+          <label class="pill"><input type="radio" name="scatter" id="sc-near" value="near">中心に近いほど強い</label>
+        </div>
+      </fieldset>
+      <p class="note">敵の顔ぶれ、部品、クリアの条件は、上の「敵」のボタンで変えられます。</p>
+    </form>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-restart">やり直す</button>
+      <button type="button" class="btn primary" id="btn-settings-close">閉じる</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="ov-enemies" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="enemies-title">
+    <h2 id="enemies-title">敵の動き</h2>
+    <p class="note">顔ぶれを選ぶと、下の「敵ごとの部品」に入ります。そこから部品を変えることもできます。顔ぶれ、部品、クリアの条件を変えると、閉じたときにやり直しになります。つまみと表示は、すぐに変わります。</p>
+    <form class="settings" id="enemy-form">
+      <fieldset>
+        <legend>顔ぶれ</legend>
+        <div class="pills" id="preset-pills"></div>
+        <p class="note" id="preset-note" hidden>今は、自分で組み立てた顔ぶれです。</p>
+      </fieldset>
+      <fieldset>
+        <legend>クリアの条件</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="win" id="win-all" value="all">敵を全部倒す</label>
+          <label class="pill"><input type="radio" name="win" id="win-boss" value="boss">ボスを倒す</label>
+        </div>
+        <p class="note" id="win-note" hidden>ボスがいないので、「ボスを倒す」は選べません。</p>
+      </fieldset>
+      <fieldset>
+        <legend>敵ごとの部品</legend>
+        <ul class="lineup" id="lineup-list" aria-label="今の顔ぶれ"></ul>
+        <div class="pills slot-tabs" id="slot-tabs" role="radiogroup" aria-label="組み立てる敵"></div>
+        <div class="slot-card" id="slot-card">
+          <fieldset>
+            <legend id="body-legend">敵1の種類</legend>
+            <div class="pills" id="body-pills"></div>
+          </fieldset>
+          <fieldset id="fs-base">
+            <legend>ふだんの動き（1つ）</legend>
+            <div class="pills" id="base-pills"></div>
+          </fieldset>
+          <fieldset id="fs-route">
+            <legend>巡回の道</legend>
+            <div class="pills" id="route-pills"></div>
+          </fieldset>
+          <fieldset id="fs-react">
+            <legend>反応（2つまで）</legend>
+            <div class="pills" id="react-pills"></div>
+          </fieldset>
+          <fieldset id="fs-hpto">
+            <legend>体力が半分になったら</legend>
+            <div class="pills" id="hpto-pills"></div>
+          </fieldset>
+          <fieldset id="fs-special">
+            <legend>大技（2つまで）</legend>
+            <div class="pills" id="special-pills"></div>
+          </fieldset>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>敵の速さ（難しさのつまみ）</legend>
+        <div class="pills" id="speed-pills"></div>
+      </fieldset>
+      <fieldset>
+        <legend>よける距離（当たりそうと見なす近さ）</legend>
+        <div class="pills" id="reach-pills"></div>
+      </fieldset>
+      <fieldset>
+        <legend>よけたあと、次によけるまでの待ち</legend>
+        <div class="pills" id="rest-pills"></div>
+      </fieldset>
+      <fieldset>
+        <legend>予兆の長さ（ダッシュと怒る。ワープは1.6倍）</legend>
+        <div class="pills" id="tele-pills"></div>
+      </fieldset>
+      <fieldset>
+        <legend>表示</legend>
+        <label class="check"><input type="checkbox" id="opt-partnames">敵の下に、部品の名前を出す</label>
+        <label class="check"><input type="checkbox" id="opt-marks">動きの目印（巡回の道、向かう角、守る相手、近づく相手）を出す</label>
+      </fieldset>
+    </form>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-enemy-restart">やり直す</button>
+      <button type="button" class="btn primary" id="btn-enemies-close">閉じる</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="ov-result" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <h2 id="result-title">クリア！</h2>
+    <p class="note" id="result-mode"></p>
+    <dl class="result-stats" id="result-stats"></dl>
+    <h3>敵ごとの記録</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" class="l">敵</th><th scope="col">当てた</th><th scope="col">よけた</th><th scope="col">倒した</th></tr></thead>
+        <tbody id="result-enemies"></tbody>
+      </table>
+    </div>
+    <p class="note">「敵を変える」で部品やつまみを変えて、もう一度試してみてください。</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btn-result-settings">設定を変える</button>
+      <button type="button" class="btn" id="btn-result-enemies">敵を変える</button>
+      <button type="button" class="btn primary" id="btn-again">もう一度</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- 定数（数値はすべて仮） ----
+  const TAU = Math.PI * 2;
+  const W = 600;                 // フィールドの幅（論理単位）。高さは画面に合わせて決める
+  const RIM = 9;                 // 壁の厚さ
+  const MIN_H = 720, MAX_H = 1120;
+  const STEP = 1 / 120;          // 物理計算の刻み（秒）
+  const DAMP = 1.1, SLOW_DAMP = 4.2, SLOW_SPEED = 55, STOP_SPEED = 6;
+  const COUNT_MIN_SPEED = 90;    // これより遅い接触は衝突として数えない（D-20）
+  const PAIR_COOLDOWN = 0.6;     // 同じ組み合わせの衝突は、この秒数に1回まで数える（D-20）
+  const SKILL_MAX = 18;
+  const MAX_PATH = 1100;         // 引っ張るで描ける道の長さ
+  const TOUCH = 1.5;             // ユニットに触れたと見なす範囲（見た目の1.5倍。D-19）
+  const HOLD_UNIT_MS = 300, HOLD_SPACE_MS = 480, MOVE_PX = 10;
+  const FONT = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif';
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---- ぷにと玉 ----
+  // ぷにの大きさ：1=小、2=中、3=大。玉に入るかどうかは、ぷにの数と大きさの合計で決まる
+  const PUNI_SIZES = {
+    1: { label: '小', r: 17, mass: 0.6, atk: 11 },
+    2: { label: '中', r: 21, mass: 1.0, atk: 14 },
+    3: { label: '大', r: 25, mass: 1.4, atk: 17 },
+  };
+  const PUNI_DEFS = [
+    { no: 1, size: 3, color: '#FF7FA3' },
+    { no: 2, size: 2, color: '#FF9F45' },
+    { no: 3, size: 1, color: '#E0B800' },
+    { no: 4, size: 2, color: '#3FBF73' },
+    { no: 5, size: 1, color: '#2DB3C8' },
+    { no: 6, size: 1, color: '#6F8CFF' },
+    { no: 7, size: 2, color: '#B57BFF', trait: 'merge', bare: true },
+  ];
+  // change：中身が変わるのに要る衝撃。brk：割れるのに要る衝撃（ガラスだけ）
+  // 衝撃は、ぶつかる速さと相手の重さで決める（重い相手に速くぶつかるほど強い）
+  const MATERIALS = {
+    glass:  { name: 'ガラス', short: 'ガ', mass: 0.5, rest: 0.86, atkMul: 1.0,  change: 700,  brk: 1250 },
+    rubber: { name: 'ゴム',   short: 'ゴ', mass: 0.6, rest: 0.95, atkMul: 0.9,  change: 800,  brk: Infinity },
+    iron:   { name: '鉄',     short: '鉄', mass: 1.2, rest: 0.70, atkMul: 1.15, change: 1000, brk: Infinity },
+  };
+  const CAPSULE_DEFS = [
+    { id: 'G', material: 'glass',  name: 'ガラス玉', capCount: 3, capSize: 6, r: 40, puni: [1, 2, 3] },
+    { id: 'I', material: 'iron',   name: '鉄の玉',   capCount: 3, capSize: 5, r: 37, puni: [4, 5] },
+    { id: 'R', material: 'rubber', name: 'ゴム玉',   capCount: 3, capSize: 4, r: 34, puni: [6] },
+  ];
+  // スキルのゲージは、最初のチームの4つのユニットごとに持つ
+  const SLOT_DEFS = [
+    { id: 'G', name: 'ガラス玉', short: 'ガラス玉' },
+    { id: 'I', name: '鉄の玉', short: '鉄の玉' },
+    { id: 'R', name: 'ゴム玉', short: 'ゴム玉' },
+    { id: 'P7', name: 'ぷに7', short: 'ぷに7' },
+  ];
+  const COUNT_EASE = [Infinity, 1.15, 1, 0.85];   // 中のぷにが多いほど、弱い衝撃でも起きる
+  const FREQ_SCALE = { off: Infinity, low: 1.35, normal: 1, high: 0.72 };
+  const FREQ_LABEL = { off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' };
+  const POP_SPEED = 380;         // 飛び出したぷにの速さ
+  const MERGE_TIME = 8;          // 合体している時間（秒）
+  const MERGE_MIN_SPEED = 150;   // 合体に要るぶつかる速さ
+  const EVENT_COOL = 0.8;        // 中身が変わったユニットに、次の変化が起きるまでの時間
+  const NEW_COOL = 0.6;          // 飛び出した・ばらばらになったぷにが、次に何かを起こせるまでの時間
+  const RETURN_PULL = 0.8;       // 割れた玉が戻る前に、ぷにが集まり始める時間
+  const PUNI_HP = 110;
+  const ENEMY_TYPES = {
+    // ぷにの数で数えると1回の集合で10回以上増えるため、攻撃までの回数は大きめにしている（D-20）
+    normal: { r: 42, mass: 7,  hp: 240, interval: 24, atk: 50, vmin: 60, vmax: 120, boss: false },
+    minion: { r: 34, mass: 5,  hp: 150, interval: 20, atk: 35, vmin: 70, vmax: 130, boss: false },
+    boss:   { r: 64, mass: 18, hp: 650, interval: 32, atk: 90, vmin: 40, vmax: 80,  boss: true },
+  };
+  const INNER = {
+    1: [[0, 0]],
+    2: [[-0.36, 0.06], [0.36, -0.04]],
+    3: [[-0.34, 0.24], [0.36, 0.2], [0, -0.34]],
+  };
+  const MAT_LOOK = {
+    glass:  { a: 'rgba(255,255,255,0.5)',  b: 'rgba(205,238,232,0.3)',  c: 'rgba(120,190,185,0.45)', rim: 'rgba(255,255,255,0.95)', rimW: 2.6, line: 'rgba(70,130,140,0.35)' },
+    iron:   { a: 'rgba(255,255,255,0.42)', b: 'rgba(214,220,232,0.34)', c: 'rgba(112,122,150,0.5)',  rim: '#7D869E', rimW: 5.5, line: 'rgba(60,66,90,0.5)' },
+    rubber: { a: 'rgba(255,255,255,0.45)', b: 'rgba(255,220,204,0.34)', c: 'rgba(236,140,112,0.45)', rim: '#EE8F74', rimW: 4.5, line: 'rgba(190,96,74,0.4)' },
+  };
+  // ---- 敵の動きの部品（V-7。docs/enemy_parts.md の5章の11個） ----
+  const BODY_LABEL = { normal: 'ふつう', minion: '小さい', boss: 'ボス', none: '出さない' };
+  const BASES = { wander: 'うろうろ', patrol: '巡回', wall: '壁ぞい', corner: '遠い角へ', chase: '近づく', guard: '守る' };
+  const REACTIONS = { dodge: 'よける', hp: '体力で変わる', charge: '攻撃の前の動き' };
+  const SPECIALS = { dash: 'ダッシュ', warp: 'ワープ' };
+  const ROUTES = { circle: '円', line: '往復', eight: '8の字' };
+  const HP_TO = { chase: '近づく', corner: '遠い角へ', same: '速くなるだけ' };
+  const SHORT = { charge: '攻撃前' };   // 敵の下に出す名前を短くするもの
+  const SPEEDS = [1, 0.75, 0.5, 0.25];
+  const REACH = { near: { label: '近い', px: 100 }, normal: { label: 'ふつう', px: 130 }, far: { label: '遠い', px: 170 } };
+  const RESTS = [0, 0.5, 1, 2];
+  const TELES = [0.3, 0.5, 0.8];
+  const MAX_PICK = 2;                              // 反応と大技は、それぞれ2つまで
+  const DASH_MUL = 2.6, DASH_TIME = 0.6;           // ダッシュ：ふだんの速さの何倍で、何秒動くか（V-4 と同じ）
+  const DODGE_MUL = 2.4, DODGE_TIME = 0.32;        // よける：ふだんの速さの何倍で、何秒動くか
+  const DODGE_MIN_SPEED = 200, DODGE_HORIZON = 0.8;   // この速さより速く、この秒数のうちに近くを通るユニットをよける（V-5 と同じ）
+  const WARP_TELE_MUL = 1.6, WARP_IMPACT = 400;    // ワープの予兆は予兆の長さの1.6倍。現れた場所にいたユニットとは、この衝撃でぶつかったことにする
+  const ENRAGE_AT = 0.5, ENRAGE_SPEED = 1.3;       // 体力で変わる：HP がこの割合以下になると変わり、速さがこの倍になる
+  const CHARGE_SLOW = 0.25;                        // 攻撃の前の動き：力をためている間の速さ（ふだんの何倍か）
+  const PUSH_SPEED = 45;                           // 近づく：ユニットを押しのけるときの速さ（衝突として数える 90 より遅い）
+  const SPECIAL_FIRST = [2.5, 5], SPECIAL_EVERY = [6, 10];   // 大技を使う間隔（秒）
+  const own = (table, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
+  const slotDef = (body, base, reactions, specials, extra) => ({ body, base, reactions, specials, route: 'circle', hpTo: 'chase', ...extra });
+  const PRESETS = [
+    { id: 'wander', name: 'ふつうの敵', win: 'all', slots: [0, 1, 2].map(() => slotDef('normal', 'wander', [], ['dash'])) },
+    { id: 'flee', name: '逃げる敵', win: 'all', slots: [0, 1, 2].map(() => slotDef('normal', 'corner', ['dodge'], [])) },
+    { id: 'chase', name: '体当たりの敵', win: 'all', slots: [0, 1, 2].map(() => slotDef('normal', 'chase', [], ['dash'])) },
+    { id: 'patrol', name: '見張り', win: 'all', slots: ['circle', 'line', 'eight'].map((route) => slotDef('normal', 'patrol', ['charge'], [], { route })) },
+    { id: 'boss', name: 'ボスと護衛', win: 'boss', slots: [slotDef('boss', 'wander', ['hp'], ['warp']), slotDef('minion', 'guard', ['dodge'], []), slotDef('minion', 'guard', ['dodge'], [])] },
+    { id: 'mix', name: 'いろいろ', win: 'all', slots: [slotDef('normal', 'wall', [], []), slotDef('normal', 'corner', ['dodge'], []), slotDef('normal', 'chase', [], ['dash'])] },
+  ];
+  const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
+  const copy = (o) => JSON.parse(JSON.stringify(o));
+  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 6, reenter: true, eventText: true, capNum: true,
+    lineup: copy(presetById('mix').slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: true, marks: true };
+  const STORE_KEY = 'cutypanic-proto-v7';
+
+  // ---- 画面の部品 ----
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('field');
+  const ctx = canvas.getContext('2d');
+  const stageEl = $('stage');
+  const hpFill = $('hp-fill'), hpText = $('hp-text'), countText = $('count-text');
+  const chip = $('state-chip'), eventEl = $('event-line'), toastEl = $('toast');
+  const opsEl = $('ops'), hintEl = $('gesture-hint'), skillsEl = $('skills');
+  const ovHelp = $('ov-help'), ovSettings = $('ov-settings'), ovEnemies = $('ov-enemies'), ovResult = $('ov-result');
+  const overlays = [ovHelp, ovSettings, ovEnemies, ovResult];
+  const form = $('settings-form');
+  const enemyForm = $('enemy-form');
+
+  const css = getComputedStyle(document.documentElement);
+  const tok = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
+  const COL = {
+    tray: tok('--tray', '#DDF2EC'), dot: tok('--tray-dot', '#C4E5DC'), rim: tok('--rim', '#F3B3C6'),
+    ink: tok('--ink', '#2A2346'), accent: tok('--accent', '#FF6F91'), go: tok('--go', '#33B57C'),
+    goInk: tok('--go-ink', '#1B6B47'), gold: tok('--gold', '#FFBE3D'), goldInk: tok('--gold-ink', '#6F4A00'),
+    event: tok('--event', '#2F5FD0'),
+  };
+
+  // ---- 状態 ----
+  let settings = copy(DEFAULTS);
+  let slotTab = 0;               // 「敵ごとの部品」で組み立てている敵（0〜2）
+  let H = 900;
+  let state = null;
+  let pointer = null;
+  let holdTimer = 0;
+  let currentOp = 'gather';
+  let lastNow = performance.now();
+  let acc = 0;
+  let needRestart = false;
+  let started = false;
+  let skillBtns = [];
+  let hudCache = {};
+  let toastTimer = 0;
+  const trayCanvas = document.createElement('canvas');
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+  const easeOut = (k) => 1 - (1 - k) * (1 - k);
+  const sizeOf = (list) => list.reduce((s, p) => s + p.size, 0);
+  function mixHex(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = (p, s) => (p >> s) & 255;
+    const m = (s) => Math.round(ch(pa, s) + (ch(pb, s) - ch(pa, s)) * t);
+    return 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')';
+  }
+  const TINTS = {};
+  for (const d of PUNI_DEFS) TINTS[d.no] = { light: mixHex(d.color, '#FFFFFF', 0.8), mid: mixHex(d.color, '#FFFFFF', 0.5), ink: mixHex(d.color, '#2A2346', 0.5) };
+
+  // 敵1体ぶんの部品の組み合わせ（保存されていた値を確かめる）
+  function sanitizeSlot(x) {
+    const o = slotDef('normal', 'wander', [], []);
+    if (!x || typeof x !== 'object') return o;
+    if (own(BODY_LABEL, x.body)) o.body = x.body;
+    if (own(BASES, x.base)) o.base = x.base;
+    const pick = (list, table) => (Array.isArray(list) ? list.filter((v, i) => own(table, v) && list.indexOf(v) === i).slice(0, MAX_PICK) : []);
+    o.reactions = pick(x.reactions, REACTIONS);
+    o.specials = pick(x.specials, SPECIALS);
+    if (own(ROUTES, x.route)) o.route = x.route;
+    if (own(HP_TO, x.hpTo)) o.hpTo = x.hpTo;
+    return o;
+  }
+  const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
+  const sameSlot = (a, b) => a.body === b.body && (a.body === 'none' || (a.base === b.base && sameSet(a.reactions, b.reactions) && sameSet(a.specials, b.specials)
+    && (a.base !== 'patrol' || a.route === b.route) && (!a.reactions.includes('hp') || a.hpTo === b.hpTo)));
+  // 今の顔ぶれが、どの顔ぶれ（プリセット）と同じか。どれとも違えば 'custom'
+  function presetOf(lineup) {
+    const p = PRESETS.find((q) => q.slots.every((s, i) => sameSlot(s, lineup[i])));
+    return p ? p.id : 'custom';
+  }
+  const hasBoss = (lineup) => lineup.some((s) => s.body === 'boss');
+  const winNow = () => (settings.win === 'boss' && hasBoss(settings.lineup) ? 'boss' : 'all');
+  function partsLabel(s, sep) {
+    const base = BASES[s.base] + (s.base === 'patrol' ? '（' + ROUTES[s.route] + '）' : '');
+    const react = s.reactions.map((r) => (r === 'hp' ? REACTIONS.hp + '（→' + HP_TO[s.hpTo] + '）' : REACTIONS[r]));
+    return [base].concat(react, s.specials.map((p) => SPECIALS[p])).join(sep || '＋');
+  }
+  function shortLabel(e) {
+    return [BASES[e.base]].concat(e.reactions.map((r) => SHORT[r] || REACTIONS[r]), e.specials.map((p) => SPECIALS[p])).join('＋');
+  }
+
+  function sanitize(s) {
+    const o = copy(DEFAULTS);
+    if (!s || typeof s !== 'object') return o;
+    if (s.input === 'buttons' || s.input === 'gestures') o.input = s.input;
+    if (typeof s.slowmo === 'boolean') o.slowmo = s.slowmo;
+    if ([0.6, 1.2, 2].includes(Number(s.cooldown))) o.cooldown = Number(s.cooldown);
+    if (s.scatter === 'uniform' || s.scatter === 'near') o.scatter = s.scatter;
+    if (s.win === 'all' || s.win === 'boss') o.win = s.win;
+    if (typeof s.showCounts === 'boolean') o.showCounts = s.showCounts;
+    if (typeof s.freq === 'string' && Object.prototype.hasOwnProperty.call(FREQ_SCALE, s.freq)) o.freq = s.freq;
+    if ((typeof s.restore === 'number' || typeof s.restore === 'string') && s.restore !== '' && [0, 3, 6].includes(Number(s.restore))) o.restore = Number(s.restore);
+    if (typeof s.reenter === 'boolean') o.reenter = s.reenter;
+    if (typeof s.eventText === 'boolean') o.eventText = s.eventText;
+    if (typeof s.capNum === 'boolean') o.capNum = s.capNum;
+    if (Array.isArray(s.lineup) && s.lineup.length === 3) {
+      const l = s.lineup.map(sanitizeSlot);
+      if (l.some((x) => x.body !== 'none')) o.lineup = l;
+    }
+    const num = (v) => ((typeof v === 'number' || typeof v === 'string') && v !== '' ? Number(v) : NaN);
+    if (SPEEDS.includes(num(s.speed))) o.speed = num(s.speed);
+    if (own(REACH, s.reach)) o.reach = s.reach;
+    if (RESTS.includes(num(s.rest))) o.rest = num(s.rest);
+    if (TELES.includes(num(s.tele))) o.tele = num(s.tele);
+    if (typeof s.partNames === 'boolean') o.partNames = s.partNames;
+    if (typeof s.marks === 'boolean') o.marks = s.marks;
+    if (!hasBoss(o.lineup)) o.win = 'all';
+    return o;
+  }
+  function loadSettings() {
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) return sanitize(JSON.parse(raw)); } catch (_) { /* 保存できない環境では既定値 */ }
+    return copy(DEFAULTS);
+  }
+  function saveSettings() { try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (_) { /* 無視 */ } }
+
+  // ---- ユニット（玉か、玉に入っていないぷに） ----
+  function baseUnit(id) {
+    return { kind: 'unit', id, cap: null, punis: [], merged: false, mergeT: 0, x: 0, y: 0, vx: 0, vy: 0, r: 20, mass: 1, rest: 0.6, speed: 1, atk: 10,
+      mode: null, path: null, pathIdx: 0, pathTime: 0, retX: 0, retY: 0, sq: 0, sqV: 0, sqA: 0, evCool: 0, dead: false };
+  }
+  function makeCapsuleUnit(def, punis) {
+    const u = baseUnit(def.id);
+    u.cap = def;
+    u.punis = punis.slice();
+    refreshUnit(u);
+    return u;
+  }
+  function makeBareUnit(punis) {
+    const u = baseUnit((punis.length > 1 ? 'm' : 'p') + punis.map((p) => p.no).join('-'));
+    u.punis = punis.slice();
+    u.merged = punis.length > 1;
+    refreshUnit(u);
+    return u;
+  }
+  // 中身からユニットのステータスを求める（式は仮。U-17）
+  function refreshUnit(u) {
+    if (u.cap) {
+      const m = MATERIALS[u.cap.material];
+      u.r = u.cap.r;
+      u.mass = m.mass + u.punis.reduce((s, p) => s + PUNI_SIZES[p.size].mass, 0);
+      u.rest = m.rest;
+      u.atk = u.punis.length ? Math.round(u.punis.reduce((s, p) => s + PUNI_SIZES[p.size].atk, 0) * m.atkMul) : 3;
+    } else {
+      const ps = u.punis.map((p) => PUNI_SIZES[p.size]);
+      u.r = Math.round(Math.sqrt(ps.reduce((s, q) => s + q.r * q.r, 0)));
+      u.mass = ps.reduce((s, q) => s + q.mass, 0);
+      u.rest = u.merged ? 0.6 : 0.55;
+      u.atk = Math.round(ps.reduce((s, q) => s + q.atk, 0) * (u.merged ? 1.3 : 1));
+    }
+    u.speed = clamp(1.32 - 0.1 * u.mass, 0.85, 1.3);
+  }
+
+  // ---- ゲームの準備 ----
+  function newState() {
+    const puni = PUNI_DEFS.map((d) => ({ ...d, slot: d.bare ? 'P7' : null }));
+    const byNo = (n) => puni.find((p) => p.no === n);
+    const units = CAPSULE_DEFS.map((c) => {
+      const ps = c.puni.map(byNo);
+      for (const p of ps) p.slot = c.id;
+      return makeCapsuleUnit(c, ps);
+    });
+    for (const p of puni) if (p.bare) units.push(makeBareUnit([p]));
+    const enemies = [];
+    settings.lineup.forEach((s, i) => { if (s.body !== 'none') enemies.push(makeEnemy(s, i)); });
+    const teamMax = puni.length * PUNI_HP;
+    return {
+      units, enemies, puni, slots: SLOT_DEFS.map((s) => ({ ...s, gauge: 0 })), broken: [],
+      events: { pop: 0, fuse: 0, swap: 0, brk: 0, back: 0, enter: 0, merge: 0 }, lastEvent: '', lastEventT: -99,
+      preset: presetOf(settings.lineup),
+      win: winNow(), t: 0, phase: 'play', paused: false, noEnd: false, teamHp: teamMax, teamMax, count: 0, ops: 0, attacks: 0, cooldown: 0,
+      gather: null, gatherArrived: false, frameContacts: [], pairLast: new Map(), fx: [], shake: 0, flash: 0,
+    };
+  }
+  // 敵1体：体の数値（ENEMY_TYPES）と、動きの部品の組み合わせ
+  function makeEnemy(s, i) {
+    const t = ENEMY_TYPES[s.body];
+    return { kind: 'enemy', id: 'E' + i, no: i + 1, body: s.body, slot: copy(s), ...t, hpMax: t.hp, countdown: t.interval,
+      base: s.base, reactions: s.reactions.slice(), specials: s.specials.slice(), routeType: s.route, hpTo: s.hpTo,
+      x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, wvx: 0, wvy: 0, wt: rand(0.2, 0.9), spot: [0.5, 0.3],
+      act: null, actT: 0, actLen: 1, dashX: 0, dashY: 0, warpX: 0, warpY: 0,
+      dodgeRest: 0, backoff: 0, backFrom: null, decideT: 0, specialT: rand(SPECIAL_FIRST[0], SPECIAL_FIRST[1]),
+      route: null, routeKey: '', s: 0, dir: Math.random() < 0.5 ? 1 : -1, goal: -1, target: null, guarding: null, enraged: false, charging: false,
+      hits: 0, dodges: 0, dashes: 0, warps: 0, downAt: null,
+      hitFlash: 0, alive: true, rest: 0.9, seed: rand(0, TAU) };
+  }
+  function placeBodies() {
+    const n = state.units.length;
+    state.units.forEach((u, i) => { u.x = (W * (i + 1)) / (n + 1); u.y = H - 140; u.vx = 0; u.vy = 0; });
+    // ボスがいるときはボスを上の真ん中に置き、ほかの敵を左右に置く（V-4 と同じ位置）
+    const spots = state.enemies.some((e) => e.boss) ? [[0.5, 0.26], [0.2, 0.44], [0.8, 0.44]] : [[0.24, 0.22], [0.74, 0.3], [0.46, 0.46]];
+    const order = state.enemies.slice().sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0));
+    order.forEach((e, i) => { e.spot = spots[i]; e.x = W * spots[i][0]; e.y = H * spots[i][1]; });
+  }
+  function resetGame() {
+    clearHoldTimer();
+    pointer = null;
+    state = newState();
+    placeBodies();
+    acc = 0;
+    hudCache = {};
+    needRestart = false;
+    ovResult.hidden = true;
+    state.paused = anyOverlayOpen();
+  }
+
+  // ---- 画面の大きさ ----
+  function layout() {
+    const rect = stageEl.getBoundingClientRect();
+    const aw = Math.max(200, rect.width), ah = Math.max(240, rect.height);
+    const newH = Math.round(clamp((W * ah) / aw, MIN_H, MAX_H));
+    const sc = Math.min(aw / W, ah / newH);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cssW = Math.floor(W * sc), cssH = Math.floor(newH * sc);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    if (state && newH !== H) {
+      const ratio = newH / H;
+      for (const b of allBodies()) b.y = clamp(b.y * ratio, RIM + b.r, newH - RIM - b.r);
+      for (const rec of state.broken) rec.y = clamp(rec.y * ratio, RIM + rec.cap.r, newH - RIM - rec.cap.r);
+      for (const e of state.enemies) e.warpY = clamp(e.warpY * ratio, RIM + e.r, newH - RIM - e.r);
+    }
+    H = newH;
+    paintTray();
+  }
+  function paintTray() {
+    trayCanvas.width = canvas.width;
+    trayCanvas.height = canvas.height;
+    const t = trayCanvas.getContext('2d');
+    t.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    t.fillStyle = COL.tray;
+    t.fillRect(0, 0, W, H);
+    t.fillStyle = COL.dot;
+    for (let row = 0, y = 30; y < H; row++, y += 34) {
+      for (let x = 26 + (row % 2) * 17; x < W; x += 34) { t.beginPath(); t.arc(x, y, 2.3, 0, TAU); t.fill(); }
+    }
+    t.lineWidth = RIM * 2;
+    t.strokeStyle = COL.rim;
+    roundRectPath(t, 0, 0, W, H, 26);
+    t.stroke();
+    t.lineWidth = 2;
+    t.strokeStyle = 'rgba(255,255,255,0.7)';
+    roundRectPath(t, RIM + 1, RIM + 1, W - 2 * RIM - 2, H - 2 * RIM - 2, 18);
+    t.stroke();
+  }
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  // ---- 物理 ----
+  const allBodies = () => state.units.concat(state.enemies.filter((e) => e.alive));
+
+  function step(dt) {
+    state.t += dt;
+    const units = state.units;
+    if (state.gather) {
+      const g = state.gather;
+      g.t += dt;
+      for (const u of units) {
+        if (u.mode !== 'gather') continue;
+        steerTo(u, g.x, g.y, 440 * u.speed, 7, dt);
+        if (Math.hypot(u.x - g.x, u.y - g.y) < Math.max(12, u.r * 0.55)) state.gatherArrived = true;
+      }
+      if (state.gatherArrived || g.t > 3.2) endGather();
+    }
+    for (const u of units) {
+      if (u.mode === 'path') followPath(u, dt);
+      else if (u.mode === 'return') steerTo(u, u.retX, u.retY, 520, 8, dt);
+    }
+    for (const e of state.enemies) if (e.alive) think(e, dt);
+    for (const u of units) {
+      if (u.mode === null) {
+        const sp = Math.hypot(u.vx, u.vy);
+        const f = Math.exp(-(sp < SLOW_SPEED ? SLOW_DAMP : DAMP) * dt);
+        u.vx *= f; u.vy *= f;
+        if (sp * f < STOP_SPEED) { u.vx = 0; u.vy = 0; }
+      }
+      u.x += u.vx * dt; u.y += u.vy * dt;
+    }
+    for (const e of state.enemies) { if (e.alive) { e.x += e.vx * dt; e.y += e.vy * dt; } }
+    const bodies = allBodies();
+    for (const b of bodies) wallCollide(b);
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) collidePair(bodies[i], bodies[j]);
+  }
+  function steerTo(u, tx, ty, maxSp, k, dt) {
+    const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy) || 1;
+    const want = Math.min(maxSp, d * 5);
+    const a = Math.min(1, k * dt);
+    u.vx += ((dx / d) * want - u.vx) * a;
+    u.vy += ((dy / d) * want - u.vy) * a;
+  }
+  function followPath(u, dt) {
+    const p = u.path;
+    u.pathTime -= dt;
+    while (u.pathIdx < p.length && Math.hypot(p[u.pathIdx].x - u.x, p[u.pathIdx].y - u.y) < 18) u.pathIdx++;
+    if (u.pathIdx >= p.length || u.pathTime <= 0) { endPath(u, true); return; }
+    const tgt = p[u.pathIdx];
+    const sp = 430 * u.speed;
+    const dx = tgt.x - u.x, dy = tgt.y - u.y, d = Math.hypot(dx, dy) || 1;
+    const a = Math.min(1, 12 * dt);
+    u.vx += ((dx / d) * sp - u.vx) * a;
+    u.vy += ((dy / d) * sp - u.vy) * a;
+  }
+  function endPath(u, reached) {
+    u.mode = null; u.path = null; u.pathIdx = 0;
+    if (reached) { u.vx *= 0.3; u.vy *= 0.3; }
+  }
+  // ---- 敵の動き（部品。docs/enemy_parts.md） ----
+  // どの部品も「盤面の様子を見て、進みたい向きと速さを返す」形にしている。速さの上限は「敵の速さ」のつまみで変わる。
+  // 優先の順：している途中の動き（予兆、ダッシュ、ワープ、よける、怒る）→ 反応「よける」→ 大技 → ふだんの動き
+  const baseOf = (e) => (e.enraged && e.hpTo !== 'same' ? e.hpTo : e.base);
+  const chargeAt = (e) => Math.ceil(e.interval / 4);   // 攻撃まであと何回になったら力をため始めるか
+  const speedOf = (e) => e.vmax * settings.speed * (e.enraged ? ENRAGE_SPEED : 1);
+  const enemyName = (e) => (e.boss ? 'ボス' : '敵' + e.no);
+  function nearestUnit(x, y) {
+    let best = null, bd = Infinity;
+    for (const u of state.units) { const d = Math.hypot(u.x - x, u.y - y); if (d < bd) { bd = d; best = u; } }
+    return best;
+  }
+  function think(e, dt) {
+    e.decideT -= dt; e.dodgeRest -= dt; e.backoff -= dt;
+    const v = speedOf(e);
+    const charging = e.reactions.includes('charge') && e.countdown <= chargeAt(e);
+    if (charging && !e.charging) enemyNote(e, 'ためる', enemyName(e) + 'が 力をためている（攻撃まであと' + e.countdown + '回）');
+    e.charging = charging;
+    let k = 2.2;                                   // 向きを変える速さ（V-4、V-5 と同じ）
+    if (e.act) {
+      e.actT -= dt;
+      if (e.act === 'tele') {                      // ダッシュの予兆：止まって光る
+        e.tvx = 0; e.tvy = 0;
+        if (e.actT <= 0) { e.act = 'dash'; e.actT = DASH_TIME; e.dashes += 1; }
+      } else if (e.act === 'dash') {
+        e.tvx = e.dashX * v; e.tvy = e.dashY * v; k = 6;
+        if (e.actT <= 0) endAct(e);
+      } else if (e.act === 'warp') {               // ワープの予兆：行き先に印を出して、消えていく
+        e.tvx = 0; e.tvy = 0;
+        if (e.actT <= 0) doWarp(e);
+      } else if (e.act === 'dodge') {
+        k = 10;
+        if (e.actT <= 0) { endAct(e); e.dodgeRest = settings.rest; }
+      } else if (e.act === 'rage') {               // 体力で変わる：震える
+        e.tvx = 0; e.tvy = 0;
+        if (e.actT <= 0) endAct(e);
+      }
+    } else if (!charging && e.reactions.includes('dodge') && e.dodgeRest <= 0 && tryDodge(e, v)) {
+      k = 10;
+    } else {
+      if (!charging && e.specials.length) {
+        e.specialT -= dt;
+        if (e.specialT <= 0) { e.specialT = rand(SPECIAL_EVERY[0], SPECIAL_EVERY[1]); startSpecial(e); }
+      }
+      if (!e.act) {
+        const want = baseVelocity(e, v, dt);
+        const mul = charging ? CHARGE_SLOW : 1;
+        e.tvx = want.x * mul; e.tvy = want.y * mul; k = want.k;
+      }
+    }
+    const a = Math.min(1, k * dt);
+    e.vx += (e.tvx - e.vx) * a;
+    e.vy += (e.tvy - e.vy) * a;
+  }
+  function endAct(e) {
+    const was = e.act;
+    e.act = null; e.actT = 0;
+    if (was !== 'dodge') { e.wt = 0; e.decideT = 0; e.routeKey = ''; }
+  }
+  function enemyNote(e, short, long) {
+    floatText(e.x, e.y - e.r - 30, short, 'attack', 1.1);
+    if (settings.eventText) { state.lastEvent = long; state.lastEventT = state.t; }
+  }
+  function baseVelocity(e, v, dt) {
+    switch (baseOf(e)) {
+      case 'patrol': return followRoute(e, routeFor(e, 'patrol'), v, dt);
+      case 'wall': return followRoute(e, routeFor(e, 'wall'), v, dt);
+      case 'corner': return toCorner(e, v);
+      case 'chase': return approach(e, v, dt);
+      case 'guard': return guard(e, v, dt);
+      default: return wanderVel(e, v, dt);
+    }
+  }
+
+  // ふだんの動き：うろうろ（V-4 の敵から、ダッシュを大技に分けたもの）
+  function wanderVel(e, v, dt) {
+    e.wt -= dt;
+    if (e.wt <= 0) {
+      let ang = rand(0, TAU);
+      const nearEdge = e.x < 110 || e.x > W - 110 || e.y < 110 || e.y > H - 110;
+      if (nearEdge) ang = Math.atan2(H * 0.42 - e.y, W / 2 - e.x) + rand(-0.6, 0.6);
+      const f = rand(e.vmin / e.vmax, 1);          // 速さは、ふだんの上限の何割か
+      e.wvx = Math.cos(ang) * f; e.wvy = Math.sin(ang) * f;
+      e.wt = rand(0.9, 2.3);
+    }
+    return { x: e.wvx * v, y: e.wvy * v, k: 2.2 };
+  }
+
+  // ふだんの動き：巡回（円、往復、8の字）と壁ぞい。道の上を進む目印を追いかける。押し出されたら目印が待つ
+  function routeFor(e, kind) {
+    const key = kind + ':' + e.routeType + ':' + H;
+    if (e.route && e.route.key === key) return e.route;
+    const m = RIM + e.r + 8;
+    const pts = [];
+    if (kind === 'wall') {
+      const x0 = m + 12, x1 = W - m - 12, y0 = m + 12, y1 = H - m - 12, rr = 70;
+      const arcs = [[x1 - rr, y0 + rr, -Math.PI / 2], [x1 - rr, y1 - rr, 0], [x0 + rr, y1 - rr, Math.PI / 2], [x0 + rr, y0 + rr, Math.PI]];
+      for (const [cx, cy, a0] of arcs) for (let i = 0; i <= 8; i++) { const a = a0 + (i / 8) * (Math.PI / 2); pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr }); }
+    } else {
+      const t = e.routeType;
+      const A = t === 'circle' ? 100 : t === 'line' ? 150 : 140;   // 横の広がり
+      const B = t === 'circle' ? 100 : t === 'line' ? 0 : 70;      // 縦の広がり
+      const cx = clamp(W * e.spot[0], m + A, W - m - A), cy = clamp(H * e.spot[1], m + B, H - m - B);
+      const N = 96;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * TAU;
+        if (t === 'circle') pts.push({ x: cx + Math.cos(a) * A, y: cy + Math.sin(a) * B });
+        else if (t === 'line') pts.push({ x: cx + Math.sin(a) * A, y: cy });
+        else pts.push({ x: cx + Math.sin(a) * A, y: cy + Math.sin(2 * a) * B });
+      }
+    }
+    const cum = [0];
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; cum.push(cum[i] + Math.hypot(q.x - p.x, q.y - p.y)); }
+    e.route = { key, kind, pts, cum, len: cum[pts.length] };
+    e.routeKey = '';
+    return e.route;
+  }
+  function routeAt(rt, s) {
+    s = ((s % rt.len) + rt.len) % rt.len;
+    let lo = 0, hi = rt.pts.length;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (rt.cum[mid] <= s) lo = mid; else hi = mid; }
+    const a = rt.pts[lo], b = rt.pts[(lo + 1) % rt.pts.length];
+    const seg = rt.cum[lo + 1] - rt.cum[lo] || 1;
+    const f = (s - rt.cum[lo]) / seg;
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, tx: (b.x - a.x) / seg, ty: (b.y - a.y) / seg };
+  }
+  function nearestS(rt, x, y) {
+    let best = 0, bd = Infinity;
+    const n = rt.pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = rt.pts[i], b = rt.pts[(i + 1) % n];
+      const sx = b.x - a.x, sy = b.y - a.y, l2 = sx * sx + sy * sy;
+      const f = l2 > 0 ? clamp(((x - a.x) * sx + (y - a.y) * sy) / l2, 0, 1) : 0;
+      const px = a.x + sx * f, py = a.y + sy * f;
+      const d = (px - x) * (px - x) + (py - y) * (py - y);
+      if (d < bd) { bd = d; best = rt.cum[i] + f * Math.sqrt(l2); }
+    }
+    return best;
+  }
+  function followRoute(e, rt, v, dt) {
+    if (e.routeKey !== rt.key) { e.s = nearestS(rt, e.x, e.y); e.routeKey = rt.key; }
+    let p = routeAt(rt, e.s);
+    let dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
+    if (d > 170) { e.s = nearestS(rt, e.x, e.y); p = routeAt(rt, e.s); dx = p.x - e.x; dy = p.y - e.y; d = Math.hypot(dx, dy); }
+    e.s += e.dir * v * dt * clamp(1 - d / 70, 0, 1);
+    let x = p.tx * e.dir * v + dx * 2.5, y = p.ty * e.dir * v + dy * 2.5;
+    const sp = Math.hypot(x, y), cap = v * 1.4;
+    if (sp > cap) { x *= cap / sp; y *= cap / sp; }
+    return { x, y, k: 3 };
+  }
+
+  // ふだんの動き：遠い角へ（V-5 の手書きの敵と同じ考え方。0.25秒ごとに選び直す）
+  function cornerPoint(e, i) {
+    const m = RIM + e.r + 22;
+    return { x: i % 2 ? W - m : m, y: i < 2 ? m : H - m };
+  }
+  function pickCorner(e) {
+    let best = 0, score = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const c = cornerPoint(e, i);
+      let d = Infinity;
+      for (const u of state.units) d = Math.min(d, Math.hypot(c.x - u.x, c.y - u.y));
+      if (!isFinite(d)) d = 0;
+      d -= 0.15 * Math.hypot(c.x - e.x, c.y - e.y);          // 遠すぎる角へ行ったり来たりしない
+      for (const o of state.enemies) if (o !== e && o.alive && o.goal === i && baseOf(o) === 'corner') d -= 150;   // ほかの敵が向かっている角は避ける
+      if (d > score) { score = d; best = i; }
+    }
+    return best;
+  }
+  function toCorner(e, v) {
+    if (e.decideT <= 0 || e.goal < 0) { e.decideT = 0.25; e.goal = pickCorner(e); }
+    const c = cornerPoint(e, e.goal);
+    const tx = c.x + Math.cos(state.t * 1.6 + e.seed) * 14, ty = c.y + Math.sin(state.t * 1.6 + e.seed) * 14;   // 角に着いても、少し動き続ける
+    const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
+    const sp = v * Math.min(1, d / 30);
+    return { x: (dx / d) * sp, y: (dy / d) * sp, k: 2.2 };
+  }
+
+  // ふだんの動き：近づく（いちばん近いユニットへ。ぶつかったら少し下がる）
+  function approach(e, v, dt) {
+    if (e.backoff > 0 && e.backFrom) {
+      const dx = e.x - e.backFrom.x, dy = e.y - e.backFrom.y, d = Math.hypot(dx, dy) || 1;
+      return { x: (dx / d) * v * 0.7, y: (dy / d) * v * 0.7, k: 3 };
+    }
+    if (!e.target || e.decideT <= 0 || !state.units.includes(e.target)) { e.target = nearestUnit(e.x, e.y); e.decideT = 1.5; }
+    if (!e.target) return wanderVel(e, v, dt);
+    const dx = e.target.x - e.x, dy = e.target.y - e.y, d = Math.hypot(dx, dy) || 1;
+    const gap = d - e.r - e.target.r;
+    const sp = Math.min(v, Math.max(PUSH_SPEED, gap * 1.5));   // ぶつかる手前で遅くなって、押しのける（衝突カウントにならない速さ）
+    return { x: (dx / d) * sp, y: (dy / d) * sp, k: 4 };
+  }
+  // 体当たり（ダッシュ）で強くぶつかったら、少し下がる
+  function bumped(e, u, impact) {
+    if (baseOf(e) === 'chase' && impact >= COUNT_MIN_SPEED && e.backoff <= 0) { e.backoff = 0.6; e.backFrom = u; }
+  }
+
+  // ふだんの動き：守る（ボスと、ボスにいちばん近いユニットの間に立つ。ボスがいなければ、HP がいちばん多い敵を守る）
+  function protectee(e) {
+    for (const o of state.enemies) if (o !== e && o.alive && o.boss) return o;
+    let best = null;
+    for (const o of state.enemies) if (o !== e && o.alive && baseOf(o) !== 'guard' && (!best || o.hp > best.hp)) best = o;
+    return best;
+  }
+  function guard(e, v, dt) {
+    const p = protectee(e);
+    e.guarding = p;
+    if (!p) return wanderVel(e, v, dt);
+    const th = nearestUnit(p.x, p.y);
+    const base = th ? Math.atan2(th.y - p.y, th.x - p.x) : Math.PI / 2;
+    const mates = state.enemies.filter((o) => o.alive && baseOf(o) === 'guard' && protectee(o) === p);
+    const i = Math.max(0, mates.indexOf(e)), n = Math.max(1, mates.length);
+    const ang = base + (i - (n - 1) / 2) * 0.75 + Math.sin(state.t * 1.4 + e.seed) * 0.15;   // 護衛が2体なら左右に分かれる。少し揺れる
+    const dist = p.r + e.r + 36;
+    const tx = clamp(p.x + Math.cos(ang) * dist, RIM + e.r, W - RIM - e.r);
+    const ty = clamp(p.y + Math.sin(ang) * dist, RIM + e.r, H - RIM - e.r);
+    const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
+    const sp = Math.min(v * 1.3, d * 3);
+    return { x: (dx / d) * sp, y: (dy / d) * sp, k: 3 };
+  }
+
+  // 反応：よける（V-5 の手書きの敵と同じ見分け方。いちばん近づくときの距離が「よける距離」より近ければ、横へよける）
+  function tryDodge(e, v) {
+    const reach = REACH[settings.reach].px;
+    const guarded = baseOf(e) === 'guard' && e.guarding && e.guarding.alive ? e.guarding : null;
+    let th = null;
+    for (const u of state.units) {
+      if (u.vx * u.vx + u.vy * u.vy < DODGE_MIN_SPEED * DODGE_MIN_SPEED) continue;
+      if (guarded && headingTo(u, guarded)) continue;   // 守る敵は、守る相手に向かうユニットはよけない（体で止める）
+      const px = u.x - e.x, py = u.y - e.y, vx = u.vx - e.vx, vy = u.vy - e.vy, v2 = vx * vx + vy * vy;
+      if (v2 < 1) continue;
+      const t = -(px * vx + py * vy) / v2;
+      if (t <= 0 || t > DODGE_HORIZON) continue;
+      const mx = px + vx * t, my = py + vy * t;
+      if (Math.hypot(mx, my) > reach) continue;
+      if (!th || t < th.t) th = { t, mx, my, vx, vy };
+    }
+    if (!th) return false;
+    let sx = -th.mx, sy = -th.my;                   // ユニットが通る線から離れる向き
+    if (Math.hypot(sx, sy) < 10) {                  // 真正面から来るとき：盤面の中央に近いほうの横へ
+      const px = -th.vy, py = th.vx;
+      const s = px * (W / 2 - e.x) + py * (H / 2 - e.y) >= 0 ? 1 : -1;
+      sx = px * s; sy = py * s;
+    }
+    const n = Math.hypot(sx, sy) || 1;
+    e.act = 'dodge'; e.actT = e.actLen = DODGE_TIME;
+    e.tvx = (sx / n) * DODGE_MUL * v; e.tvy = (sy / n) * DODGE_MUL * v;
+    e.dodges += 1;
+    floatText(e.x, e.y - e.r - 28, '！', 'attack', 0.6);
+    return true;
+  }
+
+  // ユニットが、このまま進むと相手に当たるか
+  function headingTo(u, p) {
+    const px = p.x - u.x, py = p.y - u.y, v2 = u.vx * u.vx + u.vy * u.vy;
+    if (v2 < 1) return false;
+    const t = (px * u.vx + py * u.vy) / v2;
+    if (t <= 0 || t > 1.2) return false;
+    return Math.hypot(px - u.vx * t, py - u.vy * t) < p.r + u.r + 10;
+  }
+
+  // 反応：体力で変わる（HP が半分になったら、震えてから、ふだんの動きと速さが変わる）
+  function enrage(e) {
+    e.enraged = true;
+    e.act = 'rage'; e.actT = e.actLen = settings.tele;
+    e.tvx = 0; e.tvy = 0;
+    e.target = null; e.goal = -1;
+    addRing(e.x, e.y, e.r, e.r + 70, 0.55, COL.accent, 8);
+    const to = e.hpTo === 'same' ? '速くなった' : '「' + HP_TO[e.hpTo] + '」に変わった';
+    enemyNote(e, '怒った！', enemyName(e) + 'が 怒った（' + to + '）');
+  }
+
+  // 大技：ダッシュとワープ（予兆を見せてから）
+  function startSpecial(e) {
+    const which = pickOne(e.specials);
+    if (which === 'dash') {
+      const ang = dashAngle(e);
+      e.dashX = Math.cos(ang) * DASH_MUL; e.dashY = Math.sin(ang) * DASH_MUL;
+      e.act = 'tele'; e.actT = e.actLen = settings.tele;
+      e.tvx = 0; e.tvy = 0;
+    } else if (which === 'warp') {
+      const dest = warpSpot(e);
+      if (!dest) return;
+      e.warpX = dest.x; e.warpY = dest.y;
+      e.act = 'warp'; e.actT = e.actLen = settings.tele * WARP_TELE_MUL;
+      e.tvx = 0; e.tvy = 0;
+    }
+  }
+  // ダッシュの向き：近づく・守る敵はユニットへ、遠い角へ向かう敵は角へ、巡回・壁ぞいの敵は道の先へ、ほかはでたらめ
+  function dashAngle(e) {
+    const b = baseOf(e);
+    if (b === 'chase' || b === 'guard') {
+      const t = b === 'chase' && e.target && state.units.includes(e.target) ? e.target : nearestUnit(e.x, e.y);
+      if (t) return Math.atan2(t.y - e.y, t.x - e.x);
+    } else if (b === 'corner') {
+      const c = cornerPoint(e, pickCorner(e));
+      if (Math.hypot(c.x - e.x, c.y - e.y) > 120) return Math.atan2(c.y - e.y, c.x - e.x);
+    } else if (b === 'patrol' || b === 'wall') {
+      const p = routeAt(routeFor(e, b), e.s);
+      return Math.atan2(p.ty * e.dir, p.tx * e.dir);
+    }
+    const nearEdge = e.x < 110 || e.x > W - 110 || e.y < 110 || e.y > H - 110;
+    return nearEdge ? Math.atan2(H * 0.42 - e.y, W / 2 - e.x) + rand(-0.6, 0.6) : rand(0, TAU);
+  }
+  // ワープの行き先：近づく敵はユニットの近くへ、ほかはユニットから遠い場所へ
+  function warpSpot(e) {
+    const m = RIM + e.r + 12;
+    const toward = baseOf(e) === 'chase';
+    let best = null, bs = -Infinity;
+    for (let i = 0; i <= 5; i++) for (let j = 0; j <= 8; j++) {
+      const x = m + ((W - 2 * m) * i) / 5, y = m + ((H - 2 * m) * j) / 8;
+      if (Math.hypot(x - e.x, y - e.y) < 180) continue;
+      if (state.enemies.some((o) => o !== e && o.alive && Math.hypot(o.x - x, o.y - y) < o.r + e.r + 24)) continue;
+      let du = Infinity;
+      for (const u of state.units) du = Math.min(du, Math.hypot(u.x - x, u.y - y) - u.r);
+      if (!isFinite(du)) du = 300;
+      const score = (toward ? -Math.abs(du - e.r - 90) : du) + rand(0, 40);
+      if (score > bs) { bs = score; best = { x, y }; }
+    }
+    return best;
+  }
+  function doWarp(e) {
+    addRing(e.x, e.y, e.r, 6, 0.35, COL.event, 5);
+    e.x = clamp(e.warpX, RIM + e.r, W - RIM - e.r);
+    e.y = clamp(e.warpY, RIM + e.r, H - RIM - e.r);
+    e.vx = 0; e.vy = 0; e.tvx = 0; e.tvy = 0;
+    e.warps += 1;
+    addRing(e.x, e.y, 6, e.r + 34, 0.45, COL.event, 6);
+    // 現れた場所にいたユニットとは、ぶつかったことにする（攻略法「印の場所に、先にユニットを送る」）
+    for (const u of state.units) {
+      const dx = u.x - e.x, dy = u.y - e.y, rs = u.r + e.r, d = Math.hypot(dx, dy);
+      if (d >= rs) continue;
+      let nx, ny;
+      if (d < 1e-6) { const a = rand(0, TAU); nx = Math.cos(a); ny = Math.sin(a); } else { nx = dx / d; ny = dy / d; }
+      u.x = clamp(e.x + nx * (rs + 1), RIM + u.r, W - RIM - u.r);
+      u.y = clamp(e.y + ny * (rs + 1), RIM + u.r, H - RIM - u.r);
+      if (u.mode === 'path') endPath(u, false);
+      u.vx += nx * 260; u.vy += ny * 260;
+      squash(u, WARP_IMPACT, Math.atan2(-ny, -nx));
+      state.frameContacts.push({ a: e, b: u, impact: WARP_IMPACT, byEnemy: false, nx, ny, ma: e.mass, mb: u.mass, x: e.x + nx * e.r, y: e.y + ny * e.r });
+    }
+    enemyNote(e, 'ワープ', enemyName(e) + 'が ワープした');
+    endAct(e);
+  }
+  function wallCollide(b) {
+    const minX = RIM + b.r, maxX = W - RIM - b.r, minY = RIM + b.r, maxY = H - RIM - b.r;
+    const e = b.kind === 'unit' ? b.rest : 0.9;
+    const isEnemy = b.kind === 'enemy';
+    if (b.x < minX) {
+      b.x = minX;
+      if (b.vx < 0) { const imp = -b.vx; b.vx = -b.vx * e; onWall(b, imp, Math.PI); if (isEnemy) enemyWall(b, 'x', 1); }
+    } else if (b.x > maxX) {
+      b.x = maxX;
+      if (b.vx > 0) { const imp = b.vx; b.vx = -b.vx * e; onWall(b, imp, 0); if (isEnemy) enemyWall(b, 'x', -1); }
+    }
+    if (b.y < minY) {
+      b.y = minY;
+      if (b.vy < 0) { const imp = -b.vy; b.vy = -b.vy * e; onWall(b, imp, -Math.PI / 2); if (isEnemy) enemyWall(b, 'y', 1); }
+    } else if (b.y > maxY) {
+      b.y = maxY;
+      if (b.vy > 0) { const imp = b.vy; b.vy = -b.vy * e; onWall(b, imp, Math.PI / 2); if (isEnemy) enemyWall(b, 'y', -1); }
+    }
+  }
+  function onWall(b, impact, ang) { if (b.kind === 'unit') squash(b, impact, ang); }
+  // 壁に当たった敵の、進みたい向きを壁から離れる向きにする（よけている途中は、壁にそって滑る）
+  function enemyWall(b, axis, sign) {
+    if (axis === 'x') { b.dashX = sign * Math.abs(b.dashX); b.wvx = sign * Math.abs(b.wvx); b.tvx = b.act === 'dodge' ? 0 : sign * Math.abs(b.tvx); }
+    else { b.dashY = sign * Math.abs(b.dashY); b.wvy = sign * Math.abs(b.wvy); b.tvy = b.act === 'dodge' ? 0 : sign * Math.abs(b.tvy); }
+  }
+  function collidePair(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, rs = a.r + b.r;
+    const d2 = dx * dx + dy * dy;
+    if (d2 >= rs * rs) return;
+    let d = Math.sqrt(d2), nx, ny;
+    if (d < 1e-6) { const ang = rand(0, TAU); nx = Math.cos(ang); ny = Math.sin(ang); d = 0; } else { nx = dx / d; ny = dy / d; }
+    const ia = 1 / a.mass, ib = 1 / b.mass;
+    const corr = ((rs - d) / (ia + ib)) * 0.9;
+    a.x -= nx * corr * ia; a.y -= ny * corr * ia;
+    b.x += nx * corr * ib; b.y += ny * corr * ib;
+    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (vn >= 0) return;
+    const goA = a.vx * nx + a.vy * ny, goB = -(b.vx * nx + b.vy * ny);   // それぞれが相手へ向かう速さ
+    const byEnemy = a.kind === 'enemy' ? goA > goB : b.kind === 'enemy' ? goB > goA : false;
+    const e = (a.rest + b.rest) / 2;
+    const j = (-(1 + e) * vn) / (ia + ib);
+    a.vx -= j * nx * ia; a.vy -= j * ny * ia;
+    b.vx += j * nx * ib; b.vy += j * ny * ib;
+    const impact = -vn;
+    squash(a, impact, Math.atan2(ny, nx));
+    squash(b, impact, Math.atan2(-ny, -nx));
+    if (a.kind === 'enemy' && b.kind === 'enemy') return;
+    if (a.kind === 'enemy') bumped(a, b, impact); else if (b.kind === 'enemy') bumped(b, a, impact);
+    state.frameContacts.push({ a, b, impact, byEnemy, nx, ny, ma: a.mass, mb: b.mass, x: a.x + nx * a.r, y: a.y + ny * a.r });
+  }
+  function squash(b, impact, ang) {
+    if (b.kind !== 'unit') { b.hitFlash = Math.max(b.hitFlash, Math.min(0.12, impact / 3000)); return; }
+    const amt = Math.min(0.3, impact / 1800) * (b.cap ? 1 : 1.35);
+    if (amt > b.sq) { b.sq = amt; b.sqV = 0; b.sqA = ang; }
+  }
+
+  // ---- 衝突の数え方（D-12、D-20） ----
+  const slotById = (id) => state.slots.find((s) => s.id === id) || null;
+  function addGauge(slotId, n) { const s = slotById(slotId); if (s) s.gauge = Math.min(SKILL_MAX, s.gauge + n); }
+  function processContacts() {
+    const list = state.frameContacts;
+    state.frameContacts = [];
+    if (!list.length) return;
+    const valid = [];
+    for (const c of list) {
+      if (c.impact < COUNT_MIN_SPEED) continue;
+      const key = c.a.id < c.b.id ? c.a.id + '|' + c.b.id : c.b.id + '|' + c.a.id;
+      const lastT = state.pairLast.get(key);
+      if (lastT !== undefined && state.t - lastT < PAIR_COOLDOWN) continue;
+      state.pairLast.set(key, state.t);
+      valid.push(c);
+    }
+    if (!valid.length) return;
+    // 同じ瞬間（同じ画面の更新）に起きた衝突を、つながっているものごとにまとめる
+    const parent = new Map();
+    const find = (x) => { let r = x; while (parent.get(r) !== r) r = parent.get(r); let c = x; while (parent.get(c) !== r) { const n = parent.get(c); parent.set(c, r); c = n; } return r; };
+    const add = (x) => { if (!parent.has(x)) parent.set(x, x); };
+    for (const c of valid) { add(c.a); add(c.b); const ra = find(c.a), rb = find(c.b); if (ra !== rb) parent.set(ra, rb); }
+    const groups = new Map();
+    for (const c of valid) {
+      const root = find(c.a);
+      if (!groups.has(root)) groups.set(root, { members: new Set(), contacts: [] });
+      const g = groups.get(root);
+      g.members.add(c.a); g.members.add(c.b); g.contacts.push(c);
+    }
+    let added = 0;
+    for (const g of groups.values()) {
+      let n = 0;
+      for (const m of g.members) {
+        if (m.kind !== 'unit') continue;
+        n += m.punis.length;
+        for (const p of m.punis) addGauge(p.slot, 1);
+      }
+      if (n <= 0) continue;
+      added += n;
+      if (settings.showCounts) {
+        let sx = 0, sy = 0;
+        for (const c of g.contacts) { sx += c.x; sy += c.y; }
+        floatText(sx / g.contacts.length, sy / g.contacts.length - 18, '+' + n, 'count');
+      }
+    }
+    for (const c of valid) {
+      const u = c.a.kind === 'unit' ? c.a : c.b.kind === 'unit' ? c.b : null;
+      const e = c.a.kind === 'enemy' ? c.a : c.b.kind === 'enemy' ? c.b : null;
+      if (u && e && e.alive && !c.byEnemy) {   // 敵のほうから当たったときは、敵にダメージが入らない（V-7 で足した決まり）
+        const dmg = Math.round(u.atk * clamp(c.impact / 300, 0.4, 2.5));
+        e.hits += 1;
+        damageEnemy(e, dmg, c.x, c.y - 10, 'dmg');
+      }
+      for (const body of [c.a, c.b]) if (body.kind === 'unit' && body.mode === 'path' && c.impact > 220) endPath(body, false);
+    }
+    if (added > 0) {
+      state.count += added;
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        e.countdown -= added;
+        while (e.countdown <= 0 && state.phase === 'play') { enemyAttack(e); e.countdown += e.interval; }
+      }
+    }
+    contentEvents(valid);
+  }
+  function damageEnemy(e, dmg, x, y, style) {
+    e.hp -= dmg;
+    e.hitFlash = 0.14;
+    floatText(x, y, String(dmg), style);
+    if (e.hp <= 0 && e.alive) {
+      e.alive = false;
+      e.act = null;
+      e.downAt = state.t;
+      addRing(e.x, e.y, e.r * 0.6, e.r * 1.8, 0.5, COL.ink, 6);
+      floatText(e.x, e.y - 10, e.boss ? 'ボス撃破' : '撃破', 'info');
+    } else if (e.alive && e.reactions.includes('hp') && !e.enraged && e.hp <= e.hpMax * ENRAGE_AT) {
+      enrage(e);
+    }
+  }
+  function enemyAttack(e) {
+    state.teamHp -= e.atk;
+    state.attacks += 1;
+    addRing(e.x, e.y, e.r, e.r + 150, 0.6, COL.accent, 10);
+    floatText(e.x, e.y - e.r - 24, '攻撃 -' + e.atk, 'attack');
+    state.shake = reduceMotion ? 0 : 0.28;
+    state.flash = 0.35;
+  }
+  function checkEnd() {
+    if (state.phase !== 'play' || state.noEnd) return;
+    if (state.teamHp <= 0) { finish('over'); return; }
+    const won = state.win === 'boss' ? !state.enemies.some((e) => e.boss && e.alive) : state.enemies.every((e) => !e.alive);
+    if (won) finish('clear');
+  }
+  function finish(kind) {
+    state.phase = kind;
+    endGather();
+    clearHoldTimer();
+    pointer = null;
+    const s = state;
+    setTimeout(() => { if (state === s) showResult(); }, 800);
+  }
+
+  // ---- 中身の変化（V-4 の仮のルール） ----
+  // 衝撃：ぶつかる速さ × 相手の重さで決まる。相手が重いほど、自分が軽いほど強く揺さぶられる
+  function changeThreshold(u, scale) {
+    if (!u.cap || !u.punis.length) return Infinity;
+    return MATERIALS[u.cap.material].change * COUNT_EASE[Math.min(3, u.punis.length)] * scale;
+  }
+  function breakThreshold(u, scale) {
+    if (!u.cap || !u.punis.length) return Infinity;
+    return MATERIALS[u.cap.material].brk * scale;
+  }
+  function contentEvents(list) {
+    if (settings.freq !== 'off') {
+      const scale = FREQ_SCALE[settings.freq];
+      for (const c of list) {
+        const a = c.a, b = c.b;
+        if (a.dead || b.dead) continue;
+        const sum = c.ma + c.mb;
+        const sa = ((2 * c.mb) / sum) * c.impact, sb = ((2 * c.ma) / sum) * c.impact;   // それぞれが受けた衝撃
+        if (a.kind === 'unit' && b.kind === 'unit') allyEvent(a, b, sa, sb, -c.nx, -c.ny, c.impact, scale);
+        else if (a.kind === 'unit') hitByEnemy(a, sa, -c.nx, -c.ny, scale);
+        else if (b.kind === 'unit') hitByEnemy(b, sb, c.nx, c.ny, scale);
+      }
+    }
+    purgeDead();
+  }
+  function hitByEnemy(u, s, dx, dy, scale) {
+    if (!u.cap || u.evCool > 0) return;
+    if (s >= breakThreshold(u, scale)) breakCapsule(u, dx, dy);
+    else if (s >= changeThreshold(u, scale)) popOut(u, dx, dy);
+  }
+  // ax, ay：a から見て、b と反対の向き
+  function allyEvent(a, b, sa, sb, ax, ay, speed, scale) {
+    if (a.cap && b.cap) {
+      let broke = false;
+      if (a.evCool <= 0 && sa >= breakThreshold(a, scale)) { breakCapsule(a, ax, ay); broke = true; }
+      if (b.evCool <= 0 && sb >= breakThreshold(b, scale)) { breakCapsule(b, -ax, -ay); broke = true; }
+      if (broke || a.evCool > 0 || b.evCool > 0) return;
+      const ra = sa / changeThreshold(a, scale), rb = sb / changeThreshold(b, scale);   // 1以上で起きる
+      if (ra < 1 && rb < 1) return;
+      if (a.punis.length && b.punis.length && (tryFuse(a, b) || trySwap(a, b))) return;
+      if (ra >= rb) popOut(a, ax, ay); else popOut(b, -ax, -ay);
+    } else if (a.cap || b.cap) {
+      const capIsA = !!a.cap;
+      const cap = capIsA ? a : b, bare = capIsA ? b : a;
+      const s = capIsA ? sa : sb, dx = capIsA ? ax : -ax, dy = capIsA ? ay : -ay;
+      if (canEnter(bare, cap)) { enterCapsule(bare, cap); return; }
+      if (cap.evCool > 0 || bare.evCool > 0) return;
+      if (s >= breakThreshold(cap, scale)) breakCapsule(cap, dx, dy);
+      else if (s >= changeThreshold(cap, scale)) popOut(cap, dx, dy);
+    } else if (speed >= MERGE_MIN_SPEED) {
+      tryMerge(a, b);
+    }
+  }
+  function popOut(u, dx, dy) {
+    if (!u.punis.length) return;
+    const p = u.punis.splice(Math.floor(Math.random() * u.punis.length), 1)[0];
+    refreshUnit(u);
+    const b = makeBareUnit([p]);
+    const ang = Math.atan2(dy, dx) + rand(-0.35, 0.35);
+    const ex = Math.cos(ang), ey = Math.sin(ang);
+    const dist = u.r + b.r + 2;
+    b.x = clamp(u.x + ex * dist, RIM + b.r, W - RIM - b.r);
+    b.y = clamp(u.y + ey * dist, RIM + b.r, H - RIM - b.r);
+    b.vx = u.vx * 0.5 + ex * POP_SPEED;
+    b.vy = u.vy * 0.5 + ey * POP_SPEED;
+    b.evCool = NEW_COOL;
+    u.evCool = EVENT_COOL;
+    state.units.push(b);
+    state.events.pop += 1;
+    addRing(b.x, b.y, b.r * 0.5, b.r + 16, 0.35, COL.accent, 4);
+    notify(b.x, b.y - b.r - 14, '飛び出し！', u.cap.name + 'から ぷに' + p.no + ' が飛び出した');
+  }
+  function tryFuse(a, b) {
+    const total = a.punis.length + b.punis.length, size = sizeOf(a.punis) + sizeOf(b.punis);
+    const fits = [a, b].filter((u) => total <= u.cap.capCount && size <= u.cap.capSize);
+    if (!fits.length) return false;
+    fits.sort((x, y) => y.cap.capSize - x.cap.capSize || y.punis.length - x.punis.length);
+    const s = fits[0], o = s === a ? b : a;
+    const m1 = s.mass, m2 = o.mass;
+    s.vx = (s.vx * m1 + o.vx * m2) / (m1 + m2);
+    s.vy = (s.vy * m1 + o.vy * m2) / (m1 + m2);
+    s.punis = s.punis.concat(o.punis);
+    o.punis = [];
+    o.dead = true;
+    refreshUnit(s);
+    s.evCool = 1;
+    state.events.fuse += 1;
+    addRing(o.x, o.y, o.r, 6, 0.35, COL.go, 5);
+    addRing(s.x, s.y, s.r * 0.7, s.r + 26, 0.5, COL.go, 6);
+    notify(s.x, s.y - s.r - 18, '融合！', o.cap.name + 'が' + s.cap.name + 'に融合した（' + s.punis.length + '体）');
+    return true;
+  }
+  function trySwap(a, b) {
+    const sa = sizeOf(a.punis), sb = sizeOf(b.punis);
+    const pairs = [];
+    for (const p of a.punis) for (const q of b.punis) {
+      if (sa - p.size + q.size <= a.cap.capSize && sb - q.size + p.size <= b.cap.capSize) pairs.push([p, q]);
+    }
+    if (!pairs.length) return false;
+    const [p, q] = pickOne(pairs);
+    a.punis[a.punis.indexOf(p)] = q;
+    b.punis[b.punis.indexOf(q)] = p;
+    refreshUnit(a); refreshUnit(b);
+    a.evCool = EVENT_COOL; b.evCool = EVENT_COOL;
+    state.events.swap += 1;
+    addRing(a.x, a.y, a.r, a.r + 18, 0.4, COL.gold, 5);
+    addRing(b.x, b.y, b.r, b.r + 18, 0.4, COL.gold, 5);
+    notify((a.x + b.x) / 2, (a.y + b.y) / 2 - 34, '入れ替え！', a.cap.name + 'の ぷに' + p.no + ' と ' + b.cap.name + 'の ぷに' + q.no + ' が入れ替わった');
+    return true;
+  }
+  function canEnter(bare, cap) {
+    if (!settings.reenter || bare.merged || bare.evCool > 0) return false;
+    const p = bare.punis[0];
+    if (p.bare) return false;   // 最初から玉に入っていないぷには、玉に入らない
+    if (cap.punis.length >= cap.cap.capCount) return false;
+    return sizeOf(cap.punis) + p.size <= cap.cap.capSize;
+  }
+  function enterCapsule(bare, cap) {
+    const p = bare.punis[0];
+    const m1 = cap.mass, m2 = bare.mass;
+    cap.vx = (cap.vx * m1 + bare.vx * m2) / (m1 + m2);
+    cap.vy = (cap.vy * m1 + bare.vy * m2) / (m1 + m2);
+    cap.punis.push(p);
+    refreshUnit(cap);
+    cap.evCool = Math.max(cap.evCool, 0.3);
+    bare.dead = true;
+    state.events.enter += 1;
+    addRing(cap.x, cap.y, cap.r * 0.6, cap.r + 18, 0.4, COL.go, 5);
+    notify(cap.x, cap.y - cap.r - 18, '入った', 'ぷに' + p.no + ' が' + cap.cap.name + 'に入った');
+  }
+  function breakCapsule(u, dx, dy) {
+    const punis = u.punis.slice();
+    u.punis = [];
+    u.dead = true;
+    const total = settings.restore;
+    state.broken.push({ cap: u.cap, punis, x: u.x, y: u.y, t: total > 0 ? total : Infinity, total, done: false });
+    const base = Math.atan2(dy, dx);
+    punis.forEach((p, i) => {
+      const b = makeBareUnit([p]);
+      const ang = base + (i - (punis.length - 1) / 2) * 0.9 + rand(-0.2, 0.2);
+      const ex = Math.cos(ang), ey = Math.sin(ang);
+      b.x = clamp(u.x + ex * u.r * 0.55, RIM + b.r, W - RIM - b.r);
+      b.y = clamp(u.y + ey * u.r * 0.55, RIM + b.r, H - RIM - b.r);
+      b.vx = u.vx * 0.4 + ex * 330;
+      b.vy = u.vy * 0.4 + ey * 330;
+      b.evCool = NEW_COOL;
+      state.units.push(b);
+    });
+    addShards(u.x, u.y, u.r);
+    addRing(u.x, u.y, u.r, u.r + 40, 0.45, COL.ink, 4);
+    state.events.brk += 1;
+    notify(u.x, u.y - u.r - 18, '割れた！', u.cap.name + 'が割れた' + (total > 0 ? '（' + total + '秒で元に戻る）' : '（この戦闘では戻らない）'));
+  }
+  function returningUnits(rec) {
+    return state.units.filter((u) => !u.dead && !u.cap && !u.merged && rec.punis.includes(u.punis[0]));
+  }
+  function restoreCapsule(rec, back) {
+    rec.done = true;
+    const u = makeCapsuleUnit(rec.cap, back.map((b) => b.punis[0]));
+    u.x = clamp(rec.x, RIM + u.r, W - RIM - u.r);
+    u.y = clamp(rec.y, RIM + u.r, H - RIM - u.r);
+    if (back.length) {
+      u.vx = (back.reduce((s, b) => s + b.vx, 0) / back.length) * 0.3;
+      u.vy = (back.reduce((s, b) => s + b.vy, 0) / back.length) * 0.3;
+    }
+    u.evCool = EVENT_COOL;
+    for (const b of back) b.dead = true;
+    state.units.push(u);
+    state.events.back += 1;
+    addRing(u.x, u.y, u.r + 30, u.r, 0.45, COL.go, 5);
+    notify(u.x, u.y - u.r - 18, '元に戻った', rec.cap.name + 'が元に戻った（' + u.punis.length + '体）');
+  }
+  function tryMerge(a, b) {
+    if (a.merged || b.merged || a.evCool > 0 || b.evCool > 0) return;
+    const pa = a.punis[0], pb = b.punis[0];
+    if (pa.trait !== 'merge' && pb.trait !== 'merge') return;
+    const lead = pa.trait === 'merge' ? [pa, pb] : [pb, pa];
+    const m = makeBareUnit(lead);
+    const ma = a.mass, mb = b.mass;
+    m.x = (a.x * ma + b.x * mb) / (ma + mb);
+    m.y = (a.y * ma + b.y * mb) / (ma + mb);
+    m.vx = (a.vx * ma + b.vx * mb) / (ma + mb);
+    m.vy = (a.vy * ma + b.vy * mb) / (ma + mb);
+    m.mergeT = MERGE_TIME;
+    m.evCool = 1;
+    a.dead = true; b.dead = true;
+    state.units.push(m);
+    state.events.merge += 1;
+    addRing(m.x, m.y, m.r * 0.5, m.r + 30, 0.5, COL.gold, 6);
+    notify(m.x, m.y - m.r - 18, '合体！', 'ぷに' + lead[0].no + ' と ぷに' + lead[1].no + ' が合体した（' + MERGE_TIME + '秒）');
+  }
+  function splitMerged(u) {
+    u.dead = true;
+    const ang = Math.atan2(u.vy, u.vx) + Math.PI / 2;
+    const ex = Math.cos(ang), ey = Math.sin(ang);
+    u.punis.forEach((p, i) => {
+      const s = i === 0 ? 1 : -1;
+      const b = makeBareUnit([p]);
+      b.x = clamp(u.x + ex * s * b.r, RIM + b.r, W - RIM - b.r);
+      b.y = clamp(u.y + ey * s * b.r, RIM + b.r, H - RIM - b.r);
+      b.vx = u.vx + ex * s * 160;
+      b.vy = u.vy + ey * s * 160;
+      b.evCool = 1.5;
+      state.units.push(b);
+    });
+    addRing(u.x, u.y, u.r, u.r + 24, 0.4, COL.gold, 4);
+    notify(u.x, u.y - u.r - 18, '分かれた', 'ぷに' + u.punis[0].no + ' と ぷに' + u.punis[1].no + ' の合体が解けた');
+  }
+  // 時間で進むもの（次の変化までの待ち、合体の時間、割れた玉が戻るまで）
+  function updateContents(dt) {
+    if (dt <= 0) return;
+    for (const u of state.units) if (u.evCool > 0) u.evCool = Math.max(0, u.evCool - dt);
+    for (const u of state.units.slice()) {
+      if (!u.merged || u.dead) continue;
+      u.mergeT -= dt;
+      if (u.mergeT <= 0) splitMerged(u);
+    }
+    for (const rec of state.broken) {
+      if (rec.done || !isFinite(rec.t)) continue;
+      rec.t -= dt;
+      const back = returningUnits(rec);
+      if (back.length) {
+        rec.x = back.reduce((s, b) => s + b.x, 0) / back.length;
+        rec.y = back.reduce((s, b) => s + b.y, 0) / back.length;
+      }
+      if (rec.t <= RETURN_PULL) {
+        for (const b of back) { if (b.mode !== 'return') { b.mode = 'return'; b.path = null; } b.retX = rec.x; b.retY = rec.y; }
+      }
+      if (rec.t <= 0) restoreCapsule(rec, back);
+    }
+    state.broken = state.broken.filter((r) => !r.done);
+    purgeDead();
+  }
+  function purgeDead() {
+    if (!state.units.some((u) => u.dead)) return;
+    if (pointer && pointer.unit && pointer.unit.dead) {
+      const wasAiming = pointer.kind === 'flick' || pointer.kind === 'pull';
+      clearHoldTimer();
+      pointer = null;
+      if (wasAiming) toast('ユニットの中身が変わったので、操作を取り消しました');
+    }
+    state.units = state.units.filter((u) => !u.dead);
+  }
+
+  // ---- 操作 ----
+  function canOperate() {
+    return state.phase === 'play' && !state.paused && state.cooldown <= 0;
+  }
+  function consumeOperation() {
+    state.ops += 1;
+    state.cooldown = settings.cooldown;
+  }
+  function blocked() {
+    toast('待ち時間が終わるまで操作できません');
+    chip.classList.remove('nudge');
+    void chip.offsetWidth;
+    chip.classList.add('nudge');
+  }
+  function doGather(x, y) {
+    const gx = clamp(x, RIM + 30, W - RIM - 30), gy = clamp(y, RIM + 30, H - RIM - 30);
+    state.gather = { x: gx, y: gy, t: 0 };
+    state.gatherArrived = false;
+    for (const u of state.units) { u.mode = 'gather'; u.path = null; }
+    addRing(gx, gy, 70, 14, 0.4, COL.go, 5);
+    consumeOperation();
+  }
+  function endGather() {
+    state.gather = null;
+    for (const u of state.units) if (u.mode === 'gather') u.mode = null;
+  }
+  function doScatter(x, y) {
+    endGather();
+    for (const u of state.units) {
+      let dx = u.x - x, dy = u.y - y, d = Math.hypot(dx, dy);
+      if (d < 1) { const a = rand(0, TAU); dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+      const fall = settings.scatter === 'near' ? clamp(1.45 - d / 480, 0.35, 1.45) : 1;
+      const v0 = 340 * u.speed * fall * DAMP * 1.08;
+      u.mode = null; u.path = null;
+      u.vx = (dx / d) * v0; u.vy = (dy / d) * v0;
+    }
+    addRing(x, y, 12, 120, 0.45, COL.go, 6);
+    consumeOperation();
+  }
+  function launchFlick(pt) {
+    const u = pt.unit;
+    const dx = pt.x - u.x, dy = pt.y - u.y, len = Math.hypot(dx, dy);
+    if (len < 24) { toast('もう少し大きく引いてから離してください'); return; }
+    const power = Math.min(1, len / 230);
+    const sp = 1250 * power * u.speed;
+    u.mode = null; u.path = null;
+    u.vx = (-dx / len) * sp; u.vy = (-dy / len) * sp;
+    consumeOperation();
+  }
+  function beginPath(pt) { pt.path = [{ x: pt.unit.x, y: pt.unit.y }]; pt.len = 0; }
+  function addPathPoint(pt) {
+    const path = pt.path, last = path[path.length - 1];
+    let dx = pt.x - last.x, dy = pt.y - last.y, d = Math.hypot(dx, dy);
+    if (d < 10 || pt.len >= MAX_PATH) return;
+    if (pt.len + d > MAX_PATH) { const k = (MAX_PATH - pt.len) / d; dx *= k; dy *= k; d = MAX_PATH - pt.len; }
+    path.push({ x: last.x + dx, y: last.y + dy });
+    pt.len += d;
+  }
+  function launchPath(pt) {
+    if (!pt.path || pt.len < 40) { toast('道が短すぎます。もう少し長くなぞってください'); return; }
+    const u = pt.unit;
+    u.path = pt.path.slice(1).map((q) => ({ x: clamp(q.x, RIM + u.r, W - RIM - u.r), y: clamp(q.y, RIM + u.r, H - RIM - u.r) }));
+    u.mode = 'path';
+    u.pathIdx = 0;
+    u.pathTime = (pt.len / (430 * u.speed)) * 1.8 + 0.6;
+    consumeOperation();
+  }
+  // スキルの輪を描くユニット（玉そのもの、またはぷに7）
+  function ringSlot(u) {
+    if (u.cap) return slotById(u.cap.id);
+    if (u.punis.some((p) => p.bare)) return slotById('P7');
+    return null;
+  }
+  // スキルを使うユニット：自分の玉。融合や割れでなくなっていたら、そのユニットのぷにがいちばん多いユニット
+  function skillUnit(slot) {
+    const own = state.units.find((u) => (u.cap ? u.cap.id === slot.id : slot.id === 'P7' && u.punis.some((p) => p.bare)));
+    if (own) return own;
+    let best = null, bestN = 0;
+    for (const u of state.units) {
+      const n = u.punis.filter((p) => p.slot === slot.id).length;
+      if (n > bestN) { best = u; bestN = n; }
+    }
+    return best;
+  }
+  function useSkill(i) {
+    const slot = state && state.slots[i];
+    if (!slot || state.phase !== 'play' || state.paused) return;
+    if (slot.gauge < SKILL_MAX) { toast(slot.name + ' のゲージがまだ溜まっていません'); return; }
+    const u = skillUnit(slot);
+    if (!u) return;
+    slot.gauge = 0;
+    const R = 170;
+    addRing(u.x, u.y, u.r, u.r + R, 0.55, COL.gold, 9);
+    floatText(u.x, u.y - u.r - 20, slot.name + ' スキル', 'skill');
+    for (const e of state.enemies) {
+      if (!e.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy) || 1;
+      if (d - e.r <= R + u.r) {
+        damageEnemy(e, 40 + 20 * Math.max(1, u.punis.length), e.x, e.y - e.r - 6, 'skill');
+        const push = 2200 / e.mass;
+        e.vx += (dx / d) * push; e.vy += (dy / d) * push;
+      }
+    }
+  }
+
+  // ---- 指の操作 ----
+  function toField(ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((ev.clientX - r.left) * W) / r.width, y: ((ev.clientY - r.top) * H) / r.height };
+  }
+  function pickUnit(x, y) {
+    let best = null, bestD = Infinity;
+    for (const u of state.units) {
+      const d = Math.hypot(u.x - x, u.y - y);
+      if (d <= Math.max(u.r * TOUCH, 30) && d < bestD) { best = u; bestD = d; }
+    }
+    return best;
+  }
+  function clearHoldTimer() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } }
+  const aimingActive = () => !!pointer && (pointer.kind === 'flick' || pointer.kind === 'pull');
+
+  function onDown(ev) {
+    if (!state || state.phase !== 'play' || state.paused || pointer) return;
+    ev.preventDefault();
+    try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* 古いブラウザ */ }
+    const p = toField(ev);
+    const base = { id: ev.pointerId, x: p.x, y: p.y, sx: p.x, sy: p.y, cx: ev.clientX, cy: ev.clientY, t0: performance.now(), moved: false };
+    const u = pickUnit(p.x, p.y);
+    if (settings.input === 'buttons') {
+      if (currentOp === 'flick' || currentOp === 'pull') {
+        if (!u) { toast('ユニットに触れてからドラッグしてください'); pointer = { ...base, kind: 'ignore' }; return; }
+        if (!canOperate()) { blocked(); pointer = { ...base, kind: 'ignore' }; return; }
+        pointer = { ...base, kind: currentOp, unit: u };
+        if (currentOp === 'pull') beginPath(pointer);
+      } else {
+        pointer = { ...base, kind: 'tap', op: currentOp };
+      }
+    } else {
+      pointer = { ...base, kind: 'pending', unit: u };
+      holdTimer = setTimeout(onHold, u ? HOLD_UNIT_MS : HOLD_SPACE_MS);
+    }
+  }
+  function onHold() {
+    holdTimer = 0;
+    if (!pointer || pointer.kind !== 'pending' || pointer.moved) return;
+    if (!canOperate()) { blocked(); pointer.kind = 'ignore'; return; }
+    if (pointer.unit) { pointer.kind = 'pull'; beginPath(pointer); addPathPoint(pointer); }
+    else { doScatter(pointer.sx, pointer.sy); pointer.kind = 'done'; }
+  }
+  function onMove(ev) {
+    if (!pointer || ev.pointerId !== pointer.id) return;
+    const p = toField(ev);
+    pointer.x = p.x; pointer.y = p.y;
+    if (!pointer.moved && Math.hypot(ev.clientX - pointer.cx, ev.clientY - pointer.cy) > MOVE_PX) pointer.moved = true;
+    if (pointer.kind === 'pending' && pointer.moved) {
+      clearHoldTimer();
+      if (!pointer.unit) pointer.kind = 'ignore';
+      else if (canOperate()) pointer.kind = 'flick';
+      else { blocked(); pointer.kind = 'ignore'; }
+    } else if (pointer.kind === 'pull') {
+      addPathPoint(pointer);
+    }
+  }
+  function onUp(ev) {
+    if (!pointer || ev.pointerId !== pointer.id) return;
+    clearHoldTimer();
+    const pt = pointer;
+    pointer = null;
+    if (!state || state.phase !== 'play') return;
+    if (pt.unit && pt.unit.dead) return;
+    if (pt.kind === 'flick') launchFlick(pt);
+    else if (pt.kind === 'pull') launchPath(pt);
+    else if ((pt.kind === 'tap' || pt.kind === 'pending') && !pt.moved) {
+      if (!canOperate()) { blocked(); return; }
+      if (pt.kind === 'tap' && pt.op === 'scatter') doScatter(pt.sx, pt.sy);
+      else doGather(pt.sx, pt.sy);
+    }
+  }
+  function onCancel(ev) { if (pointer && ev.pointerId === pointer.id) { clearHoldTimer(); pointer = null; } }
+
+  // ---- 演出 ----
+  function addRing(x, y, r0, r1, life, color, width) { if (state) state.fx.push({ type: 'ring', x, y, r0, r1, t: 0, life, color, width }); }
+  function floatText(x, y, text, style, life) { if (state) state.fx.push({ type: 'text', x, y, text, style, t: 0, life: life || 0.95 }); }
+  function addShards(x, y, r) {
+    if (!state || reduceMotion) return;
+    for (let i = 0; i < 12; i++) {
+      const a = rand(0, TAU), sp = rand(160, 380);
+      state.fx.push({ type: 'shard', x: x + Math.cos(a) * r * 0.6, y: y + Math.sin(a) * r * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: rand(0, TAU), va: rand(-9, 9), len: rand(5, 10), t: 0, life: 0.6 });
+    }
+  }
+  // 中身の変化を知らせる（文字は設定で消せる。効果の輪は消さない）
+  function notify(x, y, short, long) {
+    if (!settings.eventText) return;
+    floatText(x, y, short, 'event', 1.3);
+    state.lastEvent = long;
+    state.lastEventT = state.t;
+  }
+  function updateFx(dt) {
+    for (const f of state.fx) {
+      f.t += dt;
+      if (f.type === 'shard') { f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.va * dt; const k = Math.exp(-3 * dt); f.vx *= k; f.vy *= k; }
+    }
+    state.fx = state.fx.filter((f) => f.t < f.life);
+    state.shake = Math.max(0, state.shake - dt);
+    state.flash = Math.max(0, state.flash - dt);
+    for (const u of state.units) {
+      u.sqV += (-260 * u.sq - 14 * u.sqV) * dt;
+      u.sq += u.sqV * dt;
+      if (Math.abs(u.sq) < 0.0005 && Math.abs(u.sqV) < 0.01) { u.sq = 0; u.sqV = 0; }
+    }
+    for (const e of state.enemies) e.hitFlash = Math.max(0, e.hitFlash - dt);
+  }
+
+  // ---- 描画 ----
+  function render() {
+    const sx = canvas.width / W, sy = canvas.height / H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!state) return;
+    const k = state.shake > 0 ? (state.shake / 0.28) * 6 : 0;
+    const ox = k ? rand(-k, k) : 0, oy = k ? rand(-k, k) : 0;
+    ctx.setTransform(1, 0, 0, 1, ox * sx, oy * sy);
+    ctx.drawImage(trayCanvas, 0, 0);
+    ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
+    drawEnemyMarks();
+    drawGatherMarker();
+    for (const u of state.units) if (u.mode === 'path' && u.path) drawPathLine(u, u.path.slice(u.pathIdx), 0.3, 5);
+    drawBroken();
+    const bodies = allBodies();
+    for (const b of bodies) drawShadow(b);
+    for (const e of state.enemies) if (e.alive) drawEnemy(e);
+    drawEnemyLabels();
+    for (const u of state.units) drawUnit(u);
+    drawAim();
+    drawPending();
+    drawFx();
+    if (state.flash > 0) { ctx.fillStyle = 'rgba(255,111,145,' + (state.flash * 0.45).toFixed(3) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
+  }
+  function drawShadow(b) {
+    const cx = b.x + b.r * 0.22, cy = b.y + b.r * 0.4;
+    const g = ctx.createRadialGradient(cx, cy, b.r * 0.2, cx, cy, b.r * 1.08);
+    g.addColorStop(0, 'rgba(42,35,70,0.26)');
+    g.addColorStop(1, 'rgba(42,35,70,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, cy, b.r * 1.08, b.r * 0.96, 0, 0, TAU); ctx.fill();
+  }
+  function applySquash(ang, s) { if (!s) return; ctx.rotate(ang); ctx.scale(1 - s, 1 + s * 0.7); ctx.rotate(-ang); }
+  function drawPuni(x, y, r, bare, tint, label) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.12, x, y, r);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.62, tint.light); g.addColorStop(1, tint.mid);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = bare ? 1.6 : 1.2; ctx.strokeStyle = 'rgba(95,89,132,0.32)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.44, r * 0.24, r * 0.13, -0.6, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+    if (label) {
+      ctx.fillStyle = tint.ink;
+      ctx.font = '800 ' + Math.max(10, Math.round(r * (label.length > 2 ? 0.6 : 0.88))) + 'px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y + r * 0.08);
+    }
+  }
+  function drawCapsule(u) {
+    const r = u.r, look = MAT_LOOK[u.cap.material];
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, look.a); g.addColorStop(0.75, look.b); g.addColorStop(1, look.c);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    const n = Math.min(3, u.punis.length);
+    if (n) {
+      // 中のぷに（大きさのとおりに描く。押し込まれて少し重なる）
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, TAU); ctx.clip();
+      const jx = Math.cos(u.sqA) * u.sq * r * 0.18, jy = Math.sin(u.sqA) * u.sq * r * 0.18;
+      INNER[n].forEach(([px, py], i) => {
+        const p = u.punis[i];
+        ctx.save();
+        ctx.translate(px * r + jx * (1 + i * 0.3), py * r + jy * (1 + i * 0.3));
+        applySquash(u.sqA, u.sq * 1.1);
+        drawPuni(0, 0, PUNI_SIZES[p.size].r * 0.78, false, TINTS[p.no], String(p.no));
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.lineWidth = look.rimW; ctx.strokeStyle = look.rim; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r - 2 - look.rimW / 2, 0, TAU); ctx.lineWidth = 1; ctx.strokeStyle = look.line; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.8, Math.PI * 1.06, Math.PI * 1.42); ctx.lineWidth = r * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.46, r * 0.5, r * 0.07, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+  }
+  function drawBadge(r, text) {
+    const bx = r * 0.76, by = -r * 0.76;
+    ctx.beginPath(); ctx.arc(bx, by, 11, 0, TAU); ctx.fillStyle = COL.ink; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx, by + 0.5);
+  }
+  function drawUnit(u) {
+    const r = u.r;
+    ctx.save();
+    ctx.translate(u.x, u.y);
+    // スキルのゲージ
+    const slot = ringSlot(u);
+    if (slot) {
+      const f = slot.gauge / SKILL_MAX;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,190,61,0.25)';
+      ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, TAU); ctx.stroke();
+      if (f > 0) {
+        ctx.strokeStyle = COL.gold;
+        ctx.globalAlpha = f >= 1 && !reduceMotion ? 0.65 + 0.35 * Math.sin(state.t * 8) : 1;
+        ctx.beginPath(); ctx.arc(0, 0, r + 7, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+    // 合体の残り時間
+    if (u.merged) {
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.lineWidth = 3; ctx.strokeStyle = COL.event;
+      ctx.beginPath(); ctx.arc(0, 0, r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(u.mergeT / MERGE_TIME, 0, 1)); ctx.stroke();
+      ctx.restore();
+    }
+    if (pointer && pointer.unit === u && (pointer.kind === 'flick' || pointer.kind === 'pull')) {
+      ctx.lineWidth = 3; ctx.strokeStyle = COL.accent;
+      ctx.beginPath(); ctx.arc(0, 0, r + 13, 0, TAU); ctx.stroke();
+    }
+    ctx.save();
+    applySquash(u.sqA, u.cap ? u.sq * 0.45 : u.sq);
+    if (u.cap) drawCapsule(u);
+    else drawPuni(0, 0, r, true, TINTS[u.punis[0].no], u.punis.map((p) => p.no).join('+'));
+    ctx.restore();
+    if (u.cap) {
+      drawBadge(r, MATERIALS[u.cap.material].short);
+      if (settings.capNum) {
+        const text = sizeOf(u.punis) + ' / ' + u.cap.capSize;
+        ctx.font = '800 12px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeText(text, 0, r + 20);
+        ctx.fillStyle = COL.ink;
+        ctx.fillText(text, 0, r + 20);
+      }
+    } else if (u.merged) {
+      drawBadge(r, '合');
+    }
+    ctx.restore();
+  }
+  // 割れた玉が戻る場所と、戻るまでの時間
+  function drawBroken() {
+    for (const rec of state.broken) {
+      if (rec.done || !isFinite(rec.t)) continue;
+      const r = rec.cap.r;
+      ctx.save();
+      ctx.setLineDash([7, 7]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(42,35,70,0.35)';
+      ctx.beginPath(); ctx.arc(rec.x, rec.y, r, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(42,35,70,0.5)';
+      ctx.beginPath(); ctx.arc(rec.x, rec.y, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(rec.t / rec.total, 0, 1)); ctx.stroke();
+      const label = rec.cap.name + ' ' + Math.max(0, rec.t).toFixed(1) + '秒';
+      ctx.font = '800 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeText(label, rec.x, rec.y - r - 16);
+      ctx.fillStyle = COL.ink;
+      ctx.fillText(label, rec.x, rec.y - r - 16);
+      ctx.restore();
+    }
+  }
+  function drawArrow(x0, y0, x1, y1, color) {
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x1 + Math.cos(a) * 14, y1 + Math.sin(a) * 14);
+    ctx.lineTo(x1 + Math.cos(a + 2.3) * 12, y1 + Math.sin(a + 2.3) * 12);
+    ctx.lineTo(x1 + Math.cos(a - 2.3) * 12, y1 + Math.sin(a - 2.3) * 12);
+    ctx.closePath(); ctx.fill();
+  }
+  function drawEnemy(e) {
+    const r = e.r;
+    const k = e.act ? clamp(1 - e.actT / e.actLen, 0, 1) : 0;   // 予兆がどこまで進んだか（0→1）
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    // 攻撃の前の動き：力をためている（攻撃が近いほど光が強い）
+    if (e.charging) {
+      const p = clamp(1 - (e.countdown - 1) / chargeAt(e), 0.2, 1);
+      const pulse = reduceMotion ? 0.6 : 0.5 + 0.5 * Math.sin(state.t * (5 + 9 * p));
+      ctx.beginPath(); ctx.arc(0, 0, r + 6 + 12 * p * (0.6 + 0.4 * pulse), 0, TAU);
+      ctx.fillStyle = 'rgba(255,190,61,' + (0.22 + 0.4 * p * (0.5 + 0.5 * pulse)).toFixed(3) + ')';
+      ctx.fill();
+    }
+    // ダッシュの予兆：光る輪と、向きの矢印
+    if (e.act === 'tele') {
+      ctx.beginPath(); ctx.arc(0, 0, r + 8 + k * 10, 0, TAU);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,111,145,' + (reduceMotion ? 0.7 : 0.35 + 0.5 * Math.abs(Math.sin(state.t * 20))).toFixed(3) + ')';
+      ctx.stroke();
+      const n = Math.hypot(e.dashX, e.dashY) || 1, ux = e.dashX / n, uy = e.dashY / n;
+      drawArrow(ux * (r + 16), uy * (r + 16), ux * (r + 40 + 24 * k), uy * (r + 40 + 24 * k), COL.accent);
+    }
+    // 怒った直後は震える。ワープの予兆では、小さく薄くなって消えていく
+    if (e.act === 'rage' && !reduceMotion) ctx.translate(rand(-3.5, 3.5), rand(-3.5, 3.5));
+    if (e.act === 'warp') { ctx.globalAlpha = 1 - 0.75 * k; const sc = 1 - 0.4 * k; ctx.scale(sc, sc); }
+    ctx.beginPath();
+    const N = 26;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * TAU;
+      const wob = 1 + 0.045 * Math.sin(a * 3 + state.t * 3.2 + e.seed) + (e.boss ? 0.06 * Math.sin(a * 7 - state.t * 2) : 0);
+      const px = Math.cos(a) * r * wob, py = Math.sin(a) * r * wob;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.05);
+    if (e.hitFlash > 0) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#B9B0E0'); }
+    else if (e.enraged) { g.addColorStop(0, '#C45C9C'); g.addColorStop(1, '#5A2260'); }
+    else if (e.boss) { g.addColorStop(0, '#6E5BB4'); g.addColorStop(1, '#2C2257'); }
+    else { g.addColorStop(0, '#7C6CC0'); g.addColorStop(1, '#3E3474'); }
+    ctx.fillStyle = g; ctx.fill();
+    const sp = Math.hypot(e.vx, e.vy) || 1;
+    const lx = (e.vx / sp) * r * 0.07, ly = (e.vy / sp) * r * 0.07;
+    for (const s of [-1, 1]) {
+      const ex = s * r * 0.3, ey = -r * 0.1;
+      ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.17, r * 0.2, 0, 0, TAU); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + lx, ey + ly + r * 0.03, r * 0.085, 0, TAU); ctx.fillStyle = '#1B1533'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ex + s * r * 0.18, ey - r * 0.32); ctx.lineTo(ex - s * r * 0.16, ey - r * 0.2);
+      ctx.lineWidth = r * 0.07; ctx.lineCap = 'round'; ctx.strokeStyle = '#1B1533'; ctx.stroke();
+    }
+    ctx.restore();
+    if (e.act === 'warp') return;   // 消えていく間は、HP などを出さない
+    // HP（「体力で変わる」を持つ敵は、変わる場所に印を付ける）
+    const bw = r * 1.6, bx = e.x - bw / 2, by = e.y - r - 16;
+    ctx.fillStyle = 'rgba(42,35,70,0.18)'; roundRectPath(ctx, bx, by, bw, 7, 3.5); ctx.fill();
+    const frac = clamp(e.hp / e.hpMax, 0, 1);
+    if (frac > 0) { ctx.fillStyle = COL.accent; roundRectPath(ctx, bx, by, Math.max(7, bw * frac), 7, 3.5); ctx.fill(); }
+    if (e.reactions.includes('hp') && !e.enraged) { ctx.fillStyle = COL.ink; ctx.fillRect(bx + bw * ENRAGE_AT - 1, by - 3, 2, 13); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (e.boss) { ctx.fillStyle = COL.ink; ctx.font = '800 13px ' + FONT; ctx.fillText('BOSS', e.x, by - 10); }
+    // 攻撃まであと何回か
+    const cx = e.x + r * 0.8, cy = e.y - r * 0.62, near = e.countdown <= 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 15, 0, TAU);
+    ctx.fillStyle = near ? COL.accent : '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = near ? COL.accent : COL.ink; ctx.stroke();
+    ctx.fillStyle = near ? '#FFFFFF' : COL.ink; ctx.font = '800 15px ' + FONT;
+    ctx.fillText(String(Math.max(0, e.countdown)), cx, cy + 0.5);
+  }
+  // 部品の名前（設定で消せる）。敵が並ぶと名前が重なるので、重なる名前は下へずらす
+  function drawEnemyLabels() {
+    if (!settings.partNames) return;
+    ctx.save();
+    ctx.font = '800 14px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    const items = [];
+    for (const e of state.enemies) {
+      if (!e.alive || e.act === 'warp') continue;
+      const after = e.enraged ? (e.hpTo === 'same' ? '（速い）' : ' → ' + HP_TO[e.hpTo]) : '';
+      const text = enemyName(e) + '：' + shortLabel(e) + after;
+      const w = ctx.measureText(text).width;
+      items.push({ e, text, w, x: clamp(e.x, RIM + w / 2 + 4, W - RIM - w / 2 - 4), y: e.y + e.r + 16 });
+    }
+    items.sort((a, b) => a.y - b.y);
+    const placed = [];
+    for (const it of items) {
+      for (let k = 0; k < 4; k++) {
+        const hit = placed.find((p) => Math.abs(p.x - it.x) < (p.w + it.w) / 2 + 6 && Math.abs(p.y - it.y) < 16);
+        if (!hit) break;
+        it.y = hit.y + 17;
+      }
+      it.y = Math.min(it.y, H - RIM - 10);
+      placed.push(it);
+      ctx.strokeText(it.text, it.x, it.y);
+      ctx.fillStyle = it.e.enraged ? COL.accent : COL.ink;
+      ctx.fillText(it.text, it.x, it.y);
+    }
+    ctx.restore();
+  }
+  // 動きの目印（設定で消せる）と、ワープの行き先の印（予兆なので、いつも出す）
+  function drawEnemyMarks() {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (settings.marks) {
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        const b = baseOf(e);
+        if (b === 'patrol' || b === 'wall') {
+          const rt = routeFor(e, b);
+          ctx.setLineDash([10, 12]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(62,52,116,0.17)';
+          ctx.beginPath(); rt.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (b === 'corner' && e.goal >= 0) {
+          const c = cornerPoint(e, e.goal);
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(62,52,116,0.25)';
+          ctx.beginPath(); ctx.arc(c.x, c.y, 16, 0, TAU); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c.x - 7, c.y); ctx.lineTo(c.x + 7, c.y); ctx.moveTo(c.x, c.y - 7); ctx.lineTo(c.x, c.y + 7); ctx.stroke();
+        } else if (b === 'guard' && e.guarding && e.guarding.alive) {
+          ctx.setLineDash([4, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(62,52,116,0.25)';
+          ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.guarding.x, e.guarding.y); ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (b === 'chase' && e.target && state.units.includes(e.target)) {
+          ctx.setLineDash([4, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,111,145,0.32)';
+          ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.target.x, e.target.y); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+    }
+    for (const e of state.enemies) {
+      if (!e.alive || e.act !== 'warp') continue;
+      const k = clamp(1 - e.actT / e.actLen, 0, 1);
+      ctx.setLineDash([3, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(47,95,208,0.35)';
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.warpX, e.warpY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(47,95,208,' + (0.08 + 0.22 * k).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(e.warpX, e.warpY, e.r, 0, TAU); ctx.fill();
+      ctx.setLineDash([9, 9]); ctx.lineDashOffset = reduceMotion ? 0 : -state.t * 40;
+      ctx.lineWidth = 4; ctx.strokeStyle = COL.event;
+      ctx.beginPath(); ctx.arc(e.warpX, e.warpY, Math.max(6, e.r + 6 - 10 * k), 0, TAU); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+    ctx.restore();
+  }
+  function drawGatherMarker() {
+    if (!state.gather) return;
+    const g = state.gather;
+    const pulse = reduceMotion ? 0 : Math.sin(state.t * 10) * 4;
+    ctx.lineWidth = 3; ctx.strokeStyle = COL.go;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 24 + pulse, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(g.x - 10, g.y); ctx.lineTo(g.x + 10, g.y); ctx.moveTo(g.x, g.y - 10); ctx.lineTo(g.x, g.y + 10); ctx.stroke();
+  }
+  function drawPathLine(u, pts, alpha, width) {
+    if (!pts.length) return;
+    ctx.save();
+    ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,111,145,' + alpha + ')';
+    ctx.beginPath(); ctx.moveTo(u.x, u.y);
+    for (const q of pts) ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawAim() {
+    if (!pointer) return;
+    if (pointer.kind === 'flick') {
+      const u = pointer.unit;
+      const dx = pointer.x - u.x, dy = pointer.y - u.y, len = Math.hypot(dx, dy);
+      ctx.save();
+      ctx.setLineDash([6, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(42,35,70,0.4)';
+      ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+      ctx.setLineDash([]);
+      if (len > 24) {
+        const power = Math.min(1, len / 230), nx = -dx / len, ny = -dy / len;
+        const L = 50 + power * 190;
+        const sx = u.x + nx * (u.r + 10), sy = u.y + ny * (u.r + 10), ex = sx + nx * L, ey = sy + ny * L;
+        ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.strokeStyle = COL.accent;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = COL.accent;
+        ctx.beginPath(); ctx.moveTo(ex + nx * 16, ey + ny * 16); ctx.lineTo(ex - ny * 11, ey + nx * 11); ctx.lineTo(ex + ny * 11, ey - nx * 11); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    } else if (pointer.kind === 'pull' && pointer.path) {
+      const u = pointer.unit;
+      drawPathLine(u, pointer.path.slice(1), 0.6, 7);
+      const left = 1 - pointer.len / MAX_PATH;
+      ctx.save();
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(42,35,70,0.15)';
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = COL.accent;
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * left); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function drawPending() {
+    if (!pointer || pointer.kind !== 'pending') return;
+    const el = performance.now() - pointer.t0;
+    if (el < 90) return;
+    const hold = pointer.unit ? HOLD_UNIT_MS : HOLD_SPACE_MS;
+    const frac = clamp(el / hold, 0, 1);
+    const ok = canOperate();
+    const r = pointer.unit ? pointer.unit.r + 16 : 34;
+    const x = pointer.unit ? pointer.unit.x : pointer.sx, y = pointer.unit ? pointer.unit.y : pointer.sy;
+    ctx.save();
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = ok ? (pointer.unit ? COL.accent : COL.go) : 'rgba(42,35,70,0.3)';
+    ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * frac); ctx.stroke();
+    ctx.restore();
+  }
+  function drawFx() {
+    for (const f of state.fx) {
+      const k = clamp(f.t / f.life, 0, 1);
+      if (f.type === 'ring') {
+        const r = f.r0 + (f.r1 - f.r0) * easeOut(k);
+        ctx.globalAlpha = 1 - k;
+        ctx.lineWidth = Math.max(1, f.width * (1 - k * 0.6));
+        ctx.strokeStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, Math.max(1, r), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (f.type === 'shard') {
+        ctx.save();
+        ctx.globalAlpha = 1 - k;
+        ctx.translate(f.x, f.y); ctx.rotate(f.a);
+        ctx.beginPath(); ctx.moveTo(-f.len, 0); ctx.lineTo(0, -f.len * 0.45); ctx.lineTo(f.len * 0.8, f.len * 0.1); ctx.closePath();
+        ctx.fillStyle = 'rgba(170,222,216,0.95)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(70,130,140,0.6)'; ctx.stroke();
+        ctx.restore();
+      } else {
+        const y = f.y - 34 * easeOut(k);
+        const size = f.style === 'count' ? 22 : f.style === 'attack' ? 21 : f.style === 'info' ? 19 : 20;
+        const color = f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : f.style === 'event' ? COL.event : COL.accent;
+        ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+        ctx.font = '800 ' + size + 'px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.strokeText(f.text, f.x, y);
+        ctx.fillStyle = color;
+        ctx.fillText(f.text, f.x, y);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  // ---- 画面の表示（HUD） ----
+  function setText(el, key, val) { if (hudCache[key] !== val) { hudCache[key] = val; el.textContent = val; } }
+  function updateHud() {
+    if (!state) return;
+    const hpPct = clamp(state.teamHp / state.teamMax, 0, 1);
+    const w = (hpPct * 100).toFixed(1) + '%';
+    if (hudCache.hpw !== w) { hudCache.hpw = w; hpFill.style.width = w; hpFill.classList.toggle('low', hpPct < 0.3); }
+    setText(hpText, 'hp', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax);
+    setText(countText, 'count', String(state.count));
+    let text, cls;
+    if (state.phase === 'clear') { text = 'クリア'; cls = 'chip end'; }
+    else if (state.phase === 'over') { text = 'ゲームオーバー'; cls = 'chip end'; }
+    else if (aimingActive() && settings.slowmo) { text = 'スロー中'; cls = 'chip slow'; }
+    else if (state.cooldown > 0) { text = '待ち ' + state.cooldown.toFixed(1) + '秒'; cls = 'chip wait'; }
+    else { text = '操作できます'; cls = 'chip ready'; }
+    setText(chip, 'chip', text);
+    if (hudCache.chipCls !== cls) { hudCache.chipCls = cls; chip.className = cls; }
+    setText(eventEl, 'ev', settings.eventText && state.lastEvent ? state.lastEvent : '「敵」のボタンで、敵の部品を選べます');
+    const fresh = settings.eventText && state.t - state.lastEventT < 2.5;
+    if (hudCache.evFresh !== fresh) { hudCache.evFresh = fresh; eventEl.classList.toggle('fresh', fresh); }
+    state.slots.forEach((s, i) => {
+      const b = skillBtns[i];
+      if (!b) return;
+      const v = (s.gauge / SKILL_MAX).toFixed(2);
+      if (hudCache['sk' + i] !== v) {
+        hudCache['sk' + i] = v;
+        b.style.setProperty('--fill', v);
+        b.classList.toggle('full', s.gauge >= SKILL_MAX);
+        b.setAttribute('aria-label', s.name + ' のスキル（ゲージ ' + Math.round((s.gauge / SKILL_MAX) * 100) + '%）');
+      }
+    });
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+  }
+  const presetName = (id) => (presetById(id) ? presetById(id).name : '自分で組み立てた顔ぶれ');
+  const knobLabel = () => '敵の速さ：' + settings.speed + '倍 ・ よける距離：' + REACH[settings.reach].label + ' ・ よけたあとの待ち：' + (settings.rest ? settings.rest + '秒' : 'なし') + ' ・ 予兆：' + settings.tele + '秒';
+  const modeLabel = () => '顔ぶれ：' + presetName(state.preset) + ' ・ ' + knobLabel() + ' ・ 中身の変化：' + FREQ_LABEL[settings.freq] + ' ・ ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : '指の動かし方');
+  function applySettings() {
+    opsEl.hidden = settings.input !== 'buttons';
+    hintEl.hidden = settings.input === 'buttons';
+    hudCache.chip = null; hudCache.chipCls = null; hudCache.ev = null; hudCache.evFresh = null;
+  }
+  function syncForm() {
+    const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
+    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input);
+    check('cooldown', String(settings.cooldown)); check('scatter', settings.scatter);
+    $('opt-reenter').checked = settings.reenter;
+    $('opt-eventtext').checked = settings.eventText;
+    $('opt-capnum').checked = settings.capNum;
+    $('opt-counts').checked = settings.showCounts;
+    $('opt-slowmo').checked = settings.slowmo;
+  }
+  function showResult() {
+    const clear = state.phase === 'clear';
+    $('result-title').textContent = clear ? 'クリア！' : 'ゲームオーバー';
+    $('result-mode').textContent = 'この回の設定：' + modeLabel() + ' ・ ' + (state.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア');
+    const ev = state.events;
+    const rows = [
+      ['かかった時間', state.t.toFixed(1) + ' 秒'],
+      ['操作した回数', state.ops + ' 回'],
+      ['衝突カウント', String(state.count)],
+      ['敵から受けた攻撃', state.attacks + ' 回'],
+      ['残りのチームHP', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax],
+      null,
+      ['飛び出し', ev.pop + ' 回'],
+      ['融合', ev.fuse + ' 回'],
+      ['入れ替え', ev.swap + ' 回'],
+      ['割れた', ev.brk + ' 回'],
+      ['割れた玉が元に戻った', ev.back + ' 回'],
+      ['入り直し', ev.enter + ' 回'],
+      ['合体', ev.merge + ' 回'],
+    ];
+    const dl = $('result-stats');
+    dl.textContent = '';
+    for (const row of rows) {
+      if (!row) { const s = document.createElement('div'); s.className = 'sep'; s.textContent = '中身の変化'; dl.append(s); continue; }
+      const dt = document.createElement('dt'); dt.textContent = row[0];
+      const dd = document.createElement('dd'); dd.textContent = row[1];
+      dl.append(dt, dd);
+    }
+    // 敵ごとの記録（当てた回数、よけた回数、倒した時間）
+    const tb = $('result-enemies');
+    tb.textContent = '';
+    for (const e of state.enemies) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row'; th.className = 'l wrap';
+      th.textContent = '敵' + e.no + '（' + BODY_LABEL[e.body] + '）';
+      const sm = document.createElement('small'); sm.textContent = partsLabel(e.slot); th.append(sm);
+      tr.append(th);
+      for (const c of [e.hits + '回', e.reactions.includes('dodge') ? e.dodges + '回' : '—', e.downAt !== null ? e.downAt.toFixed(1) + '秒' : '残った']) {
+        const td = document.createElement('td'); td.textContent = c; tr.append(td);
+      }
+      tb.append(tr);
+    }
+    openOverlay(ovResult);
+  }
+
+  // ---- 「敵」の画面（顔ぶれ、敵ごとの部品、つまみ） ----
+  function pillHTML(type, name, value, label) {
+    const id = name + '-' + String(value).replace('.', '_');
+    return '<label class="pill"><input type="' + type + '" name="' + name + '" id="' + id + '" value="' + value + '">' + label + '</label>';
+  }
+  function buildEnemyForm() {
+    const fill = (el, type, name, entries) => { $(el).innerHTML = entries.map(([v, label]) => pillHTML(type, name, v, label)).join(''); };
+    fill('preset-pills', 'radio', 'preset', PRESETS.map((p) => [p.id, p.name]));
+    fill('slot-tabs', 'radio', 'slot', [[0, '敵1'], [1, '敵2'], [2, '敵3']]);
+    fill('body-pills', 'radio', 'body', Object.entries(BODY_LABEL));
+    fill('base-pills', 'radio', 'base', Object.entries(BASES));
+    fill('route-pills', 'radio', 'route', Object.entries(ROUTES));
+    fill('react-pills', 'checkbox', 'react', Object.entries(REACTIONS));
+    fill('hpto-pills', 'radio', 'hpto', Object.entries(HP_TO));
+    fill('special-pills', 'checkbox', 'special', Object.entries(SPECIALS));
+    fill('speed-pills', 'radio', 'speed', SPEEDS.map((v) => [v, v + '倍']));
+    fill('reach-pills', 'radio', 'reach', Object.entries(REACH).map(([key, r]) => [key, r.label]));
+    fill('rest-pills', 'radio', 'rest', RESTS.map((v) => [v, v ? v + '秒' : 'なし']));
+    fill('tele-pills', 'radio', 'tele', TELES.map((v) => [v, v + '秒']));
+  }
+  function syncEnemyForm() {
+    const set = (name, value) => { for (const el of enemyForm.querySelectorAll('input[name="' + name + '"]')) el.checked = el.value === String(value); };
+    const preset = presetOf(settings.lineup);
+    set('preset', preset);
+    $('preset-note').hidden = preset !== 'custom';
+    const boss = hasBoss(settings.lineup);
+    if (!boss) settings.win = 'all';
+    set('win', settings.win);
+    $('win-boss').disabled = !boss;
+    $('win-note').hidden = boss;
+    $('lineup-list').innerHTML = settings.lineup.map((s, i) => '<li><b>敵' + (i + 1) + '</b>'
+      + (s.body === 'none' ? '<span class="off">出さない</span>' : '<span>' + BODY_LABEL[s.body] + '：' + partsLabel(s) + '</span>') + '</li>').join('');
+    set('slot', slotTab);
+    const s = settings.lineup[slotTab];
+    $('body-legend').textContent = '敵' + (slotTab + 1) + 'の種類';
+    set('body', s.body);
+    $('body-none').disabled = !settings.lineup.some((x, i) => i !== slotTab && x.body !== 'none');   // 敵は1体以上
+    const on = s.body !== 'none';
+    for (const id of ['fs-base', 'fs-react', 'fs-special']) $(id).hidden = !on;
+    $('fs-route').hidden = !on || s.base !== 'patrol';
+    $('fs-hpto').hidden = !on || !s.reactions.includes('hp');
+    set('base', s.base); set('route', s.route); set('hpto', s.hpTo);
+    for (const el of enemyForm.querySelectorAll('input[name="react"]')) { el.checked = s.reactions.includes(el.value); el.disabled = !el.checked && s.reactions.length >= MAX_PICK; }
+    for (const el of enemyForm.querySelectorAll('input[name="special"]')) { el.checked = s.specials.includes(el.value); el.disabled = !el.checked && s.specials.length >= MAX_PICK; }
+    set('speed', settings.speed); set('reach', settings.reach); set('rest', settings.rest); set('tele', settings.tele);
+    $('opt-partnames').checked = settings.partNames;
+    $('opt-marks').checked = settings.marks;
+  }
+  function onEnemyFormChange(ev) {
+    const t = ev.target;
+    const s = settings.lineup[slotTab];
+    const lineupChanged = () => { needRestart = true; if (!hasBoss(settings.lineup)) settings.win = 'all'; };
+    if (t.name === 'preset') {
+      const p = presetById(t.value);
+      if (p) { settings.lineup = copy(p.slots); settings.win = p.win; needRestart = true; }
+    } else if (t.name === 'win') { settings.win = t.value; needRestart = true; }
+    else if (t.name === 'slot') slotTab = clamp(Number(t.value) || 0, 0, 2);
+    else if (t.name === 'body') { s.body = t.value; lineupChanged(); }
+    else if (t.name === 'base') { s.base = t.value; lineupChanged(); }
+    else if (t.name === 'route') { s.route = t.value; lineupChanged(); }
+    else if (t.name === 'hpto') { s.hpTo = t.value; lineupChanged(); }
+    else if (t.name === 'react' || t.name === 'special') {
+      const list = t.name === 'react' ? s.reactions : s.specials;
+      const i = list.indexOf(t.value);
+      if (t.checked && i < 0 && list.length < MAX_PICK) list.push(t.value);
+      if (!t.checked && i >= 0) list.splice(i, 1);
+      lineupChanged();
+    }
+    else if (t.name === 'speed') settings.speed = Number(t.value);
+    else if (t.name === 'reach') settings.reach = t.value;
+    else if (t.name === 'rest') settings.rest = Number(t.value);
+    else if (t.name === 'tele') settings.tele = Number(t.value);
+    else if (t.id === 'opt-partnames') settings.partNames = t.checked;
+    else if (t.id === 'opt-marks') settings.marks = t.checked;
+    saveSettings();
+    syncEnemyForm();
+  }
+
+  // ---- 重なる画面（説明・設定・結果） ----
+  const anyOverlayOpen = () => overlays.some((o) => !o.hidden);
+  function openOverlay(o) {
+    o.hidden = false;
+    if (state) state.paused = true;
+    clearHoldTimer();
+    pointer = null;
+    const f = o.querySelector('.btn.primary');
+    if (f) { try { f.focus({ preventScroll: true }); } catch (_) { f.focus(); } }
+  }
+  function closeOverlay(o) {
+    o.hidden = true;
+    if (state) state.paused = anyOverlayOpen();
+    lastNow = performance.now();
+  }
+
+  // ---- つなぎ込み ----
+  function buildSkillButtons() {
+    skillsEl.textContent = '';
+    skillBtns = SLOT_DEFS.map((d, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'skill';
+      b.innerHTML = '<span class="skill-fill"></span><span class="skill-text"><b>' + d.short + '</b><small>スキル</small></span>';
+      b.addEventListener('click', () => useSkill(i));
+      skillsEl.appendChild(b);
+      return b;
+    });
+  }
+  function buildTables() {
+    $('capsule-rows').innerHTML = CAPSULE_DEFS.map((c) => '<tr><th scope="row" class="l">' + c.name + '</th><td class="l">' + MATERIALS[c.material].name + '</td><td>' + c.capCount + '体</td><td>' + c.capSize + '</td><td class="l">ぷに' + c.puni.join('・') + '</td></tr>').join('');
+    $('puni-rows').innerHTML = PUNI_DEFS.map((d) => {
+      const s = PUNI_SIZES[d.size];
+      return '<tr><th scope="row" class="l"><span class="sw" style="--c:' + d.color + '"></span>ぷに' + d.no + '</th><td class="l">' + s.label + '（' + d.size + '）</td><td>' + s.mass + '</td><td>' + s.atk + '</td><td class="l">' + (d.trait === 'merge' ? '合体。玉に入らない' : '—') + '</td></tr>';
+    }).join('');
+  }
+  function selectOp(op) {
+    currentOp = op;
+    for (const b of opsEl.querySelectorAll('.op')) b.setAttribute('aria-pressed', String(b.dataset.op === op));
+  }
+  function wireEvents() {
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onCancel);
+    canvas.addEventListener('lostpointercapture', onCancel);
+    window.addEventListener('pointerup', (ev) => { if (pointer && ev.pointerId === pointer.id) onUp(ev); });
+    canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    for (const b of opsEl.querySelectorAll('.op')) b.addEventListener('click', () => selectOp(b.dataset.op));
+    $('btn-help').addEventListener('click', () => openOverlay(ovHelp));
+    $('btn-help-close').addEventListener('click', () => {
+      closeOverlay(ovHelp);
+      try { localStorage.setItem(STORE_KEY + '-intro', '1'); } catch (_) { /* 無視 */ }
+    });
+    const openSettings = () => { syncForm(); openOverlay(ovSettings); };
+    $('btn-settings').addEventListener('click', openSettings);
+    $('btn-settings-close').addEventListener('click', () => { closeOverlay(ovSettings); if (needRestart) resetGame(); });
+    $('btn-restart').addEventListener('click', () => { closeOverlay(ovSettings); resetGame(); });
+    $('btn-again').addEventListener('click', () => { closeOverlay(ovResult); resetGame(); });
+    $('btn-result-settings').addEventListener('click', () => { closeOverlay(ovResult); needRestart = true; openSettings(); });
+    const openEnemies = () => { syncEnemyForm(); openOverlay(ovEnemies); };
+    $('btn-enemies').addEventListener('click', openEnemies);
+    $('btn-enemies-close').addEventListener('click', () => { closeOverlay(ovEnemies); if (needRestart) resetGame(); });
+    $('btn-enemy-restart').addEventListener('click', () => { closeOverlay(ovEnemies); resetGame(); });
+    $('btn-result-enemies').addEventListener('click', () => { closeOverlay(ovResult); needRestart = true; openEnemies(); });
+    enemyForm.addEventListener('submit', (ev) => ev.preventDefault());
+    enemyForm.addEventListener('change', onEnemyFormChange);
+    form.addEventListener('submit', (ev) => ev.preventDefault());
+    form.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (t.name === 'freq') settings.freq = t.value;
+      else if (t.name === 'restore') settings.restore = Number(t.value);
+      else if (t.name === 'input') settings.input = t.value;
+      else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
+      else if (t.name === 'scatter') settings.scatter = t.value;
+      else if (t.id === 'opt-reenter') settings.reenter = t.checked;
+      else if (t.id === 'opt-eventtext') settings.eventText = t.checked;
+      else if (t.id === 'opt-capnum') settings.capNum = t.checked;
+      else if (t.id === 'opt-counts') settings.showCounts = t.checked;
+      else if (t.id === 'opt-slowmo') settings.slowmo = t.checked;
+      saveSettings();
+      applySettings();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      if (!ovSettings.hidden) { closeOverlay(ovSettings); if (needRestart) resetGame(); }
+      else if (!ovEnemies.hidden) { closeOverlay(ovEnemies); if (needRestart) resetGame(); }
+      else if (!ovHelp.hidden) closeOverlay(ovHelp);
+    });
+    document.addEventListener('visibilitychange', () => { lastNow = performance.now(); });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => layout()).observe(stageEl);
+    else window.addEventListener('resize', layout);
+  }
+  function frame(now) {
+    const dtReal = clamp((now - lastNow) / 1000, 0, 0.05);
+    lastNow = now;
+    if (state && !state.paused) {
+      if (state.phase === 'play') {
+        state.cooldown = Math.max(0, state.cooldown - dtReal);
+        const ts = settings.slowmo && aimingActive() ? 0.3 : 1;
+        acc += dtReal * ts;
+        let n = 0;
+        while (acc >= STEP && n < 10) { step(STEP); acc -= STEP; n++; }
+        if (n >= 10) acc = 0;
+        processContacts();
+        updateContents(n * STEP);
+        checkEnd();
+        updateFx(dtReal * ts);
+      } else {
+        updateFx(dtReal);
+      }
+    }
+    render();
+    updateHud();
+    requestAnimationFrame(frame);
+  }
+  function init() {
+    if (started) return;
+    started = true;
+    buildSkillButtons();
+    buildTables();
+    buildEnemyForm();
+    wireEvents();
+    selectOp(currentOp);
+    applySettings();
+    layout();
+    resetGame();
+    let seen = false;
+    try { seen = localStorage.getItem(STORE_KEY + '-intro') === '1'; } catch (_) { /* 無視 */ }
+    if (!seen) openOverlay(ovHelp);
+    requestAnimationFrame((t) => { lastNow = t; requestAnimationFrame(frame); });
+  }
+  function start(data) {
+    settings = data && data.settings ? sanitize(data.settings) : loadSettings();
+    init();
+  }
+
+  // 公開ページの更新を受け取ったとき、設定を引き継ぐ
+  try { if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === 'function') window.claude.hot.snapshot(() => ({ settings })); } catch (_) { /* 無視 */ }
+  try {
+    if (window.claude && window.claude.hot && typeof window.claude.hot.ready === 'function') window.claude.hot.ready(start);
+    else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+  } catch (_) { start({}); }
+
+  // ---- 検証用（自動テストから状態を読んだり、決まった操作を速回しで試したりするため） ----
+  function botAct() {
+    const r = Math.random();
+    if (r < 0.15) { doGather(rand(100, W - 100), rand(150, H - 150)); return; }
+    if (r < 0.22) { doScatter(rand(100, W - 100), rand(150, H - 150)); return; }
+    endGather();
+    const u = pickOne(state.units);
+    const alive = state.enemies.filter((e) => e.alive);
+    const others = state.units.filter((o) => o !== u);
+    const target = r < 0.7 && alive.length ? pickOne(alive) : others.length ? pickOne(others) : null;
+    if (!target) return;
+    const ang = Math.atan2(target.y - u.y, target.x - u.x) + rand(-0.15, 0.15);
+    const sp = 1250 * rand(0.45, 1) * u.speed;
+    u.mode = null; u.path = null;
+    u.vx = Math.cos(ang) * sp; u.vy = Math.sin(ang) * sp;
+    state.ops += 1;
+  }
+  function simulate(sec, opts) {
+    const o = opts || {};
+    const prevFreq = settings.freq;
+    if (o.freq) settings.freq = o.freq;
+    state.noEnd = true;
+    if (o.invulnerable) for (const e of state.enemies) { e.hp = 1e9; e.hpMax = 1e9; }
+    const every = o.every || 1.2;
+    let next = state.t + 0.2;
+    const steps = Math.round(sec / STEP);
+    try {
+      for (let i = 0; i < steps; i++) {
+        if (o.bot !== false && state.t >= next) { botAct(); next = state.t + every; }
+        step(STEP);
+        if (i % 2 === 1) { processContacts(); updateContents(2 * STEP); }
+        updateFx(STEP);
+        if (o.sample && i % (o.sampleEvery || 12) === 0) o.sample(state);
+      }
+    } finally {
+      settings.freq = prevFreq;
+    }
+    return { t: +state.t.toFixed(1), count: state.count, attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events },
+      enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, enraged: e.enraged })) };
+  }
+  function applyPreset(id) {
+    const p = presetById(id);
+    if (!p) return false;
+    settings.lineup = copy(p.slots); settings.win = p.win;
+    resetGame();
+    return true;
+  }
+  window.__cutyProto = { get state() { return state; }, get settings() { return settings; }, get H() { return H; }, simulate, reset: () => resetGame(),
+    presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf } };
+})();
+</script>

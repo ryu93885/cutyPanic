@@ -1,37 +1,53 @@
 # PC の準備と Unity プロジェクトの作り方
 
-Unity エディタは、あなたの PC（Windows または Mac）で動かします。
+Unity エディタは、あなたの PC で動かします。開発には Windows の PC を使います（[`decisions.md`](decisions.md) の D-27）。
 この手順は、Android 版を作るための準備です。iOS 版の準備は、Mac を使うときに追記します。
 
 Unity の画面の名前は、バージョンによって少し違うことがあります。違っていたら、近い名前のものを選んでください。
 
 ## 1. 必要なものを入れる
 
-1. **Git** を入れて、このリポジトリを PC にクローンします。
+1. **Git for Windows** を公式のページ（https://git-scm.com/downloads/win ）から入れます。インストール中の選択は、最初の設定のままで大丈夫です。
+
+2. このリポジトリを PC にクローンします。PowerShell で、次のコマンドを1つずつ実行します（GitHub のサインイン画面が出たら、サインインします）。
+
+   ```bash
+   mkdir C:\dev
+   ```
+
+   ```bash
+   cd C:\dev
+   ```
 
    ```bash
    git clone https://github.com/ryu93885/cutyPanic.git
    ```
 
-2. **Unity Hub** を Unity の公式サイトから入れて、Unity のアカウントでサインインします。
+   置き場所は、`C:\dev` のように**短く、日本語を含まない場所**にします。
+   - パスに日本語が入っていたり長すぎたりすると、Android 用の書き出しが失敗することがあります。
+   - 「ドキュメント」や「デスクトップ」は OneDrive で同期されていることが多く、Unity の作業用ファイルと相性が悪いので避けます。
+
+3. **Unity Hub** を Unity の公式サイト（https://unity.com/download ）の「Download for Windows」から入れて、Unity のアカウントでサインインします。
    ライセンスは、無料の Unity Personal で始められます。
 
-3. Unity Hub の「Installs」→「Install Editor」で、**Unity 6 の LTS 版**を入れます。
+4. Unity Hub の「Installs」→「Install Editor」で、**Unity 6 の LTS 版**を入れます。
    LTS と表示されているもののうち、一番新しいものを選んでください。
    入れるときに、次のモジュールにチェックを入れます。
 
    - **Android Build Support**
      - その下の **OpenJDK** と **Android SDK & NDK Tools** にもチェックを入れます。
-   - C# を書くエディタ（Visual Studio など）。すでに使っているエディタがあれば不要です。
+   - **Microsoft Visual Studio Community**（C# を書くための道具。無料）。すでに使っているエディタがあれば不要です。
 
    iOS Build Support は、Mac で iOS 版を作るときに入れます。
+   ダウンロードが大きいので、空き容量は 30GB 以上あると安心です。
 
 ## 2. Unity プロジェクトを作る
 
-> 今は構想を検証している段階（[`decisions.md`](decisions.md) の D-09）なので、急いで作る必要はありません。Unity に慣れるために先に作っておくのはかまいません。
+> 今は構想を検証している段階（[`decisions.md`](decisions.md) の D-09）なので、本番の `CutyPanic/` はまだ作りません。
+> 見た目の試作（V-3）は、本番とは別の Unity プロジェクトで行います。作り方は [`../prototypes/v3_visuals/README.md`](../prototypes/v3_visuals/README.md) にあります。
 
 1. Unity Hub の「Projects」→「New project」を開きます。
-2. 上の「Editor Version」で、1-3 で入れた Unity 6 LTS を選びます。
+2. 上の「Editor Version」で、1-4 で入れた Unity 6 LTS を選びます。
 3. テンプレートは **「Universal 3D」** を選びます（3D 用の URP のテンプレートです）。
    遊びは平面の上で行いますが、キャラクターを浮き上がって見せたり、スキルの発動時に立体的に見せたりするために、3D のテンプレートを使います（[`decisions.md`](decisions.md) の D-13）。
 4. 次のように入力します。

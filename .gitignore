@@ -72,3 +72,6 @@ ExportedObj/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- 見た目の試作（V-3）：Unity がパッケージのフォルダに作るファイル ----
+/prototypes/v3_visuals/**/*.meta

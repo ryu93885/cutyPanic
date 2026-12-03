@@ -1,0 +1,74 @@
+# ---- Unity が自動で作るもの（Unity プロジェクトは CutyPanic/ にある） ----
+/CutyPanic/[Ll]ibrary/
+/CutyPanic/[Tt]emp/
+/CutyPanic/[Oo]bj/
+/CutyPanic/[Bb]uild/
+/CutyPanic/[Bb]uilds/
+/CutyPanic/[Ll]ogs/
+/CutyPanic/[Uu]ser[Ss]ettings/
+/CutyPanic/[Mm]emoryCaptures/
+/CutyPanic/[Rr]ecordings/
+/CutyPanic/[Aa]ssets/Plugins/Editor/JetBrains*
+/CutyPanic/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/CutyPanic/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Unity が C# エディタ向けに自動で作るファイル（tests/ のプロジェクトは除外しない）
+/CutyPanic/*.csproj
+/CutyPanic/*.sln
+/CutyPanic/*.slnx
+/CutyPanic/*.unityproj
+
+# Unity のその他の自動生成ファイル
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+ExportedObj/
+.gradle/
+
+# ---- ビルドした成果物 ----
+*.apk
+*.aab
+*.ipa
+*.app
+*.unitypackage
+*.unitypackage.meta
+
+# ---- 署名の鍵・証明書（絶対にコミットしない） ----
+*.keystore
+*.jks
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# ---- dotnet（tests/ のテスト）のビルド結果 ----
+/tests/**/[Bb]in/
+/tests/**/[Oo]bj/
+/tests/**/TestResults/
+
+# ---- C# エディタの設定・一時ファイル ----
+.vs/
+.vscode/
+.idea/
+.consulo/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.tmp
+*.log
+
+# ---- OS が作るファイル ----
+.DS_Store
+Thumbs.db
+desktop.ini

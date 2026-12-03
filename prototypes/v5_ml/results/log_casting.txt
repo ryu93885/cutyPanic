@@ -1,0 +1,28 @@
+glass ball: damage per flick 107.69 (+-1.76), collision count per flick 6.10
+random capsules: {'n': 480, 'in_band': 0.15, 'too_strong': 0.171, 'too_weak': 0.498, 'ratio_min': 0.33, 'ratio_max': 1.43, 'ratio_quartiles': [0.66, 0.85, 1.01]}
+gen  0: in band 0.25  best |log r| 0.004  archive 8
+gen  1: in band 0.31  best |log r| 0.000  archive 14
+gen  2: in band 0.23  best |log r| 0.003  archive 21
+gen  3: in band 0.40  best |log r| 0.001  archive 30
+gen  4: in band 0.48  best |log r| 0.000  archive 36
+gen  5: in band 0.50  best |log r| 0.003  archive 39
+gen  6: in band 0.42  best |log r| 0.001  archive 41
+gen  7: in band 0.60  best |log r| 0.004  archive 47
+gen  8: in band 0.48  best |log r| 0.000  archive 52
+gen  9: in band 0.48  best |log r| 0.001  archive 53
+gen 10: in band 0.56  best |log r| 0.001  archive 55
+gen 11: in band 0.40  best |log r| 0.001  archive 56
+gen 12: in band 0.54  best |log r| 0.000  archive 60
+gen 13: in band 0.60  best |log r| 0.002  archive 62
+gen 14: in band 0.54  best |log r| 0.001  archive 64
+gen 15: in band 0.48  best |log r| 0.002  archive 65
+gen 16: in band 0.62  best |log r| 0.001  archive 68
+gen 17: in band 0.52  best |log r| 0.001  archive 69
+gen 18: in band 0.62  best |log r| 0.001  archive 70
+gen 19: in band 0.54  best |log r| 0.000  archive 74
+gen 20: in band 0.52  best |log r| 0.005  archive 75
+gen 21: in band 0.69  best |log r| 0.000  archive 75
+gen 22: in band 0.56  best |log r| 0.004  archive 75
+gen 23: in band 0.65  best |log r| 0.001  archive 78
+recheck: 76 of 78 still within +-7%; max deviation 0.090
+total 461s

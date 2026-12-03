@@ -1,0 +1,50 @@
+{
+ "rule": 873.6,
+ "still": 868.5,
+ "speed_dial": {
+  "plain": [
+   {
+    "speed_scale": 1.0,
+    "damage_per_episode": 735.4,
+    "vs_rule": -0.158
+   },
+   {
+    "speed_scale": 0.75,
+    "damage_per_episode": 741.7,
+    "vs_rule": -0.151
+   },
+   {
+    "speed_scale": 0.5,
+    "damage_per_episode": 777.0,
+    "vs_rule": -0.111
+   },
+   {
+    "speed_scale": 0.25,
+    "damage_per_episode": 834.2,
+    "vs_rule": -0.045
+   }
+  ],
+  "shaped": [
+   {
+    "speed_scale": 1.0,
+    "damage_per_episode": 752.0,
+    "vs_rule": -0.139
+   },
+   {
+    "speed_scale": 0.75,
+    "damage_per_episode": 761.3,
+    "vs_rule": -0.129
+   },
+   {
+    "speed_scale": 0.5,
+    "damage_per_episode": 792.7,
+    "vs_rule": -0.093
+   },
+   {
+    "speed_scale": 0.25,
+    "damage_per_episode": 845.1,
+    "vs_rule": -0.033
+   }
+  ]
+ }
+}

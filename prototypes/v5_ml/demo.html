@@ -1,0 +1,434 @@
+<title>cutyPanic 敵の動きの試作</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Layout: one column for a phone held upright. The board (canvas) on top, the numbers under it, then the switches.
+   The board keeps the pastel look of the V-4 prototype in both themes; the page around it follows the theme. */
+:root {
+  --page: #EEF4F3; --ink: #2A2346; --ink-soft: #5F5984; --line: #DAE2E9; --card: #FFFFFF;
+  --accent: #FF6F91; --accent-soft: #FFE3EA; --go: #3FBF73;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page: #1E1B2E; --ink: #F1EEFA; --ink-soft: #B9B3D6; --line: #3A3555; --card: #2A2640; --accent-soft: #4A2A3A; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page: #1E1B2E; --ink: #F1EEFA; --ink-soft: #B9B3D6; --line: #3A3555; --card: #2A2640; --accent-soft: #4A2A3A; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding-block: 12px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 1.05rem; margin: 4px 0 2px; }
+.lead { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.5; }
+.board-wrap { display: flex; justify-content: center; }
+canvas { display: block; width: min(100%, calc(56vh * 0.6)); aspect-ratio: 6 / 10; border-radius: 14px; touch-action: none; background: #DDF2EC; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.stat { background: var(--card); border-radius: 10px; padding: 6px 4px; text-align: center; }
+.stat b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.68rem; color: var(--ink-soft); }
+.group { margin: 10px 0; }
+.group-label { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.seg.two-rows { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+button { font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink); background: var(--card); border: 2px solid transparent; border-radius: 10px; padding: 9px 4px; min-height: 44px; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.note { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.55; }
+.note ul { padding-left: 1.2em; margin: 4px 0; }
+.mode-desc { font-size: 0.78rem; color: var(--ink-soft); min-height: 2.6em; margin-top: 4px; line-height: 1.5; }
+</style>
+<main lang="ja">
+  <h1>敵の動きの試作（V-5）</h1>
+  <p class="lead">玉やぷにを引いて離すと、はじけます。敵の動き方を切り替えて、当てやすさと「動きが読めるか」を比べてください。</p>
+  <div class="board-wrap"><canvas id="board" width="360" height="600" aria-label="盤面。玉やぷにを引いて離すと、はじけます"></canvas></div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="s-flicks">0</b><span>弾いた回数</span></div>
+    <div class="stat"><b id="s-hits">0</b><span>当たった回数</span></div>
+    <div class="stat"><b id="s-dmg">0</b><span>ダメージ合計</span></div>
+    <div class="stat"><b id="s-per">0</b><span>1回あたり</span></div>
+  </div>
+  <div class="group">
+    <div class="group-label">敵の動き</div>
+    <div class="seg two-rows" id="g-mode">
+      <button data-v="rule">ルール（V-4）</button>
+      <button data-v="hand">手書き：角＋よける</button>
+      <button data-v="plain">学習：避ける</button>
+      <button data-v="shaped">学習：なめらか</button>
+    </div>
+    <div class="mode-desc" id="mode-desc"></div>
+  </div>
+  <div class="group">
+    <div class="group-label">敵の速さ（難しさのつまみ。ルール（V-4）の敵には効かない）</div>
+    <div class="seg" id="g-scale">
+      <button data-v="1">1倍</button>
+      <button data-v="0.75">0.75倍</button>
+      <button data-v="0.5">0.5倍</button>
+      <button data-v="0.25">0.25倍</button>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-label">敵の数</div>
+    <div class="seg" id="g-count">
+      <button data-v="1">1体</button>
+      <button data-v="3">3体</button>
+    </div>
+  </div>
+  <div class="group row2">
+    <button id="b-bot" aria-pressed="false">見本：自動で弾く</button>
+    <button id="b-reset">やり直す</button>
+  </div>
+  <div class="note">
+    <ul>
+      <li>敵は倒れません（練習用）。数字は、当たったときのダメージです。</li>
+      <li>「見本」は、実験で使った「弾く役」が、敵の動きを読んで狙います。</li>
+      <li>実験では、学習した敵と「手書き：角＋よける」の敵は、どちらもルール（V-4）の敵より 15% ほど当てにくくなりました。</li>
+      <li>数値と学習した中身は、すべて仮です。本番のゲームには使いません。</li>
+    </ul>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  // ---- 定数（Python の実験 cutysim.py と同じ。単位はメートル） ----
+  const W = 6, H = 10, DT = 1 / 60;
+  const DAMP = 1.1, SLOW_DAMP = 4.2, SLOW_SPEED = 0.55, STOP_SPEED = 0.06;
+  const COUNT_MIN = 0.9, PAIR_COOL = 0.6, FLICK = 12.5, EVMAX = 1.2, DECIDE = 15;
+  const TOUCH = 1.5, FLICK_FULL = 2.3, FLICK_MIN = 0.24;
+  const PUNI = { 1: [0.17, 0.6, 11], 2: [0.21, 1.0, 14], 3: [0.25, 1.4, 17] };
+  const SIZE_OF = { 1: 3, 2: 2, 3: 1, 4: 2, 5: 1, 6: 1, 7: 2 };
+  const PUNI_COLOR = { 1: '#FF7FA3', 2: '#FF9F45', 3: '#E0B800', 4: '#3FBF73', 5: '#2DB3C8', 6: '#6F8CFF', 7: '#B57BFF' };
+  const MATS = { glass: [0.5, 0.86, 1.0, 'rgba(200,240,235,0.45)'], iron: [1.2, 0.70, 1.15, 'rgba(150,160,180,0.55)'], rubber: [0.6, 0.95, 0.9, 'rgba(255,190,160,0.5)'] };
+  const POLICIES = {"plain":{"W1":[[0.34697,-0.24764,-0.17859,0.0117,-0.81547,0.04673,0.55597,0.16448,-0.02309,-0.24413,-0.65455,0.48121,-0.7212,0.30677,-0.04588,0.20184,0.43298,0.92933,0.38641,1.16909],[-0.23125,0.06402,-1.12481,0.21492,0.33777,0.27181,-0.45899,-1.73468,0.477,-1.17592,-0.46943,0.73984,0.52277,-0.02024,-0.05903,-0.51259,0.37046,0.2954,-0.3231,0.55378],[0.04999,-0.27701,0.21481,-0.64512,0.8422,-0.51897,0.52213,0.45821,0.22042,0.26565,0.93872,0.12639,-0.74441,0.21239,-0.36103,-0.05721,0.16699,1.3849,-0.40676,-0.01043],[-0.11118,-0.66248,0.66273,-0.25528,0.11764,-0.00509,0.02539,0.7252,0.24415,-0.10769,0.37018,0.15505,-0.4025,0.43075,0.25034,0.33731,0.40527,0.06298,-0.0317,0.28001],[0.30004,0.28434,0.44224,0.30288,-0.0501,0.55918,0.1195,-0.09923,0.01627,-0.0571,-0.44671,-0.18284,-0.16426,0.06441,-0.75384,0.70328,-0.3229,0.89166,-1.23237,0.03523],[-0.03256,0.50011,0.14311,0.24774,0.00924,0.75193,0.54867,-0.13842,-0.47917,0.46341,-0.22393,0.1713,0.15265,0.27452,-0.15566,-1.12845,0.56544,0.01403,-0.31455,-0.34157],[-0.14792,0.23468,0.12916,-0.07961,0.28379,-0.05991,-0.83874,-0.85796,-0.09153,0.57029,-0.74465,-0.80704,0.71111,0.39898,0.11274,0.30268,0.4535,0.54389,-1.02371,-0.26835],[-0.28725,-1.3457,-0.13902,-1.1909,-0.64879,-0.08858,-1.27868,-0.43992,0.323,0.55901,-0.04218,0.35599,0.05554,-0.08498,0.37095,-0.31093,0.14036,-0.23363,-0.12802,-1.20624],[0.13997,-0.15783,-0.51302,-0.56897,0.89073,0.1173,-0.40579,-0.75729,0.71203,0.36755,-0.10252,0.63913,0.3667,0.2736,-0.26875,0.19578,-0.08321,0.66052,0.04245,0.2689],[0.64607,-0.14708,0.2188,-0.3077,-0.55546,0.05809,0.55172,-0.22103,-0.05016,0.0608,-0.84863,-0.21272,0.42132,0.02526,-0.30748,0.87492,0.00849,-0.60865,0.8491,0.27465],[-0.25446,-0.05367,0.24074,0.13,-0.06201,0.11304,0.63422,0.02916,0.1251,-0.13444,-0.34295,1.55524,0.10094,0.95211,-0.25352,-0.53693,0.58526,0.08674,-0.40305,0.70265],[0.34824,-0.50087,-0.28639,-0.60064,0.67624,0.75879,0.32891,-0.14215,0.82898,-0.6984,-0.22969,-0.4536,0.28654,0.36615,0.91004,0.17702,-0.20252,0.64092,-0.2763,-0.0012],[0.56941,-0.29824,0.64313,0.11933,0.02885,-0.61694,-0.15776,1.17227,-0.453,0.02951,-0.54065,0.33498,-0.23251,0.32211,1.06804,-0.11714,-0.701,0.66208,0.01508,0.54766],[-0.43118,-0.20698,0.62162,-0.1223,-0.24162,0.22486,0.47662,-0.27651,-0.01789,-0.99023,0.03056,-0.3439,-1.105,-0.5166,-0.05809,0.002,-0.35861,0.8022,-0.115,-0.31558],[-0.3558,0.38696,-0.76291,1.3793,-0.32396,0.04378,-0.80866,0.29637,-0.15281,-0.15788,-0.56842,-0.8981,0.99914,-0.34814,0.16027,0.35353,0.41781,-0.05389,-0.20662,0.81287],[0.37791,0.64545,-0.19958,-0.62212,-0.29518,0.13048,-0.12196,0.39888,-0.25913,0.17445,-0.42536,-0.37882,0.63144,0.3246,0.45392,-0.11306,0.16126,-0.15955,-0.13297,0.89521],[-0.08288,0.37747,-0.36248,0.14559,0.0979,-0.34327,-0.4259,0.57254,-0.25096,0.09966,-0.31255,-0.45429,0.1417,-0.40823,0.30429,-0.65586,0.35019,-0.08427,0.66735,0.33362],[-0.35788,-0.12883,1.1061,-0.17054,0.66827,0.2328,0.11884,0.03441,0.7973,-0.19398,0.59404,1.2452,-0.45272,-0.60983,0.31564,0.17697,-0.20981,1.00615,-0.82438,-0.02037],[-0.51789,0.26412,0.67507,-0.68861,-0.15435,-0.02905,0.4558,0.20849,-0.16264,-0.24087,1.02733,-0.23325,-0.40705,0.21679,0.22483,0.29939,0.45675,0.36261,-0.0982,0.34539],[-0.36614,0.04471,-0.42606,-0.9732,-0.30876,0.07638,-0.91173,-0.76101,-0.1477,0.58766,0.14378,0.08144,-0.10695,0.24774,-0.55771,-0.44353,0.22687,-0.06574,-0.45334,0.50341],[0.4272,0.35093,-0.67999,0.20675,-0.69293,0.06847,-0.5426,0.00732,-0.22519,-0.0223,-0.0854,0.61571,-0.35851,-0.32481,-0.08154,0.5486,0.39013,0.22422,-0.55417,0.17486],[-0.52018,1.6123,0.43152,0.07496,0.93147,0.4226,-0.35785,-0.27546,0.15459,0.81534,0.76918,-0.35582,0.25232,0.28511,-0.09975,1.04226,-0.3517,0.21708,0.51546,-0.03113],[0.07855,0.07744,-0.3593,0.27723,0.84701,0.85223,0.26182,0.79629,-0.28149,-0.67154,-0.78168,0.17902,-0.08351,0.08331,0.46567,-0.20089,-0.83483,-0.19723,-0.13207,0.21965],[-0.47171,-1.04342,-0.23254,0.58437,0.75121,0.45057,-0.86466,0.11991,0.28795,0.43841,-0.95553,-0.64251,0.44268,0.70092,-0.84949,-0.10343,0.89595,-0.00821,0.62878,-0.19247],[0.45929,-0.11242,0.39328,0.37412,-0.71332,-0.28777,-0.49244,-0.35847,0.16805,-0.55958,0.15278,-0.62049,-0.04709,-0.78266,0.75974,-0.24995,-0.54713,0.97559,-0.2899,0.20665],[0.54461,-0.59186,-0.49053,0.20931,0.21732,0.10021,0.24546,0.15267,0.0988,0.35371,-0.35225,0.00927,-0.03932,0.20388,0.88473,0.13606,0.36438,0.84906,0.26409,-0.51594],[1.2196,-0.61633,-0.30429,-0.29378,0.26508,-0.29331,-0.33573,0.31146,0.69389,0.04183,-0.10416,-0.52,0.56449,0.54787,0.91842,-0.56065,-1.06078,0.05444,-0.7992,0.02198],[-0.51727,0.03958,0.24221,-0.59369,-0.09879,-0.13016,0.29411,0.93766,-0.31859,-0.047,0.11181,0.11179,-0.40376,0.20938,-0.29747,-0.12081,-1.30203,-0.6152,0.36034,0.09791],[-0.14294,-0.27182,0.32916,-0.13656,0.74506,-0.07825,1.12413,0.61916,0.49978,0.32795,1.04122,-0.05378,0.33887,-0.69454,-0.88884,0.59448,0.10809,0.58179,0.31932,-0.11187],[0.30843,0.66717,0.74834,-0.05206,0.53099,-0.67941,-1.07658,0.14404,-0.49592,-0.32514,-0.36385,0.016,-0.19388,-0.22686,-0.41317,0.84209,0.2522,0.20664,-0.32977,0.28168],[0.17723,-0.59405,-0.07987,-0.05849,-0.11185,0.26965,-0.14531,0.43529,0.31796,-0.01231,-0.28785,-0.08285,-0.5482,-0.95831,0.65264,0.17078,-0.12988,-0.33793,0.87762,0.59887],[0.52428,0.03769,-0.25271,-0.0655,0.55633,-0.78653,-0.39236,-0.49791,-0.17837,0.94272,-0.55813,0.72854,-0.1144,-0.36015,-0.35067,0.7305,0.5299,0.32056,0.79997,0.64912]],"b1":[-0.63848,-0.61546,0.15254,0.01401,-1.29662,-0.01549,-1.2214,-0.07343,0.15788,0.31205,-0.01188,-0.567,0.31715,0.48604,0.03455,0.11644,-0.21944,0.18589,-0.09602,0.04955,-0.00338,0.83514,0.43071,0.51433,0.0882,0.30506,-0.40731,-0.00329,-0.1353,0.03173,-0.2909,0.42012],"W2":[[0.3497,0.43778,0.13378,0.1936,-0.72673,-0.09264,0.52826,-0.56461,-0.29749,-0.31667,-0.44289,0.21141,0.58018,0.60834,0.38598,-0.22956,-0.30345,0.35407,0.03992,-0.66644,-0.1163,-0.53593,0.61352,-1.52363,0.04334,-0.45911,-0.48541,0.55393,-0.59494,1.10455,0.39859,1.31039],[0.3387,0.53629,-0.82491,-0.04731,0.41044,0.86807,-0.40799,-0.37588,0.02649,0.17786,-0.27122,-0.11414,0.17962,-0.13542,0.42109,0.90617,-0.22641,0.09896,-0.43751,-0.31701,0.58324,1.07359,1.23508,-0.68027,0.4577,0.36103,-0.36491,-0.27161,0.43997,0.87269,-0.64321,-0.57565]],"b2":[-0.01529,0.48438]},"shaped":{"W1":[[-0.37274,0.09595,0.03666,0.60867,-0.1977,-0.61498,0.07165,-0.21461,-1.33239,-0.51127,0.43705,0.56434,-0.10526,0.21917,-0.47054,-0.41346,0.1163,0.17282,-0.32436,-0.28216],[0.0844,0.16846,-0.50977,0.13949,0.67808,-0.05325,0.26966,-0.46577,-0.34178,0.29891,-0.32076,-0.0914,-0.15436,0.49623,-0.03445,-0.62671,-0.46791,0.54081,-0.55787,0.34731],[-0.04706,0.3202,-0.28411,-0.25662,-0.23045,-0.71075,0.18336,0.13896,0.63035,0.16212,0.49048,-0.1313,-0.74961,0.52352,-0.46551,0.85118,0.54201,0.62988,0.46864,-0.37089],[-0.40125,-0.86668,-0.85195,0.71444,0.52168,0.37619,0.93424,1.00241,-0.84535,-1.09898,0.11809,0.70053,1.0849,-0.94617,-0.22089,0.48481,-0.6319,0.22264,0.34643,0.23365],[0.23989,0.27553,-0.42281,0.35496,0.17861,0.02535,0.03284,0.50147,0.03904,0.19342,-0.09445,-0.04218,-0.06633,-1.05879,-0.19304,0.15586,0.18022,0.4008,-0.28691,-0.09025],[0.01226,-0.5015,-0.22217,-0.01734,1.03921,-0.66246,-0.35794,-0.29899,-0.50965,0.34089,-0.04054,1.13376,-0.39393,0.12941,0.2899,-0.92202,0.13431,0.46487,1.26864,-0.12297],[0.14067,0.35824,0.01368,-0.96554,-0.84262,-1.01524,0.37172,-0.24609,0.42853,0.46727,-0.81927,0.13888,-0.00564,0.49976,-0.75239,0.51802,0.11236,-0.0994,-0.72197,-0.64508],[-0.02732,0.08737,-0.11703,-0.05846,0.25976,-0.32125,0.30618,0.70425,-0.79015,0.2395,0.06357,0.5404,-0.52358,0.15936,0.55441,0.18649,0.3512,-0.00933,-0.45341,-0.16358],[-0.78027,-0.28023,0.28753,-0.26511,0.12202,0.33898,-0.0282,0.29806,-0.08283,0.8889,0.88531,0.84808,0.40947,-0.07393,0.20094,-0.37165,0.47087,0.59099,0.1441,-0.33926],[-0.39198,-1.04164,0.05216,0.35654,0.46198,-0.01189,-0.71996,0.03515,0.3424,0.45597,-0.62432,-0.47599,-0.18118,-0.43599,-0.578,0.19589,-0.5632,-0.617,-0.19341,0.60808],[-0.16259,0.54677,0.12782,0.89891,0.40642,0.01247,0.17028,0.50089,0.36228,0.57183,0.92228,0.83007,0.70644,-0.65355,0.34267,0.27161,-0.37648,-0.3563,0.37147,0.65277],[-0.19585,-1.70554,-0.87254,-0.16602,0.42097,0.41982,0.77652,-0.29132,-0.64528,0.1577,-1.20205,-0.73485,0.54706,-0.24506,-0.72134,-0.28839,-1.08443,-0.15633,-0.62421,0.66228],[0.09435,0.10847,0.11153,0.0965,0.60966,-0.51543,0.00102,1.44041,0.10098,-0.14128,-0.32732,0.34556,0.07906,0.68455,0.88085,0.46958,-0.62192,0.12136,0.08117,0.72945],[0.0308,-0.17624,-0.29274,-0.22151,-0.15623,-0.75256,-0.47235,0.15856,-0.06942,0.12074,0.43407,0.09754,0.06301,0.25788,-0.14348,-0.0936,0.51236,0.06801,-0.69919,-0.32403],[0.12525,0.40334,0.58653,0.78655,-0.26153,-0.12538,0.06624,-0.18493,-0.35957,-0.3358,-0.02466,-0.3287,-0.22184,-0.54199,-0.84605,-0.93306,-1.24074,0.90421,-0.09709,0.8983],[-0.48191,0.53239,-0.44175,-0.91652,0.35909,0.52529,0.71713,-0.58346,0.28984,0.44397,-0.81374,-1.26962,0.04017,-0.05717,0.08431,-0.93023,-0.94116,0.71924,-0.20555,-0.13005],[0.15117,-0.63151,0.62217,-0.66746,0.67706,-0.00442,-0.62102,-0.23774,-0.13211,-0.21546,-0.22962,-0.0724,-0.41669,-0.30108,-0.45174,-0.43763,-0.68343,-0.01477,1.19513,-0.24369],[-1.35571,0.47547,0.37837,0.42335,-0.26962,-0.29275,0.53783,0.69244,0.36594,-0.92675,-0.19772,0.36822,-0.70324,-0.38772,-0.30526,-0.47451,0.42208,-0.70043,0.50092,-0.49739],[-0.11628,0.56038,0.17441,0.32845,-0.46757,-0.24727,-0.26494,-0.38242,0.13136,0.53151,-0.62898,0.27238,0.52177,1.07364,-0.4669,-0.06737,0.67949,0.31996,-0.61889,0.46475],[-1.01669,0.232,-0.38164,-0.30285,0.43459,0.46387,-0.23199,0.00171,-0.43092,1.20879,-0.22009,-0.13866,0.44773,-0.33148,-0.09006,-0.16337,0.54456,-0.22125,0.22989,0.38492],[0.24107,-0.3256,-0.3349,-0.23219,-0.40255,-0.40921,-0.27682,0.33126,0.11318,-0.14003,0.44452,-0.24609,-0.28732,-0.5011,-0.59195,-0.6829,-0.00911,0.33536,0.2148,-0.27427],[0.54894,1.67677,-0.23018,0.85228,0.12587,-0.57535,-0.8481,0.2807,0.31248,-0.74557,-0.21052,0.4183,-0.27698,-0.25418,-0.51283,0.07563,-0.05151,0.71289,-0.12148,-0.63236],[0.54471,-0.46853,-0.12276,0.5857,0.20309,-0.03704,0.49075,-0.31864,-0.09096,0.55896,0.90316,0.217,0.85493,-1.10201,1.13495,0.5926,0.49579,0.33231,0.84391,-0.03276],[-0.47783,-0.55073,0.04066,0.46229,-0.06379,1.37014,-0.15587,-0.84399,0.10932,0.13783,-0.22584,-1.04671,0.33783,1.78441,0.74362,0.27327,-0.37707,-1.20488,-1.7189,0.31638],[-0.26636,0.87768,-0.02644,-0.2517,0.22222,-1.24017,0.5794,-1.14307,0.51657,-0.48359,-0.22336,0.24135,-0.01279,-0.85401,0.656,-0.9534,0.47542,-0.36352,-0.59225,-0.19081],[-0.39968,-0.22264,0.37854,-0.66303,0.16834,0.7637,0.18031,1.00097,0.33038,-0.93446,0.35454,0.50425,-0.24316,-0.48599,0.22928,-0.42169,0.75172,-0.58478,-0.01549,-0.97543],[-0.40204,0.00251,-0.43355,0.29917,0.38058,-0.45584,0.14938,-0.2362,0.02188,0.48786,-0.49851,-0.09965,-0.1363,0.65939,1.25408,0.84593,-0.56768,0.80301,-0.67342,-1.16838],[-0.70749,0.28896,0.76174,0.20944,0.2776,-0.39221,0.48705,0.47346,-0.59153,-0.19992,0.04331,-0.06695,0.3958,0.25331,-0.06237,0.61,-0.46084,-1.04305,0.16523,-0.35003],[-0.98419,0.02253,0.6365,0.78505,0.09127,0.35206,-0.03724,0.28626,0.60073,0.12488,-0.19937,-0.21901,0.6496,-0.81901,-0.24843,-0.06677,0.27853,-0.49879,0.17421,0.37046],[0.05434,-0.09515,0.94136,0.74806,0.20894,-0.27001,0.22797,-0.64216,0.5373,-0.17545,-0.25673,0.39648,0.17137,0.03079,0.56598,0.13382,-0.01333,-1.63538,0.18716,0.61177],[0.04199,-0.41823,-0.13338,0.53878,0.06846,-0.18637,-0.15094,-0.35776,-1.58829,0.45998,-0.03954,-0.35641,-0.31017,-0.30249,-0.79669,-0.26961,-0.66032,-0.46608,0.46132,0.2851],[0.6233,0.25169,-0.10954,0.43552,-0.08542,-0.34904,0.17489,0.19376,0.71246,0.75975,-0.87371,0.29678,-0.27309,-0.23335,0.70468,0.21258,0.55218,0.03999,0.23034,0.01508]],"b1":[-0.04466,0.692,-0.42449,0.79716,-0.37675,-0.2335,0.14524,-0.45787,0.06167,0.07998,-0.66156,0.67946,0.53154,0.75216,0.80307,1.04012,0.01701,0.23237,0.30117,-0.21047,0.04465,0.5575,0.07242,0.37099,-1.0517,0.10218,0.13643,-1.01319,-0.0418,0.3919,0.14326,0.82884],"W2":[[-0.30202,-0.06897,0.02387,0.34628,0.68029,-0.2326,0.17616,0.08787,-0.91388,-0.19547,0.31469,-0.77004,0.44645,0.30706,-0.04186,-1.00789,0.2882,0.40214,-0.81998,0.84442,0.77983,1.04812,0.50434,-0.23455,0.46586,0.26666,0.04612,1.06286,1.00254,0.3746,-0.15606,0.05559],[0.33731,-0.67855,0.03032,0.66575,0.08797,0.3564,-0.69985,0.0827,-1.10628,0.63566,0.60057,-0.07585,0.9644,0.80641,-0.15213,-1.47348,-0.13339,0.19245,-0.74325,-0.74474,0.76231,0.60596,0.18603,-0.43331,0.40007,-0.23028,-0.21776,0.31967,0.05158,1.17168,-0.75477,-0.41868]],"b2":[-0.49052,-1.06444]}};
+  const MODE_DESC = {
+    rule: 'ブラウザの試作（V-4）と同じ、ルールで動く敵です。ときどき光ってから、すばやく動きます。',
+    plain: '「当たらないこと」だけを目標に学習した敵です。',
+    shaped: '「当たらないこと」に加えて、「壁や角に張り付かない」「急に向きを変えない」も目標にして学習した敵です。',
+    hand: '学習した敵の動きを見て、手で書いたルールの敵です。玉やぷにが当たりそうなら横へよけ、それ以外のときは、玉やぷにから遠い角へ向かいます。',
+  };
+  const CORNERS = [[0.45, 0.45], [W - 0.45, 0.45], [0.45, H - 0.45], [W - 0.45, H - 0.45]];
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => { let u = 0, v = 0; while (u === 0) u = Math.random(); v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+  function capsule(mat, r, puni) {
+    const [shell, rest, atkMul, color] = MATS[mat];
+    const sizes = puni.map((n) => SIZE_OF[n]);
+    const mass = shell + sizes.reduce((s, z) => s + PUNI[z][1], 0);
+    const atk = Math.round(sizes.reduce((s, z) => s + PUNI[z][2], 0) * atkMul);
+    return { enemy: false, r, m: mass, rest, atk, speed: clamp(1.32 - 0.1 * mass, 0.85, 1.3), puni, color };
+  }
+  function bare(no) {
+    const [r, m, atk] = PUNI[SIZE_OF[no]];
+    return { enemy: false, r, m, rest: 0.55, atk, speed: clamp(1.32 - 0.1 * m, 0.85, 1.3), puni: [no], bare: true };
+  }
+
+  const settings = { mode: 'shaped', delay: 0, scale: 1, count: 1, bot: false };
+  let S = null;
+
+  function newState() {
+    const units = [capsule('glass', 0.40, [1, 2, 3]), capsule('iron', 0.37, [4, 5]), capsule('rubber', 0.34, [6]), bare(7)];
+    units.forEach((u, i) => { u.x = W * (i + 1) / 5 + rand(-0.2, 0.2); u.z = 1.4; u.vx = 0; u.vz = 0; });
+    const spots = settings.count === 1 ? [[0.5, 0.7]] : [[0.24, 0.78], [0.74, 0.70], [0.46, 0.54]];
+    const enemies = spots.map(([fx, fz]) => ({ enemy: true, r: 0.42, m: 7, rest: 0.9, x: W * fx, z: H * fz, vx: 0, vz: 0,
+      tvx: 0, tvz: 0, wait: rand(0.2, 0.9), tele: 0, dash: 0, dashx: 0, dashz: 0, flash: 0, face: 0, hist: [] }));
+    const bodies = units.concat(enemies);
+    const pairs = [];
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) pairs.push({ a: bodies[i], b: bodies[j], cool: 0 });
+    return { units, enemies, bodies, pairs, t: 0, steps: 0, acc: 0, flicks: 0, hits: 0, dmg: 0, nextBot: 0.6, fx: [], drag: null };
+  }
+
+  // ---- 敵の動き ----
+  function wander(e) {
+    if (e.tele > 0) { e.tele -= DT; if (e.tele <= 0) { e.dash = 0.6; e.tvx = e.dashx; e.tvz = e.dashz; } }
+    else if (e.dash > 0) { e.dash -= DT; if (e.dash <= 0) e.wait = 0; }
+    else {
+      e.wait -= DT;
+      if (e.wait <= 0) {
+        let ang = rand(0, Math.PI * 2);
+        if (e.x < 1.1 || e.x > W - 1.1 || e.z < 1.1 || e.z > H - 1.1) ang = Math.atan2(H * 0.58 - e.z, W / 2 - e.x) + rand(-0.6, 0.6);
+        const sp = rand(0.6, 1.2);
+        if (Math.random() < 0.18) { e.tele = 0.45; e.dashx = Math.cos(ang) * sp * 2.6; e.dashz = Math.sin(ang) * sp * 2.6; e.tvx = 0; e.tvz = 0; }
+        else { e.tvx = Math.cos(ang) * sp; e.tvz = Math.sin(ang) * sp; }
+        e.wait = rand(0.9, 2.3);
+      }
+    }
+  }
+  function observe(e) {
+    const own = [e.x / W * 2 - 1, e.z / H * 2 - 1, e.vx / EVMAX, e.vz / EVMAX];
+    const rel = S.units.map((u) => ({ dx: u.x - e.x, dz: u.z - e.z, vx: u.vx, vz: u.vz }))
+      .sort((p, q) => (p.dx * p.dx + p.dz * p.dz) - (q.dx * q.dx + q.dz * q.dz));
+    for (const r of rel) own.push(r.dx / W, r.dz / H, r.vx / FLICK, r.vz / FLICK);
+    return own;
+  }
+  function policy(net, obs) {
+    const h = net.b1.map((b, i) => { let s = b; const w = net.W1[i]; for (let k = 0; k < obs.length; k++) s += w[k] * obs[k]; return Math.tanh(s); });
+    return net.b2.map((b, o) => { let s = b; const w = net.W2[o]; for (let k = 0; k < h.length; k++) s += w[k] * h[k]; return Math.tanh(s); });
+  }
+  // 手で書いたルール（avoid_rule.py の「far corner + dodge」と同じ計算）
+  function handPolicy(obs) {
+    const ex = (obs[0] + 1) / 2 * W, ez = (obs[1] + 1) / 2 * H;
+    const us = [];
+    for (let k = 0; k < 4; k++) us.push({ px: obs[4 + 4 * k] * W, pz: obs[5 + 4 * k] * H, vx: obs[6 + 4 * k] * FLICK, vz: obs[7 + 4 * k] * FLICK });
+    let th = null;   // いちばん先に当たりそうな玉やぷに
+    for (const u of us) {
+      const v2 = Math.max(u.vx * u.vx + u.vz * u.vz, 1e-6);
+      const t = -(u.px * u.vx + u.pz * u.vz) / v2;
+      const mx = u.px + u.vx * t, mz = u.pz + u.vz * t;
+      if (t > 0 && t < 0.8 && Math.hypot(mx, mz) < 1.3 && v2 > 4 && (!th || t < th.t)) th = { t, mx, mz, vx: u.vx, vz: u.vz };
+    }
+    if (th) {
+      let sx = -th.mx, sz = -th.mz;
+      if (Math.hypot(sx, sz) < 1e-3) { sx = -th.vz; sz = th.vx; }
+      const n = Math.max(Math.hypot(sx, sz), 1e-6);
+      return [sx / n, sz / n];
+    }
+    let best = CORNERS[0], score = -Infinity;
+    for (const c of CORNERS) {
+      let d = Infinity;
+      for (const u of us) d = Math.min(d, Math.hypot(c[0] - (ex + u.px), c[1] - (ez + u.pz)));
+      d -= 0.15 * Math.hypot(c[0] - ex, c[1] - ez);
+      if (d > score) { score = d; best = c; }
+    }
+    const tx = best[0] - ex, tz = best[1] - ez, dist = Math.max(Math.hypot(tx, tz), 1e-6), sp = Math.min(1, dist / 0.3);
+    return [tx / dist * sp, tz / dist * sp];
+  }
+  function decide(e) {
+    const hand = settings.mode === 'hand';
+    const net = POLICIES[settings.mode];
+    if (!hand && !net) return;
+    e.hist.push(observe(e));
+    const obs = e.hist[Math.max(0, e.hist.length - 1 - settings.delay)];
+    while (e.hist.length > settings.delay + 1) e.hist.shift();
+    const a = hand ? handPolicy(obs) : policy(net, obs);
+    let tvx = a[0] * settings.scale * EVMAX, tvz = a[1] * settings.scale * EVMAX;
+    const sp = Math.hypot(tvx, tvz);
+    if (sp > EVMAX) { tvx *= EVMAX / sp; tvz *= EVMAX / sp; }
+    e.tvx = tvx; e.tvz = tvz;
+  }
+
+  // ---- 弾く役（見本） ----
+  function flick(u, ang, power) {
+    const s0 = FLICK * power * u.speed;
+    u.vx = Math.cos(ang) * s0; u.vz = Math.sin(ang) * s0;
+    S.flicks++;
+  }
+  function bot() {
+    if (S.t < S.nextBot) return;
+    S.nextBot = S.t + rand(1.2, 1.8);
+    let u = S.units[0];
+    for (const c of S.units) if (Math.hypot(c.vx, c.vz) < Math.hypot(u.vx, u.vz)) u = c;
+    let e = S.enemies[0];
+    for (const c of S.enemies) if (Math.hypot(c.x - u.x, c.z - u.z) < Math.hypot(e.x - u.x, e.z - u.z)) e = c;
+    const s0 = FLICK * u.speed;
+    let px = e.x, pz = e.z;
+    for (let k = 0; k < 2; k++) {
+      const tt = Math.hypot(px - u.x, pz - u.z) / (0.75 * s0);
+      px = clamp(e.x + e.vx * tt, 0.4, W - 0.4); pz = clamp(e.z + e.vz * tt, 0.4, H - 0.4);
+    }
+    flick(u, Math.atan2(pz - u.z, px - u.x) + gauss() * (4 * Math.PI / 180), 1);
+  }
+
+  // ---- 1こま分の計算 ----
+  function step() {
+    const learned = settings.mode !== 'rule';
+    for (const e of S.enemies) {
+      if (learned) { if (S.steps % DECIDE === 0) decide(e); e.tele = 0; e.dash = 0; }
+      else wander(e);
+      const k = Math.min(1, (e.dash > 0 ? 6 : 2.2) * DT);
+      e.vx += (e.tvx - e.vx) * k; e.vz += (e.tvz - e.vz) * k;
+      if (e.flash > 0) e.flash -= DT;
+    }
+    for (const u of S.units) {
+      const sp = Math.hypot(u.vx, u.vz);
+      const f = Math.exp(-(sp < SLOW_SPEED ? SLOW_DAMP : DAMP) * DT);
+      if (sp * f < STOP_SPEED) { u.vx = 0; u.vz = 0; } else { u.vx *= f; u.vz *= f; }
+    }
+    for (const b of S.bodies) { b.x += b.vx * DT; b.z += b.vz * DT; walls(b); }
+    for (const p of S.pairs) { collide(p); p.cool -= DT; }
+    S.t += DT; S.steps++;
+  }
+  function walls(b) {
+    const e = b.enemy ? 0.9 : b.rest;
+    if (b.x < b.r) { b.x = b.r; if (b.vx < 0) { b.vx = -b.vx * e; if (b.enemy) { b.tvx = Math.abs(b.tvx); b.dashx = Math.abs(b.dashx); } } }
+    else if (b.x > W - b.r) { b.x = W - b.r; if (b.vx > 0) { b.vx = -b.vx * e; if (b.enemy) { b.tvx = -Math.abs(b.tvx); b.dashx = -Math.abs(b.dashx); } } }
+    if (b.z < b.r) { b.z = b.r; if (b.vz < 0) { b.vz = -b.vz * e; if (b.enemy) { b.tvz = Math.abs(b.tvz); b.dashz = Math.abs(b.dashz); } } }
+    else if (b.z > H - b.r) { b.z = H - b.r; if (b.vz > 0) { b.vz = -b.vz * e; if (b.enemy) { b.tvz = -Math.abs(b.tvz); b.dashz = -Math.abs(b.dashz); } } }
+  }
+  function collide(p) {
+    const a = p.a, b = p.b;
+    const dx = b.x - a.x, dz = b.z - a.z, rs = a.r + b.r, d2 = dx * dx + dz * dz;
+    if (d2 >= rs * rs) return;
+    const d = Math.sqrt(d2);
+    const nx = d < 1e-6 ? 1 : dx / d, nz = d < 1e-6 ? 0 : dz / d;
+    const ia = 1 / a.m, ib = 1 / b.m;
+    const corr = (rs - d) / (ia + ib) * 0.9;
+    a.x -= nx * corr * ia; a.z -= nz * corr * ia; b.x += nx * corr * ib; b.z += nz * corr * ib;
+    const vn = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+    if (vn >= 0) return;
+    const e = (a.rest + b.rest) / 2;
+    const j = -(1 + e) * vn / (ia + ib);
+    a.vx -= j * nx * ia; a.vz -= j * nz * ia; b.vx += j * nx * ib; b.vz += j * nz * ib;
+    const impact = -vn;
+    if (impact >= 2.5) S.fx.push({ kind: 'ring', x: a.x + nx * a.r, z: a.z + nz * a.r, t: 0 });
+    if (impact < COUNT_MIN || p.cool > 0) return;
+    p.cool = PAIR_COOL;
+    if (a.enemy !== b.enemy) {
+      const u = a.enemy ? b : a, en = a.enemy ? a : b;
+      const dmg = Math.round(u.atk * clamp(impact / 3, 0.4, 2.5));
+      S.hits++; S.dmg += dmg; en.flash = 0.15;
+      S.fx.push({ kind: 'num', x: en.x, z: en.z + en.r, t: 0, text: String(dmg) });
+    }
+  }
+
+  // ---- 描画 ----
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  let scale = 60;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.max(120, Math.round(rect.width * dpr));
+    canvas.height = Math.round(canvas.width * H / W);
+    scale = canvas.width / W;
+  }
+  const PX = (x) => x * scale, PY = (z) => (H - z) * scale;
+  function circle(x, z, r, fill, stroke, lw) {
+    ctx.beginPath(); ctx.arc(PX(x), PY(z), r * scale, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw * scale; ctx.stroke(); }
+  }
+  const INNER = { 1: [[0, 0]], 2: [[-0.44, 0.04], [0.46, -0.04]], 3: [[-0.41, 0.24], [0.41, 0.24], [0, -0.475]] };
+  const INNER_SCALE = { 1: 0.9, 2: 0.72, 3: 0.62 };
+  function draw() {
+    ctx.fillStyle = '#DDF2EC'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#C4E5DC';
+    for (let x = 1 / 6; x < W; x += 1 / 3) for (let z = 1 / 6; z < H; z += 1 / 3) { ctx.beginPath(); ctx.arc(PX(x), PY(z), 0.035 * scale, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = '#F3B3C6'; ctx.lineWidth = 0.12 * scale; ctx.strokeRect(0, 0, canvas.width, canvas.height);
+    for (const b of S.bodies) { ctx.fillStyle = 'rgba(42,35,70,0.14)'; ctx.beginPath(); ctx.ellipse(PX(b.x + 0.06), PY(b.z - 0.08), b.r * scale, b.r * 0.85 * scale, 0, 0, Math.PI * 2); ctx.fill(); }
+    for (const e of S.enemies) {
+      let c = '#4A3D85';
+      if (e.tele > 0) c = (Math.floor(S.t * 12) % 2) ? '#FF6F91' : '#8A5FA8';
+      if (e.flash > 0) c = '#FFFFFF';
+      circle(e.x, e.z, e.r, c, null, 0);
+      if (Math.hypot(e.vx, e.vz) > 0.05) e.face = Math.atan2(e.vz, e.vx);
+      for (const s of [-1, 1]) {
+        const ang = e.face + s * 0.5, ex = e.x + Math.cos(ang) * e.r * 0.5, ez = e.z + Math.sin(ang) * e.r * 0.5;
+        circle(ex, ez, e.r * 0.2, '#FFFFFF', null, 0);
+        circle(ex + Math.cos(e.face) * e.r * 0.07, ez + Math.sin(e.face) * e.r * 0.07, e.r * 0.1, '#1B1533', null, 0);
+      }
+    }
+    for (const u of S.units) {
+      if (u.bare) { circle(u.x, u.z, u.r, PUNI_COLOR[u.puni[0]], 'rgba(42,35,70,0.35)', 0.02); continue; }
+      const lay = INNER[u.puni.length], k = INNER_SCALE[u.puni.length];
+      u.puni.forEach((no, i) => circle(u.x + lay[i][0] * u.r, u.z + lay[i][1] * u.r, PUNI[SIZE_OF[no]][0] * k, PUNI_COLOR[no], null, 0));
+      circle(u.x, u.z, u.r, u.color, 'rgba(255,255,255,0.9)', 0.03);
+    }
+    if (S.drag) {
+      const u = S.drag.u, dx = S.drag.x - u.x, dz = S.drag.z - u.z, len = Math.hypot(dx, dz);
+      ctx.strokeStyle = 'rgba(42,35,70,0.35)'; ctx.lineWidth = 0.03 * scale;
+      ctx.beginPath(); ctx.moveTo(PX(u.x), PY(u.z)); ctx.lineTo(PX(S.drag.x), PY(S.drag.z)); ctx.stroke();
+      if (len >= FLICK_MIN) {
+        const nx = -dx / len, nz = -dz / len, total = 0.5 + Math.min(1, len / FLICK_FULL) * 1.9;
+        const sx = u.x + nx * (u.r + 0.1), sz = u.z + nz * (u.r + 0.1), ex = sx + nx * total, ez = sz + nz * total;
+        ctx.strokeStyle = '#FF6F91'; ctx.lineWidth = 0.09 * scale; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(PX(sx), PY(sz)); ctx.lineTo(PX(ex - nx * 0.2), PY(ez - nz * 0.2)); ctx.stroke();
+        ctx.fillStyle = '#FF6F91'; ctx.beginPath();
+        ctx.moveTo(PX(ex), PY(ez));
+        ctx.lineTo(PX(ex - nx * 0.26 - nz * 0.15), PY(ez - nz * 0.26 + nx * 0.15));
+        ctx.lineTo(PX(ex - nx * 0.26 + nz * 0.15), PY(ez - nz * 0.26 - nx * 0.15));
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(0.3 * scale)}px system-ui, sans-serif`;
+    for (const f of S.fx) {
+      const a = 1 - f.t / (f.kind === 'num' ? 0.8 : 0.3);
+      if (f.kind === 'ring') { ctx.strokeStyle = `rgba(255,255,255,${0.9 * a})`; ctx.lineWidth = 0.04 * scale; ctx.beginPath(); ctx.arc(PX(f.x), PY(f.z), (0.1 + f.t * 1.4) * scale, 0, Math.PI * 2); ctx.stroke(); }
+      else { ctx.fillStyle = `rgba(255,111,145,${a})`; ctx.fillText(f.text, PX(f.x), PY(f.z + 0.2 + f.t * 0.6)); }
+    }
+  }
+
+  // ---- 操作 ----
+  function toBoard(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (ev.clientX - rect.left) / rect.width * W, z: H - (ev.clientY - rect.top) / rect.height * H };
+  }
+  canvas.addEventListener('pointerdown', (ev) => {
+    const p = toBoard(ev);
+    let best = null, bd = Infinity;
+    for (const u of S.units) { const d = Math.hypot(p.x - u.x, p.z - u.z); if (d <= Math.max(u.r * TOUCH, 0.3) && d < bd) { best = u; bd = d; } }
+    if (!best) return;
+    S.drag = { u: best, x: p.x, z: p.z };
+    canvas.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (ev) => { if (S.drag) { const p = toBoard(ev); S.drag.x = p.x; S.drag.z = p.z; } });
+  const release = (ev) => {
+    if (!S.drag) return;
+    const p = toBoard(ev), u = S.drag.u, dx = p.x - u.x, dz = p.z - u.z, len = Math.hypot(dx, dz);
+    if (len >= FLICK_MIN) flick(u, Math.atan2(-dz, -dx), Math.min(1, len / FLICK_FULL));
+    S.drag = null;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', () => { S.drag = null; });
+
+  // ---- ボタン ----
+  function bindSeg(id, key, parse) {
+    const el = document.getElementById(id);
+    const sync = () => el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(parse(b.dataset.v) === settings[key])));
+    el.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      settings[key] = parse(b.dataset.v); sync();
+      if (key === 'count' || key === 'mode') reset(); else S.enemies.forEach((e) => { e.hist = []; });
+      document.getElementById('mode-desc').textContent = MODE_DESC[settings.mode];
+    });
+    sync();
+  }
+  bindSeg('g-mode', 'mode', (v) => v);
+  bindSeg('g-scale', 'scale', Number);
+  bindSeg('g-count', 'count', Number);
+  const botBtn = document.getElementById('b-bot');
+  botBtn.addEventListener('click', () => { settings.bot = !settings.bot; botBtn.setAttribute('aria-pressed', String(settings.bot)); S.nextBot = S.t + 0.3; });
+  document.getElementById('b-reset').addEventListener('click', reset);
+  document.getElementById('mode-desc').textContent = MODE_DESC[settings.mode];
+  function reset() { S = newState(); updateStats(); }
+  function updateStats() {
+    document.getElementById('s-flicks').textContent = S.flicks;
+    document.getElementById('s-hits').textContent = S.hits;
+    document.getElementById('s-dmg').textContent = S.dmg;
+    document.getElementById('s-per').textContent = S.flicks ? (S.dmg / S.flicks).toFixed(1) : '0';
+  }
+
+  // ---- 動かす ----
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    S.acc += dt;
+    let n = 0;
+    while (S.acc >= DT && n < 8) { if (settings.bot) bot(); step(); S.acc -= DT; n++; }
+    if (n >= 8) S.acc = 0;
+    for (const f of S.fx) f.t += dt;
+    S.fx = S.fx.filter((f) => f.t < (f.kind === 'num' ? 0.8 : 0.3));
+    draw(); updateStats();
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', resize);
+  reset(); resize(); requestAnimationFrame(frame);
+
+  // 確認用：速回しで、見本の弾く役と戦わせた結果を返す
+  window.__cutyV5 = {
+    simulate(sec, opts = {}) {
+      const saved = { ...settings };
+      Object.assign(settings, { bot: true }, opts);
+      const s0 = S; S = newState();
+      const steps = Math.round(sec / DT);
+      for (let i = 0; i < steps; i++) { bot(); step(); }
+      const out = { flicks: S.flicks, hits: S.hits, dmg: S.dmg, perFlick: S.flicks ? S.dmg / S.flicks : 0,
+        enemy: S.enemies.map((e) => [Number(e.x.toFixed(2)), Number(e.z.toFixed(2))]) };
+      S = s0; Object.assign(settings, saved);
+      return out;
+    },
+    hasPolicies: () => Object.keys(POLICIES),
+  };
+})();
+</script>

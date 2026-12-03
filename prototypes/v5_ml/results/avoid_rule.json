@@ -1,0 +1,74 @@
+{
+ "rule (V-4)": {
+  "damage_per_episode": 873.6,
+  "damage_ci95": 11.8,
+  "hits_per_flick": 0.997,
+  "time_in_corners": 0.07,
+  "mean_height_on_board": 0.67,
+  "vs_rule": 0.0
+ },
+ "learned: plain": {
+  "damage_per_episode": 735.4,
+  "damage_ci95": 15.4,
+  "hits_per_flick": 0.89,
+  "time_in_corners": 0.467,
+  "mean_height_on_board": 0.88,
+  "vs_rule": -0.158
+ },
+ "learned: shaped": {
+  "damage_per_episode": 752.0,
+  "damage_ci95": 13.8,
+  "hits_per_flick": 0.971,
+  "time_in_corners": 0.261,
+  "mean_height_on_board": 0.59,
+  "vs_rule": -0.139
+ },
+ "hand-written: far spot": {
+  "damage_per_episode": 825.5,
+  "damage_ci95": 12.9,
+  "hits_per_flick": 0.955,
+  "time_in_corners": 0.108,
+  "mean_height_on_board": 0.65,
+  "vs_rule": -0.055
+ },
+ "hand-written: far spot, 1.2 m from walls": {
+  "damage_per_episode": 882.5,
+  "damage_ci95": 12.8,
+  "hits_per_flick": 0.956,
+  "time_in_corners": 0.067,
+  "mean_height_on_board": 0.65,
+  "vs_rule": 0.01
+ },
+ "hand-written: far corner": {
+  "damage_per_episode": 791.6,
+  "damage_ci95": 13.6,
+  "hits_per_flick": 0.951,
+  "time_in_corners": 0.162,
+  "mean_height_on_board": 0.68,
+  "vs_rule": -0.094
+ },
+ "hand-written: dodge only": {
+  "damage_per_episode": 797.1,
+  "damage_ci95": 13.2,
+  "hits_per_flick": 0.924,
+  "time_in_corners": 0.134,
+  "mean_height_on_board": 0.73,
+  "vs_rule": -0.088
+ },
+ "hand-written: far corner + dodge": {
+  "damage_per_episode": 744.7,
+  "damage_ci95": 13.6,
+  "hits_per_flick": 0.908,
+  "time_in_corners": 0.113,
+  "mean_height_on_board": 0.67,
+  "vs_rule": -0.148
+ },
+ "hand-written: far spot 1.2 m + dodge": {
+  "damage_per_episode": 793.7,
+  "damage_ci95": 13.8,
+  "hits_per_flick": 0.915,
+  "time_in_corners": 0.051,
+  "mean_height_on_board": 0.64,
+  "vs_rule": -0.091
+ }
+}

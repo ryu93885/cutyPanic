@@ -1,0 +1,9 @@
+rule (V-4)                                 damage/episode  873.6 ± 11.8  (+0.0%)  hits/flick 1.00  corners 0.07  height 0.67
+learned: plain                             damage/episode  735.4 ± 15.4  (-15.8%)  hits/flick 0.89  corners 0.47  height 0.88
+learned: shaped                            damage/episode  752.0 ± 13.8  (-13.9%)  hits/flick 0.97  corners 0.26  height 0.59
+hand-written: far spot                     damage/episode  825.5 ± 12.9  (-5.5%)  hits/flick 0.95  corners 0.11  height 0.65
+hand-written: far spot, 1.2 m from walls   damage/episode  882.5 ± 12.8  (+1.0%)  hits/flick 0.96  corners 0.07  height 0.65
+hand-written: far corner                   damage/episode  791.6 ± 13.6  (-9.4%)  hits/flick 0.95  corners 0.16  height 0.68
+hand-written: dodge only                   damage/episode  797.1 ± 13.2  (-8.8%)  hits/flick 0.92  corners 0.13  height 0.73
+hand-written: far corner + dodge           damage/episode  744.7 ± 13.6  (-14.8%)  hits/flick 0.91  corners 0.11  height 0.67
+hand-written: far spot 1.2 m + dodge       damage/episode  793.7 ± 13.8  (-9.1%)  hits/flick 0.92  corners 0.05  height 0.64

@@ -1,0 +1,92 @@
+{
+ "physics_only": [
+  {
+   "radius_m": 0.32,
+   "shell_mass": 0.3,
+   "bounce": 0.6,
+   "damage_per_flick": 104.0,
+   "se": 2.0,
+   "strength_ratio": 0.985,
+   "collision_count_per_flick": 5.46
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 0.3,
+   "bounce": 0.97,
+   "damage_per_flick": 108.1,
+   "se": 2.4,
+   "strength_ratio": 1.024,
+   "collision_count_per_flick": 5.89
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 1.5,
+   "bounce": 0.6,
+   "damage_per_flick": 109.0,
+   "se": 1.7,
+   "strength_ratio": 1.033,
+   "collision_count_per_flick": 5.59
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 1.5,
+   "bounce": 0.97,
+   "damage_per_flick": 102.6,
+   "se": 1.8,
+   "strength_ratio": 0.972,
+   "collision_count_per_flick": 5.4
+  },
+  {
+   "radius_m": 0.46,
+   "shell_mass": 0.3,
+   "bounce": 0.6,
+   "damage_per_flick": 106.7,
+   "se": 1.8,
+   "strength_ratio": 1.011,
+   "collision_count_per_flick": 5.88
+  },
+  {
+   "radius_m": 0.46,
+   "shell_mass": 0.3,
+   "bounce": 0.97,
+   "damage_per_flick": 107.9,
+   "se": 2.1,
+   "strength_ratio": 1.022,
+   "collision_count_per_flick": 6.5
+  },
+  {
+   "radius_m": 0.46,
+   "shell_mass": 1.5,
+   "bounce": 0.6,
+   "damage_per_flick": 110.9,
+   "se": 1.7,
+   "strength_ratio": 1.05,
+   "collision_count_per_flick": 6.34
+  },
+  {
+   "radius_m": 0.46,
+   "shell_mass": 1.5,
+   "bounce": 0.97,
+   "damage_per_flick": 105.4,
+   "se": 2.2,
+   "strength_ratio": 0.998,
+   "collision_count_per_flick": 5.91
+  },
+  {
+   "radius_m": 0.4,
+   "shell_mass": 0.5,
+   "bounce": 0.86,
+   "damage_per_flick": 105.6,
+   "se": 1.8,
+   "strength_ratio": 1.0,
+   "collision_count_per_flick": 6.04
+  }
+ ],
+ "damage_cap": {
+  "hits": 927,
+  "impact_median": 8.2,
+  "share_at_cap": 0.57,
+  "share_at_floor": 0.07,
+  "mean_multiplier": 1.87
+ }
+}

@@ -75,3 +75,7 @@ desktop.ini
 
 # ---- 見た目の試作（V-3）：Unity がパッケージのフォルダに作るファイル ----
 /prototypes/v3_visuals/**/*.meta
+
+# ---- Python（機械学習の実験 V-5）が作るファイル ----
+__pycache__/
+*.pyc

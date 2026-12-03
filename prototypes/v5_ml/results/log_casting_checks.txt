@@ -1,0 +1,10 @@
+radius 0.32  shell 0.3  bounce 0.60  damage/flick  104.0  ratio 0.985  counts/flick 5.46
+radius 0.32  shell 0.3  bounce 0.97  damage/flick  108.1  ratio 1.024  counts/flick 5.89
+radius 0.32  shell 1.5  bounce 0.60  damage/flick  109.0  ratio 1.033  counts/flick 5.59
+radius 0.32  shell 1.5  bounce 0.97  damage/flick  102.6  ratio 0.972  counts/flick 5.40
+radius 0.46  shell 0.3  bounce 0.60  damage/flick  106.7  ratio 1.011  counts/flick 5.88
+radius 0.46  shell 0.3  bounce 0.97  damage/flick  107.9  ratio 1.022  counts/flick 6.50
+radius 0.46  shell 1.5  bounce 0.60  damage/flick  110.9  ratio 1.050  counts/flick 6.34
+radius 0.46  shell 1.5  bounce 0.97  damage/flick  105.4  ratio 0.998  counts/flick 5.91
+radius 0.40  shell 0.5  bounce 0.86  damage/flick  105.6  ratio 1.000  counts/flick 6.04
+glass ball hits: {'hits': 927, 'impact_median': 8.2, 'share_at_cap': 0.57, 'share_at_floor': 0.07, 'mean_multiplier': 1.87}

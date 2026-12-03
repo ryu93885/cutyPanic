@@ -14,8 +14,9 @@
 - ゲームの構想の草案（第1版）を受け取り、本番のプログラムを作る前に検証しています。
 - ブラウザで動く操作の試作（[`prototypes/`](prototypes/)）を触り比べて、戦闘はリアルタイムで進めること、操作の選び方は2つの方式を設定で切り替えられるようにすることを決めました。
 - 画面は縦向きにすることを決めました。戦闘中に玉の中身が変わる仕組み（飛び出し、融合、入れ替え、割れる、合体）をブラウザで動く試作（V-4）で確かめ、試作の設定のまま、いったん進めることにしました。
-- 残りの検証は、Unity での見た目（V-3）、機械学習（V-5）、組み合わせの強さの釣り合い（V-6）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。
-  V-3 と V-5 を並べて進めています。V-3 の試作は、あなたの PC の Unity で動かします（[`prototypes/v3_visuals/README.md`](prototypes/v3_visuals/README.md)）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。
+- 残りの検証は、Unity での見た目（V-3）と、組み合わせの強さの釣り合い（V-6）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。
+  V-3 の試作は、あなたの PC の Unity で動かします（[`prototypes/v3_visuals/README.md`](prototypes/v3_visuals/README.md)）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。
+- 機械学習（V-5）の実験をしました。敵の動きの学習と鋳造は、どちらも動きました。ただし今のルールでは、手で書いたルールでも同じくらいの結果になりました（[`prototypes/v5_ml/README.md`](prototypes/v5_ml/README.md)）。機械学習の使いどころ（U-22）は、この結果と試作を見て決めます。
 - Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
 
 ## 資料

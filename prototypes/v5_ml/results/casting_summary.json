@@ -1,0 +1,1524 @@
+{
+ "band": 0.07,
+ "too_strong": 0.15,
+ "battle_seconds": 40.0,
+ "battles_per_capsule": 48,
+ "glass_ball": {
+  "damage_per_flick": 107.69,
+  "collision_count_per_flick": 6.1
+ },
+ "random": {
+  "n": 480,
+  "in_band": 0.15,
+  "too_strong": 0.171,
+  "too_weak": 0.498,
+  "ratio_min": 0.33,
+  "ratio_max": 1.43,
+  "ratio_quartiles": [
+   0.66,
+   0.85,
+   1.01
+  ]
+ },
+ "ga": {
+  "population": 48,
+  "generations": 24,
+  "capsules_evaluated": 1152,
+  "archive": 78,
+  "within_band_on_recheck": 76
+ },
+ "cast_capsules": [
+  {
+   "radius_m": 0.358,
+   "shell_mass": 0.7,
+   "bounce": 0.72,
+   "attack_multiplier": 1.01,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.7,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 0.999,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.79,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.333,
+   "shell_mass": 0.69,
+   "bounce": 0.65,
+   "attack_multiplier": 1.0,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.69,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 0.997,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 5.82,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.396,
+   "shell_mass": 1.34,
+   "bounce": 0.97,
+   "attack_multiplier": 1.0,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.34,
+   "flick_speed_factor": 0.89,
+   "strength_ratio": 0.997,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.08,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.419,
+   "shell_mass": 0.96,
+   "bounce": 0.72,
+   "attack_multiplier": 1.0,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.96,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.996,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.97,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.379,
+   "shell_mass": 1.31,
+   "bounce": 0.7,
+   "attack_multiplier": 1.0,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.31,
+   "flick_speed_factor": 0.89,
+   "strength_ratio": 1.005,
+   "ratio_ci95": 0.018,
+   "collision_count_per_flick": 6.0,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.413,
+   "shell_mass": 1.49,
+   "bounce": 0.76,
+   "attack_multiplier": 1.0,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.49,
+   "flick_speed_factor": 0.87,
+   "strength_ratio": 1.005,
+   "ratio_ci95": 0.019,
+   "collision_count_per_flick": 6.01,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.43,
+   "shell_mass": 1.19,
+   "bounce": 0.66,
+   "attack_multiplier": 0.98,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 4.19,
+   "flick_speed_factor": 0.9,
+   "strength_ratio": 0.995,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 6.14,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.396,
+   "shell_mass": 1.0,
+   "bounce": 0.69,
+   "attack_multiplier": 0.98,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 4.0,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.995,
+   "ratio_ci95": 0.019,
+   "collision_count_per_flick": 6.06,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.354,
+   "shell_mass": 1.13,
+   "bounce": 0.63,
+   "attack_multiplier": 1.01,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.13,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 1.007,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.8,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.369,
+   "shell_mass": 0.38,
+   "bounce": 0.85,
+   "attack_multiplier": 1.01,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.38,
+   "flick_speed_factor": 0.98,
+   "strength_ratio": 0.992,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.96,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.42,
+   "shell_mass": 1.34,
+   "bounce": 0.86,
+   "attack_multiplier": 1.0,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.34,
+   "flick_speed_factor": 0.89,
+   "strength_ratio": 1.009,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 6.31,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.333,
+   "shell_mass": 1.15,
+   "bounce": 0.84,
+   "attack_multiplier": 1.06,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.15,
+   "flick_speed_factor": 0.9,
+   "strength_ratio": 1.009,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 5.82,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.387,
+   "shell_mass": 0.71,
+   "bounce": 0.82,
+   "attack_multiplier": 0.99,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.71,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 0.991,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.07,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.447,
+   "shell_mass": 1.35,
+   "bounce": 0.95,
+   "attack_multiplier": 1.34,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 3.75,
+   "flick_speed_factor": 0.94,
+   "strength_ratio": 0.99,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 4.33,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.413,
+   "shell_mass": 1.1,
+   "bounce": 0.83,
+   "attack_multiplier": 0.99,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.1,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 1.01,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 6.34,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.325,
+   "shell_mass": 1.29,
+   "bounce": 0.65,
+   "attack_multiplier": 1.34,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 3.69,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 1.011,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 3.91,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 0.38,
+   "bounce": 0.89,
+   "attack_multiplier": 1.02,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.38,
+   "flick_speed_factor": 0.98,
+   "strength_ratio": 1.011,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.67,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.401,
+   "shell_mass": 1.5,
+   "bounce": 0.6,
+   "attack_multiplier": 0.98,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 4.5,
+   "flick_speed_factor": 0.87,
+   "strength_ratio": 0.988,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 6.13,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.45,
+   "shell_mass": 0.68,
+   "bounce": 0.64,
+   "attack_multiplier": 1.34,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 3.08,
+   "flick_speed_factor": 1.01,
+   "strength_ratio": 0.987,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 4.06,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.344,
+   "shell_mass": 0.39,
+   "bounce": 0.9,
+   "attack_multiplier": 1.36,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 2.79,
+   "flick_speed_factor": 1.04,
+   "strength_ratio": 0.986,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 3.99,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.395,
+   "shell_mass": 1.3,
+   "bounce": 0.92,
+   "attack_multiplier": 1.01,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 4.3,
+   "flick_speed_factor": 0.89,
+   "strength_ratio": 1.014,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 5.97,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.321,
+   "shell_mass": 1.05,
+   "bounce": 0.6,
+   "attack_multiplier": 0.98,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 4.05,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.986,
+   "ratio_ci95": 0.017,
+   "collision_count_per_flick": 5.84,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.344,
+   "shell_mass": 1.49,
+   "bounce": 0.96,
+   "attack_multiplier": 1.36,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 3.89,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 0.986,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 3.93,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.402,
+   "shell_mass": 0.36,
+   "bounce": 0.86,
+   "attack_multiplier": 1.01,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.36,
+   "flick_speed_factor": 0.98,
+   "strength_ratio": 0.986,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 6.1,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.43,
+   "shell_mass": 1.11,
+   "bounce": 0.79,
+   "attack_multiplier": 0.99,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 4.11,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 1.015,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.16,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.327,
+   "shell_mass": 0.34,
+   "bounce": 0.61,
+   "attack_multiplier": 1.38,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 43.0,
+   "total_mass": 2.74,
+   "flick_speed_factor": 1.05,
+   "strength_ratio": 1.015,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 3.81,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.354,
+   "shell_mass": 0.93,
+   "bounce": 0.65,
+   "attack_multiplier": 1.01,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.93,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 1.016,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.99,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.386,
+   "shell_mass": 0.43,
+   "bounce": 0.67,
+   "attack_multiplier": 1.37,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 2.83,
+   "flick_speed_factor": 1.04,
+   "strength_ratio": 1.016,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 4.18,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.356,
+   "shell_mass": 0.5,
+   "bounce": 0.92,
+   "attack_multiplier": 1.01,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.5,
+   "flick_speed_factor": 0.97,
+   "strength_ratio": 1.016,
+   "ratio_ci95": 0.026,
+   "collision_count_per_flick": 5.91,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.418,
+   "shell_mass": 0.88,
+   "bounce": 0.89,
+   "attack_multiplier": 1.0,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.88,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 1.017,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.47,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.414,
+   "shell_mass": 0.72,
+   "bounce": 0.7,
+   "attack_multiplier": 1.0,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 42.0,
+   "total_mass": 3.72,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 1.019,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 6.32,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.349,
+   "shell_mass": 1.27,
+   "bounce": 0.87,
+   "attack_multiplier": 1.03,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 4.27,
+   "flick_speed_factor": 0.89,
+   "strength_ratio": 1.02,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.92,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.421,
+   "shell_mass": 1.05,
+   "bounce": 0.69,
+   "attack_multiplier": 1.35,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 3.45,
+   "flick_speed_factor": 0.98,
+   "strength_ratio": 1.021,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 4.2,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.46,
+   "shell_mass": 0.65,
+   "bounce": 0.92,
+   "attack_multiplier": 1.36,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 3.05,
+   "flick_speed_factor": 1.02,
+   "strength_ratio": 1.021,
+   "ratio_ci95": 0.027,
+   "collision_count_per_flick": 4.35,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 0.75,
+   "bounce": 0.78,
+   "attack_multiplier": 1.03,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.75,
+   "flick_speed_factor": 0.94,
+   "strength_ratio": 1.022,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.8,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.335,
+   "shell_mass": 1.14,
+   "bounce": 0.97,
+   "attack_multiplier": 1.05,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.14,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 1.023,
+   "ratio_ci95": 0.019,
+   "collision_count_per_flick": 5.69,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.398,
+   "shell_mass": 0.41,
+   "bounce": 0.9,
+   "attack_multiplier": 1.34,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 42.0,
+   "total_mass": 2.81,
+   "flick_speed_factor": 1.04,
+   "strength_ratio": 0.977,
+   "ratio_ci95": 0.026,
+   "collision_count_per_flick": 4.23,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.403,
+   "shell_mass": 0.57,
+   "bounce": 0.82,
+   "attack_multiplier": 1.32,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 2.97,
+   "flick_speed_factor": 1.02,
+   "strength_ratio": 0.976,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 4.13,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.359,
+   "shell_mass": 1.19,
+   "bounce": 0.73,
+   "attack_multiplier": 1.03,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 4.19,
+   "flick_speed_factor": 0.9,
+   "strength_ratio": 1.025,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 5.82,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.324,
+   "shell_mass": 1.25,
+   "bounce": 0.83,
+   "attack_multiplier": 1.4,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 43.0,
+   "total_mass": 3.65,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 1.025,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 3.9,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.344,
+   "shell_mass": 1.34,
+   "bounce": 0.76,
+   "attack_multiplier": 1.39,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 43.0,
+   "total_mass": 3.74,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 1.025,
+   "ratio_ci95": 0.026,
+   "collision_count_per_flick": 3.9,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.445,
+   "shell_mass": 0.47,
+   "bounce": 0.88,
+   "attack_multiplier": 0.98,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 3.47,
+   "flick_speed_factor": 0.97,
+   "strength_ratio": 0.974,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 6.16,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.349,
+   "shell_mass": 0.63,
+   "bounce": 0.87,
+   "attack_multiplier": 1.02,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.63,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 1.027,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.18,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.436,
+   "shell_mass": 0.78,
+   "bounce": 0.88,
+   "attack_multiplier": 1.32,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 3.18,
+   "flick_speed_factor": 1.0,
+   "strength_ratio": 0.972,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 4.13,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.451,
+   "shell_mass": 1.4,
+   "bounce": 0.93,
+   "attack_multiplier": 0.97,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 4.4,
+   "flick_speed_factor": 0.88,
+   "strength_ratio": 0.972,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.38,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.384,
+   "shell_mass": 1.2,
+   "bounce": 0.78,
+   "attack_multiplier": 1.31,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 3.6,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 0.971,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 4.03,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.34,
+   "shell_mass": 0.96,
+   "bounce": 0.73,
+   "attack_multiplier": 1.02,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.96,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 1.03,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 5.79,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.371,
+   "shell_mass": 1.37,
+   "bounce": 0.9,
+   "attack_multiplier": 1.05,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.37,
+   "flick_speed_factor": 0.88,
+   "strength_ratio": 1.03,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 5.96,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.419,
+   "shell_mass": 0.41,
+   "bounce": 0.76,
+   "attack_multiplier": 1.33,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 2.81,
+   "flick_speed_factor": 1.04,
+   "strength_ratio": 0.968,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 3.98,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.373,
+   "shell_mass": 0.83,
+   "bounce": 0.72,
+   "attack_multiplier": 1.33,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 3.23,
+   "flick_speed_factor": 1.0,
+   "strength_ratio": 0.967,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 3.99,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.453,
+   "shell_mass": 0.85,
+   "bounce": 0.8,
+   "attack_multiplier": 1.4,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 43.0,
+   "total_mass": 3.25,
+   "flick_speed_factor": 1.0,
+   "strength_ratio": 1.034,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 4.31,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.394,
+   "shell_mass": 1.35,
+   "bounce": 0.81,
+   "attack_multiplier": 1.06,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.35,
+   "flick_speed_factor": 0.88,
+   "strength_ratio": 1.036,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.98,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.451,
+   "shell_mass": 1.08,
+   "bounce": 0.87,
+   "attack_multiplier": 0.95,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 40.0,
+   "total_mass": 4.08,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 0.964,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.49,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.324,
+   "shell_mass": 0.66,
+   "bounce": 0.76,
+   "attack_multiplier": 1.04,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 3.66,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 1.036,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 5.82,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.453,
+   "shell_mass": 0.33,
+   "bounce": 0.7,
+   "attack_multiplier": 1.32,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 41.0,
+   "total_mass": 2.73,
+   "flick_speed_factor": 1.05,
+   "strength_ratio": 0.963,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 4.18,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.439,
+   "shell_mass": 0.47,
+   "bounce": 0.73,
+   "attack_multiplier": 0.95,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 40.0,
+   "total_mass": 3.47,
+   "flick_speed_factor": 0.97,
+   "strength_ratio": 0.962,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.16,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.419,
+   "shell_mass": 0.99,
+   "bounce": 0.97,
+   "attack_multiplier": 1.05,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 3.99,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 1.041,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.19,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.395,
+   "shell_mass": 0.89,
+   "bounce": 0.89,
+   "attack_multiplier": 0.97,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 3.89,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 0.959,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.95,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.41,
+   "shell_mass": 1.02,
+   "bounce": 0.62,
+   "attack_multiplier": 0.94,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 39.0,
+   "total_mass": 4.02,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.956,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 6.04,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.438,
+   "shell_mass": 0.88,
+   "bounce": 0.78,
+   "attack_multiplier": 1.02,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 43.0,
+   "total_mass": 3.88,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 1.044,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.31,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.397,
+   "shell_mass": 0.55,
+   "bounce": 0.92,
+   "attack_multiplier": 0.98,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 3.55,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 0.955,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.04,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.402,
+   "shell_mass": 0.66,
+   "bounce": 0.65,
+   "attack_multiplier": 1.27,
+   "capacity": 5,
+   "puni_inside": [
+    1,
+    2
+   ],
+   "attack": 39.0,
+   "total_mass": 3.06,
+   "flick_speed_factor": 1.01,
+   "strength_ratio": 0.952,
+   "ratio_ci95": 0.019,
+   "collision_count_per_flick": 4.06,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.32,
+   "shell_mass": 0.97,
+   "bounce": 0.89,
+   "attack_multiplier": 0.98,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 3.97,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.951,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 5.78,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.393,
+   "shell_mass": 1.36,
+   "bounce": 0.82,
+   "attack_multiplier": 1.05,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.36,
+   "flick_speed_factor": 0.88,
+   "strength_ratio": 1.05,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.12,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.367,
+   "shell_mass": 1.5,
+   "bounce": 0.7,
+   "attack_multiplier": 1.04,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.5,
+   "flick_speed_factor": 0.87,
+   "strength_ratio": 1.051,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.99,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.396,
+   "shell_mass": 1.05,
+   "bounce": 0.97,
+   "attack_multiplier": 1.06,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 4.05,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 1.053,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.31,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.383,
+   "shell_mass": 0.64,
+   "bounce": 0.89,
+   "attack_multiplier": 0.94,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 40.0,
+   "total_mass": 3.64,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 0.947,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.87,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.359,
+   "shell_mass": 0.91,
+   "bounce": 0.81,
+   "attack_multiplier": 0.98,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 41.0,
+   "total_mass": 3.91,
+   "flick_speed_factor": 0.93,
+   "strength_ratio": 0.947,
+   "ratio_ci95": 0.019,
+   "collision_count_per_flick": 5.59,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.351,
+   "shell_mass": 1.39,
+   "bounce": 0.78,
+   "attack_multiplier": 0.95,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 40.0,
+   "total_mass": 4.39,
+   "flick_speed_factor": 0.88,
+   "strength_ratio": 0.944,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.92,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.354,
+   "shell_mass": 0.75,
+   "bounce": 0.95,
+   "attack_multiplier": 1.08,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 45.0,
+   "total_mass": 3.75,
+   "flick_speed_factor": 0.95,
+   "strength_ratio": 1.056,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.81,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.375,
+   "shell_mass": 1.09,
+   "bounce": 0.85,
+   "attack_multiplier": 0.96,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 40.0,
+   "total_mass": 4.09,
+   "flick_speed_factor": 0.91,
+   "strength_ratio": 0.943,
+   "ratio_ci95": 0.02,
+   "collision_count_per_flick": 5.9,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.39,
+   "shell_mass": 0.76,
+   "bounce": 0.92,
+   "attack_multiplier": 1.08,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 45.0,
+   "total_mass": 3.76,
+   "flick_speed_factor": 0.94,
+   "strength_ratio": 1.059,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 6.12,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.356,
+   "shell_mass": 0.77,
+   "bounce": 0.86,
+   "attack_multiplier": 1.04,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 3.77,
+   "flick_speed_factor": 0.94,
+   "strength_ratio": 1.06,
+   "ratio_ci95": 0.023,
+   "collision_count_per_flick": 6.11,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.381,
+   "shell_mass": 0.99,
+   "bounce": 0.82,
+   "attack_multiplier": 1.08,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 45.0,
+   "total_mass": 3.99,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 1.06,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.04,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.386,
+   "shell_mass": 0.46,
+   "bounce": 0.79,
+   "attack_multiplier": 0.92,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 39.0,
+   "total_mass": 3.46,
+   "flick_speed_factor": 0.97,
+   "strength_ratio": 0.934,
+   "ratio_ci95": 0.021,
+   "collision_count_per_flick": 6.0,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.415,
+   "shell_mass": 0.61,
+   "bounce": 0.83,
+   "attack_multiplier": 1.04,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 44.0,
+   "total_mass": 3.61,
+   "flick_speed_factor": 0.96,
+   "strength_ratio": 1.066,
+   "ratio_ci95": 0.024,
+   "collision_count_per_flick": 6.16,
+   "within_band_on_recheck": true
+  },
+  {
+   "radius_m": 0.327,
+   "shell_mass": 0.96,
+   "bounce": 0.8,
+   "attack_multiplier": 0.94,
+   "capacity": 6,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 39.0,
+   "total_mass": 3.96,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.923,
+   "ratio_ci95": 0.022,
+   "collision_count_per_flick": 5.92,
+   "within_band_on_recheck": false
+  },
+  {
+   "radius_m": 0.387,
+   "shell_mass": 1.05,
+   "bounce": 0.81,
+   "attack_multiplier": 0.92,
+   "capacity": 7,
+   "puni_inside": [
+    1,
+    2,
+    3
+   ],
+   "attack": 39.0,
+   "total_mass": 4.05,
+   "flick_speed_factor": 0.92,
+   "strength_ratio": 0.91,
+   "ratio_ci95": 0.018,
+   "collision_count_per_flick": 5.82,
+   "within_band_on_recheck": false
+  }
+ ],
+ "seconds": 460.6,
+ "log": [
+  "glass ball: damage per flick 107.69 (+-1.76), collision count per flick 6.10",
+  "random capsules: {'n': 480, 'in_band': 0.15, 'too_strong': 0.171, 'too_weak': 0.498, 'ratio_min': 0.33, 'ratio_max': 1.43, 'ratio_quartiles': [0.66, 0.85, 1.01]}",
+  "gen  0: in band 0.25  best |log r| 0.004  archive 8",
+  "gen  1: in band 0.31  best |log r| 0.000  archive 14",
+  "gen  2: in band 0.23  best |log r| 0.003  archive 21",
+  "gen  3: in band 0.40  best |log r| 0.001  archive 30",
+  "gen  4: in band 0.48  best |log r| 0.000  archive 36",
+  "gen  5: in band 0.50  best |log r| 0.003  archive 39",
+  "gen  6: in band 0.42  best |log r| 0.001  archive 41",
+  "gen  7: in band 0.60  best |log r| 0.004  archive 47",
+  "gen  8: in band 0.48  best |log r| 0.000  archive 52",
+  "gen  9: in band 0.48  best |log r| 0.001  archive 53",
+  "gen 10: in band 0.56  best |log r| 0.001  archive 55",
+  "gen 11: in band 0.40  best |log r| 0.001  archive 56",
+  "gen 12: in band 0.54  best |log r| 0.000  archive 60",
+  "gen 13: in band 0.60  best |log r| 0.002  archive 62",
+  "gen 14: in band 0.54  best |log r| 0.001  archive 64",
+  "gen 15: in band 0.48  best |log r| 0.002  archive 65",
+  "gen 16: in band 0.62  best |log r| 0.001  archive 68",
+  "gen 17: in band 0.52  best |log r| 0.001  archive 69",
+  "gen 18: in band 0.62  best |log r| 0.001  archive 70",
+  "gen 19: in band 0.54  best |log r| 0.000  archive 74",
+  "gen 20: in band 0.52  best |log r| 0.005  archive 75",
+  "gen 21: in band 0.69  best |log r| 0.000  archive 75",
+  "gen 22: in band 0.56  best |log r| 0.004  archive 75",
+  "gen 23: in band 0.65  best |log r| 0.001  archive 78",
+  "recheck: 76 of 78 still within +-7%; max deviation 0.090"
+ ]
+}

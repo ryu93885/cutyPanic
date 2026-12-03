@@ -1,0 +1,48 @@
+gen    0  validation damage/episode   835.2  population   874.7       1s
+gen   10  validation damage/episode   718.7  population   807.2      10s
+gen   20  validation damage/episode   736.6  population   748.3      19s
+gen   30  validation damage/episode   740.6  population   703.2      28s
+gen   40  validation damage/episode   742.2  population   705.7      37s
+gen   50  validation damage/episode   718.0  population   789.7      45s
+gen   60  validation damage/episode   718.8  population   799.7      54s
+gen   70  validation damage/episode   755.2  population   749.4      63s
+gen   80  validation damage/episode   739.8  population   667.7      71s
+gen   90  validation damage/episode   750.6  population   734.5      79s
+gen  100  validation damage/episode   742.8  population   726.4      88s
+gen  110  validation damage/episode   746.6  population   732.7      96s
+gen  120  validation damage/episode   697.7  population   737.6     105s
+gen  130  validation damage/episode   744.3  population   752.6     114s
+gen  140  validation damage/episode   738.8  population   725.2     123s
+gen  150  validation damage/episode   729.7  population   748.4     132s
+gen  160  validation damage/episode   735.1  population   766.1     141s
+gen  170  validation damage/episode   736.2  population   731.2     151s
+gen  180  validation damage/episode   716.3  population   701.8     160s
+gen  190  validation damage/episode   722.1  population   821.4     169s
+gen  200  validation damage/episode   744.8  population   796.5     177s
+gen  210  validation damage/episode   739.0  population   719.9     186s
+gen  220  validation damage/episode   728.7  population   765.8     194s
+gen  230  validation damage/episode   756.6  population   751.5     202s
+gen  240  validation damage/episode   726.5  population   671.6     211s
+gen  250  validation damage/episode   752.5  population   735.3     219s
+gen  260  validation damage/episode   712.1  population   711.0     228s
+gen  270  validation damage/episode   755.3  population   734.0     237s
+gen  280  validation damage/episode   742.1  population   792.2     246s
+gen  290  validation damage/episode   733.8  population   748.5     255s
+gen  299  validation damage/episode   739.2  population   725.7     263s
+one enemy, still   : damage/episode   868.5 ± 12.6  per flick  64.3  hits/flick 0.97
+one enemy, random  : damage/episode   866.1 ± 12.8  per flick  64.1  hits/flick 0.97
+one enemy, rule    : damage/episode   873.6 ± 11.8  per flick  64.7  hits/flick 1.00
+one enemy, learned : damage/episode   736.3 ± 15.6  per flick  54.5  hits/flick 0.89
+reaction delay 0.00s: damage/episode   736.3
+reaction delay 0.25s: damage/episode   747.5
+reaction delay 0.50s: damage/episode   744.8
+reaction delay 1.00s: damage/episode   746.4
+reaction delay 2.00s: damage/episode   760.6
+aim error   2 deg: rule   930.0  learned   799.1
+aim error   4 deg: rule   862.9  learned   748.4
+aim error   8 deg: rule   737.5  learned   618.3
+three enemies, rule    : median clear  15.9s  flicks  11.0  team HP left  651.1
+three enemies, learned : median clear  18.2s  flicks  13.0  team HP left  608.0
+behaviour rule    : {'mean_speed': 1.39, 'turn_deg_per_s': 153.7, 'mean_distance_to_wall': 1.38, 'time_in_corners': 0.055, 'mean_distance_to_nearest_unit': 2.11, 'mean_height_on_board': 0.69}
+behaviour learned : {'mean_speed': 1.27, 'turn_deg_per_s': 301.6, 'mean_distance_to_wall': 0.79, 'time_in_corners': 0.485, 'mean_distance_to_nearest_unit': 1.9, 'mean_height_on_board': 0.89}
+total 282s

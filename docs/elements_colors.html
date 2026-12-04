@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>属性の色の案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* VOICE everyday: a design consult for a cute game, read by its one developer
+   IDEA the game's own tray (mint dotted board, pink rim) holding the three attribute punis
+   PICTURE a live board scene, recoloured by the chosen plan and colour-vision view
+   COLOUR mint tray band, white ground, ink #2A2346; the attribute colours are the subject
+   TYPE M PLUS Rounded 1c 800 for titles, 500 for text
+   LAYOUT laptop: board 3fr left, plan picker and legend 2fr right; phone: title, board, picker, legend */
+:root{color-scheme:light;--bg:#FFFFFF;--tray:#DDF2EC;--ink:#2A2346;--soft:#5A5480;--line:#D5E0E3;--panel:#F3F8F7;--mm:#FFC93C;--ob:#F0649A;--tn:#2E6FE0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--tray)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:0 0 10px;font-weight:800}
+h2{font-size:24px;line-height:1.3;margin:0 0 10px;font-weight:800}
+p{margin:0 0 10px}
+.lead{font-size:17px;max-width:44em}
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:18px;align-items:start}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:inherit}
+.cap{font-size:15px;color:var(--soft);margin-top:10px}
+.side{display:grid;gap:16px}
+.ctl{background:#fff;border-radius:18px;padding:14px 16px}
+.lab{display:block;font-size:14px;font-weight:700;color:var(--soft);margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:hover{border-color:var(--soft)}
+.seg button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.legend{list-style:none;margin:0;padding:0;background:#fff;border-radius:18px}
+.legend li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.legend li:first-child{border-top:0}
+.nm{font-size:20px;font-weight:800;margin:0;line-height:1.3}
+.cn{font-size:15px;font-weight:700;margin-left:8px;white-space:nowrap}
+code{font:13px/1 ui-monospace,Menlo,monospace;color:var(--soft)}
+.why,.up{font-size:15px;margin:2px 0 0}
+.up{color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.ring{min-height:330px;background:var(--panel);border-radius:24px}
+.story{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.story li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:center}
+.pair{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.arr{font-weight:800}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:700;white-space:nowrap}
+td:first-child{white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.low{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+tr.on td{background:#F6FBFA}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(42,35,70,.25)}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 28px;margin:0;padding:0;list-style:none}
+.uses li{padding-left:14px;border-left:3px solid var(--line)}
+.uses b{display:block}
+.note{font-size:14px;color:var(--soft);max-width:60em}
+.f-mm{fill:var(--mm)}.f-ob{fill:var(--ob)}.f-tn{fill:var(--tn)}
+.s-mm{stroke:var(--mm)}.s-ob{stroke:var(--ob)}.s-tn{stroke:var(--tn)}
+.l-mm{stop-color:color-mix(in srgb,var(--mm) 28%,#fff)}.d-mm{stop-color:color-mix(in srgb,var(--mm) 62%,#fff)}
+.l-ob{stop-color:color-mix(in srgb,var(--ob) 28%,#fff)}.d-ob{stop-color:color-mix(in srgb,var(--ob) 62%,#fff)}
+.l-tn{stop-color:color-mix(in srgb,var(--tn) 28%,#fff)}.d-tn{stop-color:color-mix(in srgb,var(--tn) 62%,#fff)}
+.v-p .sim{filter:url(#cv-p)}.v-d .sim{filter:url(#cv-d)}.v-t .sim{filter:url(#cv-t)}
+@media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}}
+@media(max-width:900px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td>span{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>span{display:block;text-align:left}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft);flex:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="cv-p" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+    <filter id="cv-d" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/></filter>
+    <filter id="cv-t" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"/></filter>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#DDF2EC"/><circle cx="9" cy="9" r="2" fill="#C4E5DC"/></pattern>
+    <radialGradient id="g-mm" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" class="l-mm"/><stop offset="1" class="d-mm"/></radialGradient>
+    <radialGradient id="g-ob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" class="l-ob"/><stop offset="1" class="d-ob"/></radialGradient>
+    <radialGradient id="g-tn" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" class="l-tn"/><stop offset="1" class="d-tn"/></radialGradient>
+    <radialGradient id="g-w" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9EDF3"/></radialGradient>
+    <radialGradient id="g-e" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#7C6CC0"/><stop offset="1" stop-color="#3E3474"/></radialGradient>
+  </defs>
+</svg>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>属性の色の案</h1>
+    <p class="lead">おすすめは<b>案1</b>です（まんまる＝きいろ、おばか＝ピンク、短足＝あお）。色の見え方が違う人にも、3つの属性を見分けやすい組み合わせです。</p>
+    <div class="main">
+      <div>
+        <div class="fig sim" id="board" role="img" aria-label="盤面の例。属性の色を付けたぷに3体、白いぷにが入った玉、属性の輪が付いた敵2体"></div>
+        <p class="cap">盤面の例：おばかのぷにで狙っているところ。まんまるの敵には「有利」、短足の敵には「不利」の札が出ます。右下の玉の中のぷにには属性がないので、白く見せます（D-41）。</p>
+      </div>
+      <div class="side">
+        <div class="ctl"><span class="lab">案</span><div class="seg" id="pal"></div></div>
+        <div class="ctl"><span class="lab">色の見え方</span><div class="seg" id="view"></div><p class="hint" id="vhint"></p></div>
+        <ul class="legend sim" id="legend"></ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>相性の図（三すくみ）</h2>
+      <p>矢印の先にいる属性に強い、と読みます（D-45）。相性の図は、編成の画面、テストプレイ、一時停止の画面に出します。</p>
+      <ol class="story sim" id="story"></ol>
+    </div>
+    <div class="fig ring sim" id="ring" role="img" aria-label="おばか、まんまる、短足の三すくみの図"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>3つの案の比べ</h2>
+    <p>見分けやすさの数字は、3色のうちいちばん近い2色の差です（CIEDE2000 という、色の差の目安）。大きいほど見分けやすく、下線はその案でいちばん弱い見え方です。</p>
+    <div class="scroll sim">
+      <table class="stack">
+        <thead><tr><th>案</th><th>色</th><th>ふつう</th><th>P型</th><th>D型</th><th>T型</th><th>よいところ</th><th>気になるところ</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>色と印を使う場所</h2>
+    <ul class="uses">
+      <li><b>玉に入っていないぷに</b>体を属性の色でうっすら染め、右上に印を付けます。</li>
+      <li><b>玉の中のぷに</b>属性がなくなるので、白く見せます（D-41）。</li>
+      <li><b>敵</b>体の色はそのままにし、まわりの輪と印で属性を示します。戦闘の前にも見せます。</li>
+      <li><b>狙っている間</b>有利な敵と不利な敵に札を出します。札は色ではなく、塗りと点線で見分けます。</li>
+    </ul>
+    <p style="margin-top:16px">色だけに頼らず、印の形（まる、お花、肉球）でも見分けられるようにします。</p>
+    <p class="note" style="margin-top:20px">色の見え方の切り替えは、Machado ほか（2009）の方法で、見え方の違いを画面の上で近づけたものです。実際の見え方とは違うことがあります。色の見え方が違う人は、日本では男性の約20人に1人と言われ、D型がいちばん多い型です。盤面と敵の色は、V-3・V-7 の試作のものです。</p>
+  </div>
+</section>
+
+<script>
+{
+const NAME = { mm: 'まんまる', ob: 'おばか', tn: '短足' };
+const MARKNAME = { mm: 'まる（お月さま）', ob: 'お花', tn: '肉球' };
+const UP = { mm: '跳ね返りやすさ', ob: '攻撃力', tn: '重さ' };
+const ORDER = ['ob', 'mm', 'tn'];
+const VN = ['ふつう', 'P型', 'D型', 'T型'];
+const PALS = [
+  { name: '案1', rec: true, c: { mm: '#FFC93C', ob: '#F0649A', tn: '#2E6FE0' }, n: { mm: 'きいろ', ob: 'ピンク', tn: 'あお' },
+    why: { mm: 'まんまるお月さまの色', ob: '頭の中がお花畑の、明るい色', tn: 'どっしり重い、落ち着いた色' }, de: [38.0, 16.9, 28.8, 20.5],
+    good: 'どの見え方でも3色を見分けやすい。明るさが「まんまる（明るい）→ おばか → 短足（暗い）」の順で、軽い・重いのイメージにも合う',
+    worry: 'ピンクが、試作の盤面のふちと強調の色に近い。本番では、ふちと強調の色を見直す（D-35 で色は仮の値）。D型の見え方では、おばかの体のピンクが白に近く見えるので、印で見分ける' },
+  { name: '案2', c: { mm: '#FFC93C', ob: '#FF6F5E', tn: '#2E6FE0' }, n: { mm: 'きいろ', ob: 'さんごいろ', tn: 'あお' },
+    why: { mm: 'まんまるお月さまの色', ob: '元気に突っ込む、あたたかい色', tn: 'どっしり重い、落ち着いた色' }, de: [38.7, 24.0, 14.6, 20.9],
+    good: '試作のピンク（盤面のふちと強調の色）と重ならない',
+    worry: 'いちばん多い D型の見え方で、きいろとさんごいろが近くなる' },
+  { name: '案3', c: { mm: '#F0649A', ob: '#FFC93C', tn: '#2E6FE0' }, n: { mm: 'ピンク', ob: 'きいろ', tn: 'あお' },
+    why: { mm: 'おもちや、ほっぺの色', ob: 'ひよこのように、のんきな色', tn: 'どっしり重い、落ち着いた色' }, de: [38.0, 16.9, 28.8, 20.5],
+    good: '色は案1と同じで、見分けやすさも同じ。まんまるを、やわらかいおもちのイメージにする',
+    worry: '案1と同じく、ピンクが試作の盤面のふちと強調の色に近い。D型の見え方では、まんまるの体のピンクが白に近く見える' },
+];
+const VIEWS = [
+  { k: 'n', n: 'ふつう', h: 'ふつうの色の見え方です。' },
+  { k: 'p', n: 'P型', h: '赤を感じにくい見え方に近づけたものです。' },
+  { k: 'd', n: 'D型', h: '緑を感じにくい見え方に近づけたものです。いちばん多い型です。' },
+  { k: 't', n: 'T型', h: '青を感じにくい見え方に近づけたものです。とても少ない型です。' },
+];
+const STORY = [
+  ['ob', 'mm', 'おばかは、まんまるをボールだと思って、思いきり蹴とばす。'],
+  ['mm', 'tn', 'まんまるが転がってくると、短足はよけられない。'],
+  ['tn', 'ob', 'おばかは、短足につまずいて転ぶ。'],
+];
+const state = { p: 0, v: 'n' };
+const f = (n) => n.toFixed(1);
+const MARK = {
+  mm: (k) => `<circle cx="12" cy="12" r="6.8" fill="#fff"/><circle cx="14.4" cy="10.2" r="1.6" class="f-${k}" opacity=".45"/><circle cx="10" cy="14" r="1.1" class="f-${k}" opacity=".45"/>`,
+  ob: (k) => [0, 1, 2, 3, 4].map((i) => { const a = (i * 72 - 90) * Math.PI / 180; return `<circle cx="${f(12 + 4.6 * Math.cos(a))}" cy="${f(12 + 4.6 * Math.sin(a))}" r="3.2" fill="#fff"/>`; }).join('') + `<circle cx="12" cy="12" r="2.2" class="f-${k}"/>`,
+  tn: () => `<ellipse cx="12" cy="15.4" rx="4.9" ry="3.9" fill="#fff"/>` + [[6.3, 10.4], [9.6, 7.3], [14.4, 7.3], [17.7, 10.4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="2.2" fill="#fff"/>`).join(''),
+};
+function badge(k, x, y, R) {
+  return `<g transform="translate(${f(x - R)} ${f(y - R)}) scale(${(2 * R / 24).toFixed(3)})"><circle cx="12" cy="12" r="11" class="f-${k}" stroke="#fff" stroke-width="2.2"/>${MARK[k](k)}</g>`;
+}
+function badgeSvg(k, size) { return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${badge(k, size / 2, size / 2, size / 2 - 1)}</svg>`; }
+function shadow(x, y, rx) { return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx * 0.25)}" fill="rgba(42,35,70,.13)"/>`; }
+function eyes(x, y, r, white) {
+  if (!white) return [-1, 1].map((s) => `<ellipse cx="${f(x + s * r * 0.3)}" cy="${f(y - r * 0.02)}" rx="${f(r * 0.085)}" ry="${f(r * 0.13)}" fill="#2A2346"/>`).join('');
+  return [-1, 1].map((s) => `<ellipse cx="${f(x + s * r * 0.32)}" cy="${f(y - r * 0.12)}" rx="${f(r * 0.17)}" ry="${f(r * 0.2)}" fill="#fff"/><circle cx="${f(x + s * r * 0.32 + r * 0.04)}" cy="${f(y - r * 0.08)}" r="${f(r * 0.085)}" fill="#1B1533"/>`).join('');
+}
+function puni(k, x, y, r) {
+  return shadow(x, y + r * 0.92, r * 0.82) + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#g-${k})" stroke="rgba(42,35,70,.16)" stroke-width="1.5"/>` + eyes(x, y, r) + (k === 'w' ? '' : badge(k, x + r * 0.74, y - r * 0.7, r * 0.42));
+}
+function enemy(k, x, y, r) {
+  return shadow(x, y + r * 1.05, r) + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r + 7)}" fill="none" class="s-${k}" stroke-width="5"/>` +
+    `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#g-e)"/>` + eyes(x, y, r, true) + badge(k, x + r * 0.86, y - r * 0.82, r * 0.42);
+}
+function ball(x, y, R, r) {
+  const q = r * 0.62, o = [[-0.42, 0.18], [0.42, 0.18], [0, -0.38]];
+  return shadow(x, y + R * 0.95, R * 0.85) + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="rgba(226,247,242,.55)" stroke="rgba(42,35,70,.2)" stroke-width="1.5"/>` +
+    o.map(([a, b]) => puni('w', x + a * R, y + b * R, q)).join('') +
+    `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="rgba(255,255,255,.16)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R - 3)}" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>` +
+    `<path d="M${f(x - R * 0.62)} ${f(y - R * 0.38)} A${f(R * 0.72)} ${f(R * 0.72)} 0 0 1 ${f(x - R * 0.12)} ${f(y - R * 0.7)}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+}
+function tag(x, y, text, good) {
+  const w = 58, h = 26;
+  return `<g transform="translate(${f(x - w / 2)} ${f(y - h / 2)})"><rect width="${w}" height="${h}" rx="13" fill="${good ? '#2A2346' : '#fff'}" stroke="#2A2346" stroke-width="1.6"${good ? '' : ' stroke-dasharray="4 3"'}/><text x="${w / 2}" y="${h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${good ? '#fff' : '#2A2346'}">${text}</text></g>`;
+}
+const board = document.getElementById('board');
+const ring = document.getElementById('ring');
+function drawBoard() {
+  const W = board.clientWidth, H = board.clientHeight;
+  if (!W || !H) return;
+  const r = Math.max(20, Math.min(38, Math.min(W, H) * 0.085));
+  const er = r * 1.05;
+  const at = (fx, fy) => [fx * W, fy * H];
+  const [ax, ay] = at(0.46, 0.6), [mx, my] = at(0.17, 0.3), [sx, sy] = at(0.19, 0.76);
+  const [ex, ey] = at(0.8, 0.28), [gx, gy] = at(0.5, 0.25), [bx, by] = at(0.77, 0.73);
+  const R = r * 1.75;
+  const dx = ex - ax, dy = ey - ay, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+  let s = `<defs><marker id="ah-b" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2A2346" opacity=".55"/></marker></defs>`;
+  s += `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" rx="28" fill="url(#dots)" stroke="#F3B3C6" stroke-width="10"/>`;
+  s += `<path d="M${f(ax + ux * (r + 8))} ${f(ay + uy * (r + 8))} L${f(ex - ux * (er + 20))} ${f(ey - uy * (er + 20))}" stroke="#2A2346" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9" marker-end="url(#ah-b)"/>`;
+  s += ball(bx, by, R, r) + puni('mm', mx, my, r) + puni('tn', sx, sy, r) + puni('ob', ax, ay, r);
+  s += enemy('mm', ex, ey, er) + enemy('tn', gx, gy, er * 0.92);
+  s += tag(ex, ey - er - 30, '有利', true) + tag(gx, gy - er * 0.92 - 30, '不利', false);
+  s += `<text x="${f(bx)}" y="${f(by + R + 20)}" text-anchor="middle" font-size="14" font-weight="800" fill="#2A2346" paint-order="stroke" stroke="#DDF2EC" stroke-width="5">玉の中は白</text>`;
+  board.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+function drawRing() {
+  const W = ring.clientWidth, H = ring.clientHeight;
+  if (!W || !H) return;
+  const m = Math.min(W, H), R = m * 0.3, b = Math.max(24, Math.min(44, m * 0.12));
+  const cx = W / 2, cy = H / 2 + m * 0.04;
+  const pos = { ob: [cx, cy - R], mm: [cx + R * 0.866, cy + R * 0.5], tn: [cx - R * 0.866, cy + R * 0.5] };
+  let s = `<defs><marker id="ah-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2A2346"/></marker></defs>`;
+  for (const [a, c] of [['ob', 'mm'], ['mm', 'tn'], ['tn', 'ob']]) {
+    const [x1, y1] = pos[a], [x2, y2] = pos[c];
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+    const p1x = x1 + ux * (b + 10), p1y = y1 + uy * (b + 10), p2x = x2 - ux * (b + 14), p2y = y2 - uy * (b + 14);
+    const qx0 = (p1x + p2x) / 2, qy0 = (p1y + p2y) / 2, ox = qx0 - cx, oy = qy0 - cy, on = Math.hypot(ox, oy) || 1;
+    s += `<path d="M${f(p1x)} ${f(p1y)} Q${f(qx0 + ox / on * m * 0.08)} ${f(qy0 + oy / on * m * 0.08)} ${f(p2x)} ${f(p2y)}" fill="none" stroke="#2A2346" stroke-width="3" marker-end="url(#ah-r)"/>`;
+  }
+  for (const k of ORDER) {
+    const [x, y] = pos[k];
+    s += badge(k, x, y, b) + `<text x="${f(x)}" y="${f(k === 'ob' ? y - b - 10 : y + b + 24)}" text-anchor="middle" font-size="16" font-weight="800" fill="#2A2346">${NAME[k]}</text>`;
+  }
+  ring.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+function render() {
+  const P = PALS[state.p];
+  for (const k of ORDER) document.documentElement.style.setProperty('--' + k, P.c[k]);
+  document.body.className = 'v-' + state.v;
+  document.getElementById('pal').innerHTML = PALS.map((x, i) => `<button type="button" data-p="${i}" aria-pressed="${i === state.p}">${x.name}${x.rec ? '（おすすめ）' : ''}</button>`).join('');
+  document.getElementById('view').innerHTML = VIEWS.map((x) => `<button type="button" data-v="${x.k}" aria-pressed="${x.k === state.v}">${x.n}</button>`).join('');
+  document.getElementById('vhint').textContent = VIEWS.find((x) => x.k === state.v).h;
+  document.getElementById('legend').innerHTML = ORDER.map((k) => `<li>${badgeSvg(k, 52)}<div><p class="nm">${NAME[k]}<span class="cn">${P.n[k]} <code>${P.c[k]}</code></span></p><p class="why">${P.why[k]}。印は${MARKNAME[k]}。</p><p class="up">上がるステータス（案）：${UP[k]}</p></div></li>`).join('');
+  document.getElementById('story').innerHTML = STORY.map(([a, c, t]) => `<li><span class="pair">${badgeSvg(a, 34)}<span class="arr">→</span>${badgeSvg(c, 34)}</span><span><b>${NAME[a]}</b>は、<b>${NAME[c]}</b>に強い。${t}</span></li>`).join('');
+  document.getElementById('rows').innerHTML = PALS.map((x, i) => {
+    const low = Math.min(...x.de.slice(1));
+    const cols = ['mm', 'ob', 'tn'].map((k) => `<span style="white-space:nowrap"><span class="sw" style="background:${x.c[k]}"></span>${NAME[k]}＝${x.n[k]}</span>`).join('<br>');
+    const nums = x.de.map((v, j) => `<td data-l="${VN[j]}" class="num${j > 0 && v === low ? ' low' : ''}">${v.toFixed(0)}</td>`).join('');
+    return `<tr class="${i === state.p ? 'on' : ''}"><td data-l="案"><span><b>${x.name}</b>${x.rec ? '<br>（おすすめ）' : ''}</span></td><td data-l="色"><span>${cols}</span></td>${nums}<td data-l="よいところ" class="long"><span>${x.good}</span></td><td data-l="気になるところ" class="long"><span>${x.worry}</span></td></tr>`;
+  }).join('');
+}
+document.getElementById('pal').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.p = +b.dataset.p; render(); });
+document.getElementById('view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.v = b.dataset.v; render(); });
+render();
+const boardObs = new ResizeObserver(drawBoard); boardObs.observe(board);
+const ringObs = new ResizeObserver(drawRing); ringObs.observe(ring);
+}
+</script>

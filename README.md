@@ -17,7 +17,7 @@
 - Unity での見た目（V-3）を確かめ、試作の今の設定で進めることにしました（D-35、[`prototypes/v3_visuals/README.md`](prototypes/v3_visuals/README.md)）。使う Unity は Unity 6.3 LTS にしました（D-30）。安い Android 端末での滑らかさは、端末を用意してから確かめます（U-31）。
 - 機械学習（V-5）の実験と試作の結果から、敵の動きはルールで動く部品として作り、機械学習は、まず開発の道具として使うことにしました（D-29、[`prototypes/v5_ml/README.md`](prototypes/v5_ml/README.md)）。
 - 敵の動きの部品は、ブラウザで動く試作（V-7）で、2回に分けて触って確かめました。用意する部品（D-33）と、敵の強さを攻撃の型でも調整すること（D-34）を決めました。敵のほうからぶつかってきたときは、衝突カウントは増えるが、敵にダメージは入らない、という決まりにしました（D-32）。詳しくは [`docs/enemy_parts.md`](docs/enemy_parts.md) と [`prototypes/v7_enemy_parts/README.md`](prototypes/v7_enemy_parts/README.md) にあります。
-- 残りの検証は、組み合わせの強さの釣り合い（V-6）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。属性の仕組みは、ほぼ決まりました（D-36〜D-45。最初の属性は、おばか、まんまる、短足の三すくみ）。残り（属性ごとのステータス、色と印）は、[`docs/elements.md`](docs/elements.md) の案で相談中です。
+- 残りの検証は、組み合わせの強さの釣り合い（V-6）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。属性の仕組みは決まりました（D-36〜D-47、[`docs/elements.md`](docs/elements.md)）。最初の属性は、おばか、まんまる、短足の三すくみで、色はまんまる＝きいろ、おばか＝ピンク、短足＝あおです。印は、あとで描いた絵に差し替えられるようにします。属性ごとに下がるステータス（U-35）は、ステータスの計算式（U-17）と一緒に決めます。V-6 の前に残っているのは、スキルの決まり（U-18）です。
 - Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
 
 ## 資料
@@ -27,8 +27,8 @@
 | [`docs/concept/draft_v1.md`](docs/concept/draft_v1.md) | ゲームの構想の草案（第1版、原文） |
 | [`docs/concept/review_v1.md`](docs/concept/review_v1.md) | 草案（第1版）の検証の結果 |
 | [`docs/decisions.md`](docs/decisions.md) | 決まったことと、まだ決めていないこと |
-| [`docs/elements.md`](docs/elements.md) | 属性の仕組み（D-36〜D-45 で決定。属性ごとのステータス、色と印は相談中） |
-| [`docs/elements_colors.html`](docs/elements_colors.html) | 属性の色と印の案を、盤面の上で比べるページ（ブラウザで開く） |
+| [`docs/elements.md`](docs/elements.md) | 属性の仕組み（D-36〜D-47 で決定。下がるステータスは U-35） |
+| [`docs/elements_colors.html`](docs/elements_colors.html) | 属性の色と印（D-46）を、盤面の上で確かめるページ。印を描いた絵に切り替えて試せる（ブラウザで開く） |
 | [`docs/enemy_parts.md`](docs/enemy_parts.md) | 敵の動きの部品（まず用意するものは D-33 で決定。残りの候補は U-32） |
 | [`docs/platform_policy.md`](docs/platform_policy.md) | iOS 版へ移りやすくするための取り決め（開発の基本ルール） |
 | [`docs/setup.md`](docs/setup.md) | PC の準備と、Unity プロジェクトの作り方 |

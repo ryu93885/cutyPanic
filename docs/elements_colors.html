@@ -8,14 +8,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
-/* VOICE everyday: a design consult for a cute game, read by its one developer
+/* VOICE everyday: a design record for a cute game, read by its one developer
    IDEA the game's own tray (mint dotted board, pink rim) holding the three attribute punis
-   PICTURE a live board scene, recoloured by the chosen plan and colour-vision view
+   PICTURE a live board scene, recoloured by the chosen plan, colour-vision view and mark style (simple mark or drawing)
    COLOUR mint tray band, white ground, ink #2A2346; the attribute colours are the subject
    TYPE M PLUS Rounded 1c 800 for titles, 500 for text
-   LAYOUT laptop: board 3fr left, plan picker and legend 2fr right; phone: title, board, picker, legend */
+   LAYOUT laptop: board 3fr left (fixed height from the width), plan/view/mark pickers and legend 2fr right; phone: title, board, pickers, legend */
 :root{color-scheme:light;--bg:#FFFFFF;--tray:#DDF2EC;--ink:#2A2346;--soft:#5A5480;--line:#D5E0E3;--panel:#F3F8F7;--mm:#FFC93C;--ob:#F0649A;--tn:#2E6FE0}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .top{background:var(--tray)}
@@ -26,18 +27,33 @@ p{margin:0 0 10px}
 .lead{font-size:17px;max-width:44em}
 .main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:18px;align-items:start}
 .fig{position:relative;min-height:440px}
+#board{height:clamp(440px,52vw,680px)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:inherit}
-.cap{font-size:15px;color:var(--soft);margin-top:10px}
-.side{display:grid;gap:16px}
+.cap{font-size:15px;color:var(--soft);margin:10px 0 0}
+.side{display:grid;gap:16px;align-content:start}
 .ctl{background:#fff;border-radius:18px;padding:14px 16px}
 .lab{display:block;font-size:14px;font-weight:700;color:var(--soft);margin-bottom:8px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.seg button:hover{border-color:var(--soft)}
-.seg button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg button,.btn{font:inherit;font-weight:700;font-size:15px;line-height:1.2;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:hover,.btn:hover{border-color:var(--soft)}
+.seg button:focus-visible,.btn:focus-visible,.btn:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.more{margin-top:12px;border-top:1px solid var(--line)}
+.more>summary{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-weight:700;font-size:15px;cursor:pointer;list-style:none;border-radius:10px}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:"";flex:none;width:8px;height:8px;margin-left:4px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(-45deg)}
+.more[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+.more>summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.files{display:grid;gap:14px;margin-top:6px}
+.frow{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.frow svg{display:block}
+.fname{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.3}
+.fname small{font-size:13px;font-weight:700;color:var(--soft);margin-left:8px}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{position:relative;display:inline-flex;align-items:center;font-size:14px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .legend{list-style:none;margin:0;padding:0;background:#fff;border-radius:18px}
 .legend li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
 .legend li:first-child{border-top:0}
@@ -71,7 +87,7 @@ tr.on td{background:#F6FBFA}
 .l-ob{stop-color:color-mix(in srgb,var(--ob) 28%,#fff)}.d-ob{stop-color:color-mix(in srgb,var(--ob) 62%,#fff)}
 .l-tn{stop-color:color-mix(in srgb,var(--tn) 28%,#fff)}.d-tn{stop-color:color-mix(in srgb,var(--tn) 62%,#fff)}
 .v-p .sim{filter:url(#cv-p)}.v-d .sim{filter:url(#cv-d)}.v-t .sim{filter:url(#cv-t)}
-@media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}}
+@media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}#board{height:auto}}
 @media(max-width:900px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td>span{text-align:right}.stack td.long{display:block}.stack td.long::before{display:block}.stack td.long>span{display:block;text-align:left}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft);flex:none}}
 </style>
 
@@ -86,13 +102,17 @@ tr.on td{background:#F6FBFA}
     <radialGradient id="g-tn" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" class="l-tn"/><stop offset="1" class="d-tn"/></radialGradient>
     <radialGradient id="g-w" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9EDF3"/></radialGradient>
     <radialGradient id="g-e" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#7C6CC0"/><stop offset="1" stop-color="#3E3474"/></radialGradient>
+    <clipPath id="bclip"><circle cx="12" cy="12" r="11"/></clipPath>
+    <g id="art-mm"></g>
+    <g id="art-ob"></g>
+    <g id="art-tn"></g>
   </defs>
 </svg>
 
 <header class="band top">
   <div class="wrap">
     <h1>属性の色の案</h1>
-    <p class="lead">おすすめは<b>案1</b>です（まんまる＝きいろ、おばか＝ピンク、短足＝あお）。色の見え方が違う人にも、3つの属性を見分けやすい組み合わせです。</p>
+    <p class="lead">色は<b>案1</b>に決まりました（まんまる＝きいろ、おばか＝ピンク、短足＝あお。D-46）。色の見え方が違う人にも、3つの属性を見分けやすい組み合わせです。印は、あとで描いた絵に差し替えられるようにします。「印」で「絵」を選ぶと、差し替えたときの見え方を試せます。</p>
     <div class="main">
       <div>
         <div class="fig sim" id="board" role="img" aria-label="盤面の例。属性の色を付けたぷに3体、白いぷにが入った玉、属性の輪が付いた敵2体"></div>
@@ -101,6 +121,16 @@ tr.on td{background:#F6FBFA}
       <div class="side">
         <div class="ctl"><span class="lab">案</span><div class="seg" id="pal"></div></div>
         <div class="ctl"><span class="lab">色の見え方</span><div class="seg" id="view"></div><p class="hint" id="vhint"></p></div>
+        <div class="ctl">
+          <span class="lab">印</span>
+          <div class="seg" id="mode"></div>
+          <p class="hint" id="mhint"></p>
+          <details class="more">
+            <summary>描いた絵を読み込んで試す</summary>
+            <div class="files sim" id="files"></div>
+            <p class="hint" id="fmsg" role="status" aria-live="polite"></p>
+          </details>
+        </div>
         <ul class="legend sim" id="legend"></ul>
       </div>
     </div>
@@ -111,7 +141,7 @@ tr.on td{background:#F6FBFA}
   <div class="wrap two">
     <div>
       <h2>相性の図（三すくみ）</h2>
-      <p>矢印の先にいる属性に強い、と読みます（D-45）。相性の図は、編成の画面、テストプレイ、一時停止の画面に出します。</p>
+      <p>矢印の先にいる属性に強い、と読みます（D-45）。相性の図は、編成の画面、テストプレイ、一時停止の画面に出します（D-46）。</p>
       <ol class="story sim" id="story"></ol>
     </div>
     <div class="fig ring sim" id="ring" role="img" aria-label="おばか、まんまる、短足の三すくみの図"></div>
@@ -121,7 +151,7 @@ tr.on td{background:#F6FBFA}
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <h2>3つの案の比べ</h2>
-    <p>見分けやすさの数字は、3色のうちいちばん近い2色の差です（CIEDE2000 という、色の差の目安）。大きいほど見分けやすく、下線はその案でいちばん弱い見え方です。</p>
+    <p>案1に決めました（D-46）。見分けやすさの数字は、3色のうちいちばん近い2色の差です（CIEDE2000 という、色の差の目安）。大きいほど見分けやすく、下線はその案でいちばん弱い見え方です。</p>
     <div class="scroll sim">
       <table class="stack">
         <thead><tr><th>案</th><th>色</th><th>ふつう</th><th>P型</th><th>D型</th><th>T型</th><th>よいところ</th><th>気になるところ</th></tr></thead>
@@ -133,7 +163,7 @@ tr.on td{background:#F6FBFA}
 
 <section class="band" style="padding-top:0">
   <div class="wrap">
-    <h2>色と印を使う場所</h2>
+    <h2>色と印を使う場所（D-46）</h2>
     <ul class="uses">
       <li><b>玉に入っていないぷに</b>体を属性の色でうっすら染め、右上に印を付けます。</li>
       <li><b>玉の中のぷに</b>属性がなくなるので、白く見せます（D-41）。</li>
@@ -141,7 +171,21 @@ tr.on td{background:#F6FBFA}
       <li><b>狙っている間</b>有利な敵と不利な敵に札を出します。札は色ではなく、塗りと点線で見分けます。</li>
     </ul>
     <p style="margin-top:16px">色だけに頼らず、印の形（まる、お花、肉球）でも見分けられるようにします。</p>
-    <p class="note" style="margin-top:20px">色の見え方の切り替えは、Machado ほか（2009）の方法で、見え方の違いを画面の上で近づけたものです。実際の見え方とは違うことがあります。色の見え方が違う人は、日本では男性の約20人に1人と言われ、D型がいちばん多い型です。盤面と敵の色は、V-3・V-7 の試作のものです。</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>印を絵に差し替えるとき</h2>
+    <p>印は、あとで描いた絵に差し替えられるようにします（D-46）。</p>
+    <ul class="uses">
+      <li><b>データで指定する</b>属性ごとのデータに、印の絵を1枚指定する欄を作ります。キャラクターの絵（D-15）と同じ考え方です。</li>
+      <li><b>絵がないとき</b>簡単な印（まる、お花、肉球）で表示します。絵は、できたものから差し替えます。</li>
+      <li><b>絵の置き方</b>絵は丸く切り抜いて、属性の色の丸に重ねます。背景が透明な絵なら、属性の色が背景になります。</li>
+      <li><b>小さく出す場所（案）</b>盤面の上の印は小さいので、絵が読みにくければ、場所ごとに簡単な印と絵を選べるようにします。</li>
+    </ul>
+    <p style="margin-top:16px">上の「描いた絵を読み込んで試す」から、属性ごとに絵（PNG、JPEG、WebP、GIF、SVG）を読み込めます。読み込んだ絵は、このブラウザの中だけで使い、どこにも送りません。正方形で描き、大事なところを真ん中の円の中に収めると、丸く切り抜いても欠けません。</p>
+    <p class="note" style="margin-top:20px">色の見え方の切り替えは、Machado ほか（2009）の方法で、見え方の違いを画面の上で近づけたものです。実際の見え方とは違うことがあります。色の見え方が違う人は、日本では男性の約20人に1人と言われ、D型がいちばん多い型です。盤面と敵の色は、V-3・V-7 の試作のものです。見本の絵は、切り替えを試すための仮の絵です。</p>
   </div>
 </section>
 
@@ -153,10 +197,10 @@ const UP = { mm: '跳ね返りやすさ', ob: '攻撃力', tn: '重さ' };
 const ORDER = ['ob', 'mm', 'tn'];
 const VN = ['ふつう', 'P型', 'D型', 'T型'];
 const PALS = [
-  { name: '案1', rec: true, c: { mm: '#FFC93C', ob: '#F0649A', tn: '#2E6FE0' }, n: { mm: 'きいろ', ob: 'ピンク', tn: 'あお' },
+  { name: '案1', dec: true, c: { mm: '#FFC93C', ob: '#F0649A', tn: '#2E6FE0' }, n: { mm: 'きいろ', ob: 'ピンク', tn: 'あお' },
     why: { mm: 'まんまるお月さまの色', ob: '頭の中がお花畑の、明るい色', tn: 'どっしり重い、落ち着いた色' }, de: [38.0, 16.9, 28.8, 20.5],
     good: 'どの見え方でも3色を見分けやすい。明るさが「まんまる（明るい）→ おばか → 短足（暗い）」の順で、軽い・重いのイメージにも合う',
-    worry: 'ピンクが、試作の盤面のふちと強調の色に近い。本番では、ふちと強調の色を見直す（D-35 で色は仮の値）。D型の見え方では、おばかの体のピンクが白に近く見えるので、印で見分ける' },
+    worry: 'ピンクが、試作の盤面のふちと強調の色に近い。今はそのままにし、見分けにくければ見直す（D-46）。D型の見え方では、おばかの体のピンクが白に近く見えるので、印で見分ける' },
   { name: '案2', c: { mm: '#FFC93C', ob: '#FF6F5E', tn: '#2E6FE0' }, n: { mm: 'きいろ', ob: 'さんごいろ', tn: 'あお' },
     why: { mm: 'まんまるお月さまの色', ob: '元気に突っ込む、あたたかい色', tn: 'どっしり重い、落ち着いた色' }, de: [38.7, 24.0, 14.6, 20.9],
     good: '試作のピンク（盤面のふちと強調の色）と重ならない',
@@ -172,22 +216,56 @@ const VIEWS = [
   { k: 'd', n: 'D型', h: '緑を感じにくい見え方に近づけたものです。いちばん多い型です。' },
   { k: 't', n: 'T型', h: '青を感じにくい見え方に近づけたものです。とても少ない型です。' },
 ];
+const MODES = [
+  { k: 'mark', n: '簡単な印', h: '決めた印です（D-46）。絵がないときは、この印で表示します。' },
+  { k: 'art', n: '絵', h: '描いた絵に差し替えたときの見え方です。絵を読み込んでいない属性は、見本の絵（仮）で表示します。' },
+];
 const STORY = [
   ['ob', 'mm', 'おばかは、まんまるをボールだと思って、思いきり蹴とばす。'],
   ['mm', 'tn', 'まんまるが転がってくると、短足はよけられない。'],
   ['tn', 'ob', 'おばかは、短足につまずいて転ぶ。'],
 ];
-const state = { p: 0, v: 'n' };
+const state = { p: 0, v: 'n', m: 'mark' };
+const USER = { mm: null, ob: null, tn: null };
+const KEY = 'cutypanic-element-art-v1';
+const DATA_URL = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+const MAX_BYTES = 5 * 1024 * 1024, SIDE = 256;
+const INK = '#2A2346', BEAN = '#FF9EBB';
 const f = (n) => n.toFixed(1);
 const MARK = {
   mm: (k) => `<circle cx="12" cy="12" r="6.8" fill="#fff"/><circle cx="14.4" cy="10.2" r="1.6" class="f-${k}" opacity=".45"/><circle cx="10" cy="14" r="1.1" class="f-${k}" opacity=".45"/>`,
   ob: (k) => [0, 1, 2, 3, 4].map((i) => { const a = (i * 72 - 90) * Math.PI / 180; return `<circle cx="${f(12 + 4.6 * Math.cos(a))}" cy="${f(12 + 4.6 * Math.sin(a))}" r="3.2" fill="#fff"/>`; }).join('') + `<circle cx="12" cy="12" r="2.2" class="f-${k}"/>`,
   tn: () => `<ellipse cx="12" cy="15.4" rx="4.9" ry="3.9" fill="#fff"/>` + [[6.3, 10.4], [9.6, 7.3], [14.4, 7.3], [17.7, 10.4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="2.2" fill="#fff"/>`).join(''),
 };
-function badge(k, x, y, R) {
-  return `<g transform="translate(${f(x - R)} ${f(y - R)}) scale(${(2 * R / 24).toFixed(3)})"><circle cx="12" cy="12" r="11" class="f-${k}" stroke="#fff" stroke-width="2.2"/>${MARK[k](k)}</g>`;
+// Sample drawings (placeholders) on the same 24-unit canvas. They sit on the attribute-coloured disc.
+const petals = (r, extra) => [0, 1, 2, 3, 4].map((i) => { const a = (i * 72 - 90) * Math.PI / 180; return `<circle cx="${f(12 + 4.9 * Math.cos(a))}" cy="${f(12.3 + 4.9 * Math.sin(a))}" r="${r}" fill="#fff"${extra}/>`; }).join('');
+const ART = {
+  mm: `<circle cx="12" cy="12.6" r="7.4" fill="#FFF6D2" stroke="${INK}" stroke-width=".8"/><circle cx="15.3" cy="9.8" r="1.25" fill="#F2DB8C"/><circle cx="8.8" cy="9.4" r=".75" fill="#F2DB8C"/><circle cx="16.2" cy="15.4" r=".6" fill="#F2DB8C"/>` +
+    `<ellipse cx="8.2" cy="14.6" rx="1.1" ry=".65" fill="${BEAN}"/><ellipse cx="15.8" cy="14.6" rx="1.1" ry=".65" fill="${BEAN}"/>` +
+    `<path d="M8.6 12.7q1.05-1.15 2.1 0M13.3 12.7q1.05-1.15 2.1 0M11.1 14.6q.9.85 1.8 0" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round"/>` +
+    `<path d="M5.3 4.7l.45 1.05 1.05.45-1.05.45-.45 1.05-.45-1.05-1.05-.45 1.05-.45z" fill="#fff"/>`,
+  ob: petals(3.3, ` stroke="${INK}" stroke-width=".7"`) + petals(2.95, '') +
+    `<circle cx="12" cy="12.3" r="3.4" fill="#FFE27A" stroke="${INK}" stroke-width=".7"/><circle cx="10.9" cy="11.6" r=".55" fill="${INK}"/><circle cx="13.2" cy="11.9" r=".55" fill="${INK}"/>` +
+    `<path d="M10.8 13.1q1.2 1.25 2.4 0" fill="none" stroke="${INK}" stroke-width=".7" stroke-linecap="round"/><ellipse cx="12.4" cy="14" rx=".5" ry=".6" fill="#FF6F91"/>`,
+  tn: `<ellipse cx="12" cy="15.3" rx="5.1" ry="4.1" fill="#fff" stroke="${INK}" stroke-width=".75"/><ellipse cx="12" cy="15.8" rx="3.1" ry="2.3" fill="${BEAN}"/>` +
+    [[6.2, 10.4, -28], [9.5, 7.2, -10], [14.5, 7.2, 10], [17.8, 10.4, 28]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="2" ry="2.4" fill="#fff" stroke="${INK}" stroke-width=".75"/><ellipse cx="${x}" cy="${f(y + 0.2)}" rx="1.05" ry="1.3" fill="${BEAN}"/></g>`).join(''),
+};
+// One shared slot per attribute: every badge in drawing mode shows it through <use>, so a newly loaded drawing appears everywhere at once.
+function setArt(k) {
+  const g = document.getElementById('art-' + k);
+  if (!USER[k]) { g.innerHTML = ART[k]; return; }
+  const im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+  for (const [a, v] of [['href', USER[k]], ['x', 1], ['y', 1], ['width', 22], ['height', 22], ['preserveAspectRatio', 'xMidYMid meet']]) im.setAttribute(a, v);
+  g.replaceChildren(im);
 }
-function badgeSvg(k, size) { return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${badge(k, size / 2, size / 2, size / 2 - 1)}</svg>`; }
+function badge(k, x, y, R, art) {
+  const drawn = art ?? state.m === 'art';
+  const body = drawn
+    ? `<circle cx="12" cy="12" r="11" class="f-${k}"/><g clip-path="url(#bclip)"><use href="#art-${k}"/></g><circle cx="12" cy="12" r="11" fill="none" stroke="#fff" stroke-width="2.2"/>`
+    : `<circle cx="12" cy="12" r="11" class="f-${k}" stroke="#fff" stroke-width="2.2"/>${MARK[k](k)}`;
+  return `<g transform="translate(${f(x - R)} ${f(y - R)}) scale(${(2 * R / 24).toFixed(3)})">${body}</g>`;
+}
+function badgeSvg(k, size, art) { return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${badge(k, size / 2, size / 2, size / 2 - 1, art)}</svg>`; }
 function shadow(x, y, rx) { return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(rx * 0.25)}" fill="rgba(42,35,70,.13)"/>`; }
 function eyes(x, y, r, white) {
   if (!white) return [-1, 1].map((s) => `<ellipse cx="${f(x + s * r * 0.3)}" cy="${f(y - r * 0.02)}" rx="${f(r * 0.085)}" ry="${f(r * 0.13)}" fill="#2A2346"/>`).join('');
@@ -213,6 +291,7 @@ function tag(x, y, text, good) {
 }
 const board = document.getElementById('board');
 const ring = document.getElementById('ring');
+const files = document.getElementById('files');
 function drawBoard() {
   const W = board.clientWidth, H = board.clientHeight;
   if (!W || !H) return;
@@ -256,20 +335,101 @@ function render() {
   const P = PALS[state.p];
   for (const k of ORDER) document.documentElement.style.setProperty('--' + k, P.c[k]);
   document.body.className = 'v-' + state.v;
-  document.getElementById('pal').innerHTML = PALS.map((x, i) => `<button type="button" data-p="${i}" aria-pressed="${i === state.p}">${x.name}${x.rec ? '（おすすめ）' : ''}</button>`).join('');
-  document.getElementById('view').innerHTML = VIEWS.map((x) => `<button type="button" data-v="${x.k}" aria-pressed="${x.k === state.v}">${x.n}</button>`).join('');
+  for (const b of document.querySelectorAll('#pal button')) b.setAttribute('aria-pressed', String(+b.dataset.p === state.p));
+  for (const b of document.querySelectorAll('#view button')) b.setAttribute('aria-pressed', String(b.dataset.v === state.v));
+  for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', String(b.dataset.m === state.m));
   document.getElementById('vhint').textContent = VIEWS.find((x) => x.k === state.v).h;
-  document.getElementById('legend').innerHTML = ORDER.map((k) => `<li>${badgeSvg(k, 52)}<div><p class="nm">${NAME[k]}<span class="cn">${P.n[k]} <code>${P.c[k]}</code></span></p><p class="why">${P.why[k]}。印は${MARKNAME[k]}。</p><p class="up">上がるステータス（案）：${UP[k]}</p></div></li>`).join('');
+  document.getElementById('mhint').textContent = MODES.find((x) => x.k === state.m).h;
+  const now = (k) => state.m === 'art' ? `いまは、${USER[k] ? '読み込んだ絵' : '見本の絵（仮）'}を出しています。` : '';
+  document.getElementById('legend').innerHTML = ORDER.map((k) => `<li>${badgeSvg(k, 52)}<div><p class="nm">${NAME[k]}<span class="cn">${P.n[k]} <code>${P.c[k]}</code></span></p><p class="why">${P.why[k]}。印は${MARKNAME[k]}。${now(k)}</p><p class="up">上がるステータス：${UP[k]}（D-47）</p></div></li>`).join('');
   document.getElementById('story').innerHTML = STORY.map(([a, c, t]) => `<li><span class="pair">${badgeSvg(a, 34)}<span class="arr">→</span>${badgeSvg(c, 34)}</span><span><b>${NAME[a]}</b>は、<b>${NAME[c]}</b>に強い。${t}</span></li>`).join('');
   document.getElementById('rows').innerHTML = PALS.map((x, i) => {
     const low = Math.min(...x.de.slice(1));
     const cols = ['mm', 'ob', 'tn'].map((k) => `<span style="white-space:nowrap"><span class="sw" style="background:${x.c[k]}"></span>${NAME[k]}＝${x.n[k]}</span>`).join('<br>');
     const nums = x.de.map((v, j) => `<td data-l="${VN[j]}" class="num${j > 0 && v === low ? ' low' : ''}">${v.toFixed(0)}</td>`).join('');
-    return `<tr class="${i === state.p ? 'on' : ''}"><td data-l="案"><span><b>${x.name}</b>${x.rec ? '<br>（おすすめ）' : ''}</span></td><td data-l="色"><span>${cols}</span></td>${nums}<td data-l="よいところ" class="long"><span>${x.good}</span></td><td data-l="気になるところ" class="long"><span>${x.worry}</span></td></tr>`;
+    return `<tr class="${i === state.p ? 'on' : ''}"><td data-l="案"><span><b>${x.name}</b>${x.dec ? '<br>（決定）' : ''}</span></td><td data-l="色"><span>${cols}</span></td>${nums}<td data-l="よいところ" class="long"><span>${x.good}</span></td><td data-l="気になるところ" class="long"><span>${x.worry}</span></td></tr>`;
   }).join('');
+  drawBoard();
+  drawRing();
 }
+// Drawings the viewer loads stay in this browser only (localStorage when it is available).
+function store() { try { localStorage.setItem(KEY, JSON.stringify(USER)); return true; } catch (e) { return false; } }
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) for (const k of ORDER) if (typeof d[k] === 'string' && DATA_URL.test(d[k])) USER[k] = d[k];
+  } catch (e) { /* nothing stored, or storage is blocked */ }
+}
+function say(t) { document.getElementById('fmsg').textContent = t; }
+function updateFiles() {
+  for (const k of ORDER) {
+    files.querySelector(`[data-s="${k}"]`).textContent = USER[k] ? '読み込んだ絵' : '見本の絵（仮）';
+    files.querySelector(`[data-reset="${k}"]`).hidden = !USER[k];
+  }
+}
+function loadFile(k, file) {
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)) { say('絵のファイル（PNG、JPEG、WebP、GIF、SVG）を選んでください。'); return; }
+  if (file.size > MAX_BYTES) { say('ファイルが大きすぎます。5MB までの絵にしてください。'); return; }
+  const rd = new FileReader();
+  rd.onerror = () => say('絵を読み込めませんでした。');
+  rd.onload = () => {
+    const src = String(rd.result);
+    const img = new Image();
+    img.onerror = () => say('絵を読み込めませんでした。ファイルが壊れていないか確かめてください。');
+    img.onload = () => {
+      let url = src;
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (w > SIDE || h > SIDE) {
+        try {
+          const s = SIDE / Math.max(w, h), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          url = c.toDataURL('image/png');
+        } catch (e) { url = src; }
+      }
+      if (!DATA_URL.test(url)) { say('絵を読み込めませんでした。'); return; }
+      USER[k] = url;
+      setArt(k);
+      state.m = 'art';
+      const kept = store();
+      updateFiles();
+      render();
+      say(`${NAME[k]}の絵を読み込みました。` + (kept ? '' : 'このブラウザには保存できなかったので、ページを開き直すと消えます。'));
+    };
+    img.src = src;
+  };
+  rd.readAsDataURL(file);
+}
+document.getElementById('pal').innerHTML = PALS.map((x, i) => `<button type="button" data-p="${i}">${x.name}${x.dec ? '（決定）' : ''}</button>`).join('');
+document.getElementById('view').innerHTML = VIEWS.map((x) => `<button type="button" data-v="${x.k}">${x.n}</button>`).join('');
+document.getElementById('mode').innerHTML = MODES.map((x) => `<button type="button" data-m="${x.k}">${x.n}</button>`).join('');
+files.innerHTML = ORDER.map((k) => `<div class="frow"><span>${badgeSvg(k, 48, true)}</span><div><p class="fname">${NAME[k]}<small data-s="${k}"></small></p><div class="fbtns"><label class="btn">絵を読み込む<input class="vh" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" data-k="${k}" aria-label="${NAME[k]}の絵を読み込む"></label><button type="button" class="btn" data-reset="${k}" aria-label="${NAME[k]}を見本の絵に戻す">見本に戻す</button></div></div></div>`).join('');
 document.getElementById('pal').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.p = +b.dataset.p; render(); });
 document.getElementById('view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.v = b.dataset.v; render(); });
+document.getElementById('mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.m = b.dataset.m; render(); });
+files.addEventListener('change', (e) => {
+  const inp = e.target;
+  if (!inp.matches('input[type=file]')) return;
+  const file = inp.files && inp.files[0];
+  inp.value = '';
+  loadFile(inp.dataset.k, file);
+});
+files.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-reset]');
+  if (!b) return;
+  const k = b.dataset.reset;
+  USER[k] = null;
+  setArt(k);
+  store();
+  updateFiles();
+  render();
+  say(`${NAME[k]}を見本の絵に戻しました。`);
+  files.querySelector(`input[data-k="${k}"]`).focus();
+});
+restore();
+for (const k of ORDER) setArt(k);
+updateFiles();
 render();
 const boardObs = new ResizeObserver(drawBoard); boardObs.observe(board);
 const ringObs = new ResizeObserver(drawRing); ringObs.observe(ring);

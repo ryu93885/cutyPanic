@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "flee",
+  "status": "test",
+  "name": "逃げる敵",
+  "order": 2,
+  "win": "all",
+  "enemies": [{ "enemy": "e_flee", "count": 3 }]
+}

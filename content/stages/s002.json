@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "s002",
+  "status": "test",
+  "name": "ステージ2",
+  "title": "三つどもえ",
+  "win": "all",
+  "enemies": [
+    { "enemy": "e_rush", "el": "ob" },
+    { "enemy": "e_patrol", "el": "mm", "route": "eight" },
+    { "enemy": "e_wall", "el": "tn" }
+  ],
+  "timeLimit": null,
+  "knobs": {},
+  "target": null,
+  "reward": null,
+  "unlock": null,
+  "estimate": null
+}

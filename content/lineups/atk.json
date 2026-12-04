@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "atk",
+  "status": "test",
+  "name": "攻撃の型くらべ",
+  "order": 8,
+  "win": "all",
+  "enemies": [
+    { "enemy": "e_flee", "attack": "normal" },
+    { "enemy": "e_flee", "attack": "heavy" },
+    { "enemy": "e_flee", "attack": "rapid" }
+  ]
+}

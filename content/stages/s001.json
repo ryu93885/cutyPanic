@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "s001",
+  "status": "test",
+  "name": "ステージ1",
+  "title": "まんまるの群れ",
+  "win": "all",
+  "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
+  "timeLimit": null,
+  "knobs": {},
+  "target": { "time": [60, 90] },
+  "reward": null,
+  "unlock": null,
+  "estimate": null
+}

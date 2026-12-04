@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "patrol",
+  "status": "test",
+  "name": "見張り",
+  "order": 4,
+  "win": "all",
+  "enemies": [
+    { "enemy": "e_patrol", "route": "circle" },
+    { "enemy": "e_patrol", "route": "line" },
+    { "enemy": "e_patrol", "route": "eight" }
+  ]
+}

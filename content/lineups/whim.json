@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "whim",
+  "status": "test",
+  "name": "気まぐれ",
+  "order": 10,
+  "win": "all",
+  "enemies": [{ "enemy": "e_whim1" }, { "enemy": "e_whim2" }, { "enemy": "e_whim3" }]
+}

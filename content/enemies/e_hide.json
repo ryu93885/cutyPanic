@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_hide",
+  "status": "test",
+  "name": "隠れる",
+  "body": "normal",
+  "el": null,
+  "bases": ["hide"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

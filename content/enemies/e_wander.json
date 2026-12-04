@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_wander",
+  "status": "test",
+  "name": "うろうろ",
+  "body": "normal",
+  "el": null,
+  "bases": ["wander"],
+  "reactions": [],
+  "specials": ["dash"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

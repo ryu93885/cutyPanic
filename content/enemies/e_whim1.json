@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_whim1",
+  "status": "test",
+  "name": "気まぐれ（うろうろ・近づく・ジグザグ）",
+  "body": "normal",
+  "el": null,
+  "bases": ["wander", "chase", "zigzag"],
+  "reactions": ["dodge"],
+  "specials": ["dash"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": true,
+  "look": { "art": null, "note": "" }
+}

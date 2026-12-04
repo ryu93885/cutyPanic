@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_zigzag",
+  "status": "test",
+  "name": "ジグザグ",
+  "body": "normal",
+  "el": null,
+  "bases": ["zigzag"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_boss",
+  "status": "test",
+  "name": "ボス",
+  "body": "boss",
+  "el": null,
+  "bases": ["wander"],
+  "reactions": ["hp"],
+  "specials": ["warp"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

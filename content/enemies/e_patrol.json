@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_patrol",
+  "status": "test",
+  "name": "見張り",
+  "body": "normal",
+  "el": null,
+  "bases": ["patrol"],
+  "reactions": ["charge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

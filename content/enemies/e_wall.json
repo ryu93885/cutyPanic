@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_wall",
+  "status": "test",
+  "name": "壁ぞい",
+  "body": "normal",
+  "el": null,
+  "bases": ["wall"],
+  "reactions": [],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "p007",
+  "status": "test",
+  "name": "ぷに7",
+  "fav": "ob",
+  "size": 2,
+  "type": "speed",
+  "skill": "sk_again",
+  "traits": ["merge"],
+  "memo": "続けて操作して、走り回る",
+  "look": { "art": null, "note": "白いまるに、番号と得意な属性の色（仮。D-15、D-46）" },
+  "profile": "",
+  "obtain": null
+}

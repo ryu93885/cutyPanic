@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "stats",
+  "status": "test",
+  "name": "ステータスのきまり",
+  "note": "ぷにのステータスは「大きさ × 型」で決める（D-83）。数字の桁は D-80、式は docs/stats.md の3章（U-44）。重さ・速さ・跳ね返りやすさは、100 を基準にした目盛り",
+  "damage": { "ref": 1000, "lo": 0.1, "hi": 1.5 },
+  "defStd": 10000,
+  "hp": 110000,
+  "sizes": {
+    "1": { "name": "小", "r": 17, "atk": 27500, "mass": 60 },
+    "2": { "name": "中", "r": 21, "atk": 35000, "mass": 100 },
+    "3": { "name": "大", "r": 25, "atk": 42500, "mass": 140 }
+  },
+  "base": { "def": 10000, "speed": 100, "rest": 55 },
+  "types": {
+    "balance": { "name": "バランス", "mul": {} },
+    "attack": { "name": "こうげき", "mul": { "atk": 1.2, "def": 0.75 } },
+    "guard": { "name": "まもり", "mul": { "hp": 1.15, "def": 1.2, "atk": 0.85 } },
+    "speed": { "name": "すばやさ", "mul": { "speed": 1.15, "atk": 0.9, "hp": 0.95 } },
+    "heavy": { "name": "どっしり", "mul": { "mass": 1.4, "hp": 1.2, "speed": 0.9 } },
+    "bouncy": { "name": "ぽよん", "mul": { "rest": 1.3, "mass": 0.8 } }
+  },
+  "attrUp": { "ob": ["atk", 1.1], "mm": ["rest", 1.1], "tn": ["mass", 1.1] },
+  "attrDown": { "ob": ["def", 0.85], "mm": ["speed", 0.97], "tn": ["rest", 0.9] },
+  "fav": 1.1,
+  "bareHp": 1.4,
+  "merged": { "atk": 1.3, "rest": 60 },
+  "emptyCapsuleAtk": 7500,
+  "speedByMass": { "base": 1.32, "per": 0.1, "min": 0.85, "max": 1.3 },
+  "restMax": 98
+}

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "s003",
+  "status": "test",
+  "name": "ステージ3",
+  "title": "短足のボスと護衛",
+  "win": "boss",
+  "enemies": [{ "enemy": "e_boss", "el": "tn" }, { "enemy": "e_guard", "el": "ob", "count": 2 }],
+  "timeLimit": null,
+  "knobs": {},
+  "target": null,
+  "reward": null,
+  "unlock": null,
+  "estimate": null
+}

@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "bodies",
+  "status": "test",
+  "name": "敵の体と攻撃の型",
+  "note": "敵の体（V-9 では3つ）。HP と攻撃力は、V-6 のおすすめ（U-41）を1000倍にした値（D-80）。重さは、中の大きさのぷにを100とした目盛り",
+  "bodies": {
+    "normal": {
+      "name": "ふつう",
+      "r": 42,
+      "mass": 700,
+      "hp": 720000,
+      "interval": 24,
+      "atk": 30000,
+      "vmin": 60,
+      "vmax": 120,
+      "boss": false
+    },
+    "minion": {
+      "name": "小さい",
+      "r": 34,
+      "mass": 500,
+      "hp": 450000,
+      "interval": 20,
+      "atk": 21000,
+      "vmin": 70,
+      "vmax": 130,
+      "boss": false
+    },
+    "boss": {
+      "name": "ボス",
+      "r": 64,
+      "mass": 1800,
+      "hp": 1950000,
+      "interval": 32,
+      "atk": 54000,
+      "vmin": 40,
+      "vmax": 80,
+      "boss": true
+    }
+  },
+  "attacks": {
+    "normal": { "name": "ふつう", "atk": 1, "every": 1 },
+    "heavy": { "name": "重い一撃", "atk": 1.4, "every": 1.5 },
+    "rapid": { "name": "小刻み", "atk": 0.3, "every": 0.25 }
+  }
+}

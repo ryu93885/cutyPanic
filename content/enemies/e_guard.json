@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_guard",
+  "status": "test",
+  "name": "護衛",
+  "body": "minion",
+  "el": null,
+  "bases": ["guard"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

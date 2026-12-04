@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "p001",
+  "status": "test",
+  "name": "ぷに1",
+  "fav": "mm",
+  "size": 3,
+  "type": "guard",
+  "skill": "sk_heal",
+  "traits": [],
+  "memo": "回復役が倒れにくい",
+  "look": { "art": null, "note": "白いまるに、番号と得意な属性の色（仮。D-15、D-46）" },
+  "profile": "",
+  "obtain": null
+}

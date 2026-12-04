@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_whim2",
+  "status": "test",
+  "name": "気まぐれ（広いところ・近づく・巡回）",
+  "body": "normal",
+  "el": null,
+  "bases": ["open", "chase", "patrol"],
+  "reactions": [],
+  "specials": ["warp"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": true,
+  "look": { "art": null, "note": "" }
+}

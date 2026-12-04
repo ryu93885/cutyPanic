@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "chase",
+  "status": "test",
+  "name": "体当たりの敵",
+  "order": 3,
+  "win": "all",
+  "enemies": [{ "enemy": "e_rush", "count": 3 }]
+}

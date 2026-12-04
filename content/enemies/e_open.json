@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_open",
+  "status": "test",
+  "name": "広いところへ逃げる",
+  "body": "normal",
+  "el": null,
+  "bases": ["open"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

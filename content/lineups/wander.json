@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "wander",
+  "status": "test",
+  "name": "ふつうの敵",
+  "order": 1,
+  "win": "all",
+  "enemies": [{ "enemy": "e_wander", "count": 3 }]
+}

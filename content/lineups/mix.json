@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "mix",
+  "status": "test",
+  "name": "いろいろ",
+  "order": 6,
+  "win": "all",
+  "enemies": [{ "enemy": "e_wall" }, { "enemy": "e_flee" }, { "enemy": "e_rush" }]
+}

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "p003",
+  "status": "test",
+  "name": "ぷに3",
+  "fav": "tn",
+  "size": 1,
+  "type": "heavy",
+  "skill": "sk_stop",
+  "traits": [],
+  "memo": "敵のそばで踏んばって止める",
+  "look": { "art": null, "note": "白いまるに、番号と得意な属性の色（仮。D-15、D-46）" },
+  "profile": "",
+  "obtain": null
+}

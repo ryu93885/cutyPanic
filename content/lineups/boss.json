@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "boss",
+  "status": "test",
+  "name": "ボスと護衛",
+  "order": 5,
+  "win": "boss",
+  "enemies": [{ "enemy": "e_boss" }, { "enemy": "e_guard", "count": 2 }]
+}

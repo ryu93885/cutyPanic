@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_minirush",
+  "status": "test",
+  "name": "小さい体当たり",
+  "body": "minion",
+  "el": null,
+  "bases": ["chase"],
+  "reactions": [],
+  "specials": ["dash"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

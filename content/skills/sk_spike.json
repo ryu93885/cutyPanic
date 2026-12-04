@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "sk_spike",
+  "status": "test",
+  "name": "トゲトゲ",
+  "kind": "こうげき",
+  "turn": 20,
+  "use": "now",
+  "effect": "spike",
+  "params": { "time": 8, "every": 0.5, "mul": 0.6 },
+  "desc": "{time}秒間、触れた敵にダメージ（攻撃力の{mul}倍。同じ敵には{every}秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"
+}

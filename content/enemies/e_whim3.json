@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_whim3",
+  "status": "test",
+  "name": "気まぐれ（壁ぞい・隠れる・角へ）",
+  "body": "normal",
+  "el": null,
+  "bases": ["wall", "hide", "corner"],
+  "reactions": ["charge"],
+  "specials": ["dash"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

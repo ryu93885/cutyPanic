@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "sk_heal",
+  "status": "test",
+  "name": "かいふく",
+  "kind": "まもり",
+  "turn": 30,
+  "use": "now",
+  "effect": "heal",
+  "params": { "rate": 0.12 },
+  "desc": "チームの HP を、最大の{rate%}回復する"
+}

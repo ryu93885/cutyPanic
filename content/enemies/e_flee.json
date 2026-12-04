@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_flee",
+  "status": "test",
+  "name": "角へ逃げる",
+  "body": "normal",
+  "el": null,
+  "bases": ["corner"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

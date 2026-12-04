@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "R",
+  "status": "test",
+  "name": "ゴム玉",
+  "material": {
+    "id": "rubber",
+    "name": "ゴム",
+    "short": "ゴ",
+    "mass": 60,
+    "rest": 95,
+    "atkMul": 0.9,
+    "change": 800,
+    "break": null
+  },
+  "capCount": 3,
+  "capSize": 4,
+  "r": 34
+}

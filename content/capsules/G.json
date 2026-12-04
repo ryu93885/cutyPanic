@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "G",
+  "status": "test",
+  "name": "ガラス玉",
+  "material": {
+    "id": "glass",
+    "name": "ガラス",
+    "short": "ガ",
+    "mass": 50,
+    "rest": 86,
+    "atkMul": 1,
+    "change": 700,
+    "break": 1250
+  },
+  "capCount": 3,
+  "capSize": 6,
+  "r": 40
+}

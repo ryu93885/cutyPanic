@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "p002",
+  "status": "test",
+  "name": "ぷに2",
+  "fav": "ob",
+  "size": 2,
+  "type": "balance",
+  "skill": "sk_power",
+  "traits": [],
+  "memo": "みんなを強くする",
+  "look": { "art": null, "note": "白いまるに、番号と得意な属性の色（仮。D-15、D-46）" },
+  "profile": "",
+  "obtain": null
+}

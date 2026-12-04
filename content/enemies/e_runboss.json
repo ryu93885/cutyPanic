@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_runboss",
+  "status": "test",
+  "name": "逃げるボス",
+  "body": "boss",
+  "el": null,
+  "bases": ["open"],
+  "reactions": ["dodge"],
+  "specials": [],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

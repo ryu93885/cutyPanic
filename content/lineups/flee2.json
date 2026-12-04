@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "flee2",
+  "status": "test",
+  "name": "逃げ方いろいろ",
+  "order": 7,
+  "win": "all",
+  "enemies": [
+    { "enemy": "e_open", "speed": 1.25 },
+    { "enemy": "e_zigzag", "speed": 1.25 },
+    { "enemy": "e_hide", "speed": 1.25 }
+  ]
+}

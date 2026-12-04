@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "p004",
+  "status": "test",
+  "name": "ぷに4",
+  "fav": "tn",
+  "size": 2,
+  "type": "speed",
+  "skill": "sk_wall",
+  "traits": [],
+  "memo": "速く走って、長い壁を作る",
+  "look": { "art": null, "note": "白いまるに、番号と得意な属性の色（仮。D-15、D-46）" },
+  "profile": "",
+  "obtain": null
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "e_rush",
+  "status": "test",
+  "name": "体当たり",
+  "body": "normal",
+  "el": null,
+  "bases": ["chase"],
+  "reactions": [],
+  "specials": ["dash"],
+  "route": "circle",
+  "hpTo": "chase",
+  "speed": 1,
+  "attack": "normal",
+  "tempo": false,
+  "look": { "art": null, "note": "" }
+}

@@ -6,6 +6,8 @@
 //   const bench = await openBench({ workers: 4 });
 //   const rows = await bench.run([{ comp: 'c', stage: 's1', seed: 1 }, ...]);
 //   await bench.close();
+// 第3版（データで動く試し遊びのページ。prototypes/play/index.html）で測るとき：
+//   const bench = await openBench({ src: PLAY });   // ステージの ID は s001 など。第3版には測るための入口（window.__v6）が入っているので、手直しはしない
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -13,6 +15,8 @@ const os = require('os');
 const path = require('path');
 
 const SRC = path.join(__dirname, '..', 'v9_skills', 'index.html');
+// 第3版（データで動く試し遊びのページ。D-79）
+const PLAY = path.join(__dirname, '..', 'play', 'index.html');
 // 盤面の高さ（論理単位。幅は 600）。390×844 のスマホで V-9 を開いたときの高さ
 const FIELD_H = 973;
 
@@ -89,7 +93,15 @@ function patchSource(src) {
   s = replaceOnce(s, 'const ang = Math.atan2(ty - u.y, tx - u.x) + rand(-0.06, 0.06);', 'const an = window.__v6aim || 0.06; const ang = Math.atan2(ty - u.y, tx - u.x) + rand(-an, an);');
   // ④ 決着がついたら止める（until が true を返したら終わる。0.1秒ごとに確かめる）
   s = replaceOnce(s, '      for (let i = 0; i < steps; i++) {\n', '      for (let i = 0; i < steps; i++) {\n        if (o.until && i % 12 === 0 && o.until(state)) break;\n');
+  return wrapPage(s);
+}
+// ページの断片（<title> から始まる）を、1つの HTML にする（公開するときに包まれるのと同じ形）
+function wrapPage(s) {
   return '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>' + s + '</body></html>';
+}
+// 読み込んだページを、測れる形にする。第3版は、測るための入口（window.__v6）が初めから入っているので、包むだけ
+function prepare(src) {
+  return src.includes('  window.__v6 = {') ? wrapPage(src) : patchSource(src);
 }
 
 // 乱数を、決まった種（seed）から作るものに置き換える（同じ種なら同じ対戦になる）。ページの読み込みより前に動かす
@@ -111,7 +123,7 @@ function installRunner() {
   const baseSettings = structuredClone(P.settings);
   const baseObjs = structuredClone(V.objs);
   const baseVals = {};
-  for (const k of Object.keys(window.__v6names)) baseVals[k] = V.get(k);
+  for (const k of V.names || Object.keys(window.__v6names)) baseVals[k] = V.get(k);   // 第3版は、書き換えられる数値の名前をページが持っている
   const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
   // 表の中身を、もとの値に戻す（配列は入れ替える。表そのものは同じものを使う）
   function restore(target, base) {
@@ -211,7 +223,8 @@ async function openBench(opts) {
   const o = opts || {};
   const workers = o.workers || Math.max(1, Math.min(4, os.cpus().length));
   // o.patch：調べもの用に、さらに書きかえる関数（ふつうは使わない）
-  const html = (o.patch || ((h) => h))(patchSource(fs.readFileSync(SRC, 'utf8')));
+  // o.src：測るページ（ふつうは V-9 第2版。第3版は PLAY）
+  const html = (o.patch || ((h) => h))(prepare(fs.readFileSync(o.src || SRC, 'utf8')));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cuty-v6-'));
   const file = path.join(dir, 'page.html');
   fs.writeFileSync(file, html);
@@ -255,4 +268,4 @@ async function openBench(opts) {
   return { run, close, workers };
 }
 
-module.exports = { openBench, patchSource, TUNABLE, ADDED, OBJS, FIELD_H };
+module.exports = { openBench, patchSource, prepare, wrapPage, TUNABLE, ADDED, OBJS, FIELD_H, SRC, PLAY };

@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "runboss",
+  "status": "test",
+  "name": "逃げるボスと体当たり",
+  "order": 9,
+  "win": "boss",
+  "enemies": [{ "enemy": "e_runboss", "speed": 1.25 }, { "enemy": "e_minirush", "count": 2 }]
+}

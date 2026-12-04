@@ -101,6 +101,7 @@ function spec(key, o) {
   const params = structuredClone(REC);
   params.objs.PUNI_DEFS = defsFor(o.assign);
   if (o.consts) Object.assign(params.consts, o.consts);
+  if (o.objs) for (const [k, v] of Object.entries(o.objs)) params.objs[k] = v;   // 表の中身を足す（big.js で使う）
   const out = [];
   for (const stage of STAGES) for (const comp of COMPS) for (const seed of seeds(o.n || N)) {
     const sp = { aim: 'human', noDefeat: true, use: { smart: true }, stage, comp, seed, params, settings: { __st: { form: o.form || null, down: o.down || null } }, _k: key, _stage: stage, _comp: comp };
@@ -143,4 +144,5 @@ async function main() {
   fs.writeFileSync(file, JSON.stringify(specs.map((s, i) => ({ k: s._k, stage: s._stage, comp: s._comp, seed: s.seed, ...rows[i], diag: undefined }))));
   console.log('wrote', file, specs.length, 'battles', ((Date.now() - t0) / 1000).toFixed(0) + 's');
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
+module.exports = { patch, spec, TYPES, ASSIGN, DOWN, FORM, STAGES, COMPS };

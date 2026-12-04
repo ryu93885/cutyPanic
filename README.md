@@ -18,6 +18,7 @@
 - 機械学習（V-5）の実験と試作の結果から、敵の動きはルールで動く部品として作り、機械学習は、まず開発の道具として使うことにしました（D-29、[`prototypes/v5_ml/README.md`](prototypes/v5_ml/README.md)）。
 - 敵の動きの部品は、ブラウザで動く試作（V-7）で、2回に分けて触って確かめました。用意する部品（D-33）と、敵の強さを攻撃の型でも調整すること（D-34）を決めました。敵のほうからぶつかってきたときは、衝突カウントは増えるが、敵にダメージは入らない、という決まりにしました（D-32）。詳しくは [`docs/enemy_parts.md`](docs/enemy_parts.md) と [`prototypes/v7_enemy_parts/README.md`](prototypes/v7_enemy_parts/README.md) にあります。
 - 残りの検証は、組み合わせの強さの釣り合い（V-6）です（[`docs/concept/review_v1.md`](docs/concept/review_v1.md) の14章）。V-6 は、属性とスキルの決まりを決めてから行います（D-28）。属性の仕組みは決まりました（D-36〜D-47、[`docs/elements.md`](docs/elements.md)）。最初の属性は、おばか、まんまる、短足の三すくみで、色はまんまる＝きいろ、おばか＝ピンク、短足＝あおです。印は、あとで描いた絵に差し替えられるようにします。属性ごとに下がるステータス（U-35）は、ステータスの計算式（U-17）と一緒に決めます。V-6 の前に残っているのは、スキルの決まり（U-18）です。
+- 決まった属性の仕組みを入れて遊べる試作（V-8）を作りました。触った結果は、まだ受け取っていません（[`prototypes/v8_elements/README.md`](prototypes/v8_elements/README.md)）。
 - Unity プロジェクトはまだありません。作り方は [`docs/setup.md`](docs/setup.md) にあります。
 
 ## 資料

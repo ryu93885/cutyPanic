@@ -29,6 +29,9 @@
   --gold-soft: #FFEDC2;
   --gold-ink: #6F4A00;
   --event: #2F5FD0;
+  --delay: #7B45D0;
+  --delay-soft: #F1E9FF;
+  --delay-ink: #5A2CA8;
   --mm: #FFC93C;
   --ob: #F0649A;
   --tn: #2E6FE0;
@@ -76,7 +79,7 @@ button:focus-visible, .pill:has(input:focus-visible), .check:has(input:focus-vis
 @media (max-width: 359px) { .brand small { display: none; } }
 .hud-actions { display: flex; gap: 6px; }
 .pill-btn { border: 2px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 11px; font-weight: 800; font-size: 0.8rem; }
-.meters { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+.meters { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: end; }
 .hp-label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 .hp-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 #hp-fill { height: 100%; width: 100%; background: var(--go); border-radius: inherit; transition: width 0.25s ease, background-color 0.25s ease; }
@@ -84,6 +87,9 @@ button:focus-visible, .pill:has(input:focus-visible), .check:has(input:focus-vis
 .count { text-align: right; line-height: 1; }
 .count span { display: block; font-size: 0.66rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.05em; margin-bottom: 3px; }
 .count strong { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.count.move { position: relative; padding-bottom: 6px; }
+.mv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.mv-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; }
 .status { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
 .event-line { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.76rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s ease; }
 .event-line.fresh { color: var(--event); }
@@ -278,6 +284,21 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 .skill.long .sk-name { font-size: 0.62rem; letter-spacing: -0.02em; }
 .skill.off { background: var(--page); }
 .skill.off .sk-name { color: var(--ink-soft); }
+.skill-text .sk-combo { font-size: 0.58rem; font-weight: 800; letter-spacing: -0.02em; color: var(--event); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0.68rem; }
+.skill.delay { border-color: var(--delay); border-style: dashed; background: var(--delay-soft); }
+.skill.delay .sk-left { color: var(--delay-ink); font-weight: 800; }
+.sk-left .hg { width: 0.7rem; height: 0.7rem; vertical-align: -1px; margin-right: 2px; }
+.skill.hit { animation: delay-hit 0.75s ease; }
+@keyframes delay-hit {
+  0% { box-shadow: 0 0 0 0 rgba(123, 69, 208, 0.75); transform: translateX(0); }
+  12% { transform: translateX(-4px); background: #DCC8FF; }
+  26% { transform: translateX(4px); }
+  40% { transform: translateX(-3px); }
+  54% { transform: translateX(2px); }
+  70% { box-shadow: 0 0 0 10px rgba(123, 69, 208, 0); transform: translateX(0); }
+  100% { box-shadow: 0 0 0 0 rgba(123, 69, 208, 0); }
+}
+@keyframes delay-hit-still { 0% { box-shadow: 0 0 0 0 rgba(123, 69, 208, 0.75); background: #DCC8FF; } 100% { box-shadow: 0 0 0 10px rgba(123, 69, 208, 0); } }
 .board-layer { position: absolute; z-index: 2; pointer-events: none; }
 .effects { display: flex; flex-wrap: wrap; gap: 4px; }
 .eff { border-radius: 999px; padding: 2px 9px; font-size: 0.7rem; font-weight: 800; background: rgba(255,255,255,0.9); box-shadow: 0 1px 4px rgba(42,35,70,0.16); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -321,6 +342,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 @media (prefers-reduced-motion: reduce) {
   .chip.nudge { animation: none; }
   .toast, #hp-fill, .skill-fill, .event-line, .favs { transition: none; }
+  .skill.hit { animation-name: delay-hit-still; }
 }
 </style>
 
@@ -341,6 +363,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         <div class="hp-bar"><div id="hp-fill"></div></div>
       </div>
       <div class="count"><span>衝突カウント</span><strong id="count-text">0</strong></div>
+      <div class="count move" id="move-box"><span>移動カウント</span><strong id="move-text">0</strong><i class="mv-bar" aria-hidden="true"><i id="move-fill"></i></i></div>
     </div>
     <div class="status">
       <span id="mode-chip" class="chip mode-chip">練習</span>
@@ -350,7 +373,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   </header>
 
   <main class="stage" id="stage">
-    <canvas id="field" aria-label="フィールド。属性の色と印が付いたぷにと、ぷにを入れた玉と、属性を持つ敵がいます。ユニットのまわりの金色の輪は、スキルのゲージです"></canvas>
+    <canvas id="field" aria-label="フィールド。属性の色と印が付いたぷにと、ぷにを入れた玉と、属性を持つ敵がいます。ユニットのまわりの金色の輪は、スキルのゲージです。紫の点線は、スキルを使って待っている残りです。玉のまわりの青い目盛りは、コンボスキルの後の段です"></canvas>
     <div class="board-layer effects" id="effects" aria-label="効いているスキル"></div>
     <div class="board-layer favs" id="fav-panel" aria-label="得意な属性" hidden></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -376,33 +399,35 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <h2 id="help-title">cutyPanic スキルの試作</h2>
-    <p class="lead">決めたスキルの仕組み（D-53〜D-58）を入れて、遊んで確かめるための試作です。V-8（属性の試作）に、スキルを足しました。本番には使わない、捨てる前提の試作です。</p>
+    <p class="lead">決めたスキルの仕組み（D-53〜D-65）を入れて、遊んで確かめるための試作です。第2版では、1回目に触った結果から、コンボスキルを多段式にし、動いた距離でも敵の攻撃までの回数が減るようにしました。スキルターンを長くして効果を上げ、待つ回数が増えたときの演出を足しました。本番には使わない、捨てる前提の試作です。</p>
     <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化は、V-8 と同じです。スキルの種類と数値は、すべて仮です。決まりの説明は、リポジトリの docs/skills.md にあります。</p>
     <h3>遊び方</h3>
     <ol class="checks">
       <li>「編成」の画面で、ステージとチームの形を選びます。「スキル」の欄で、玉ごとに、使うスキルの順番などを選べます。</li>
       <li>「練習で試す」か「出撃する」で、戦闘を始めます（付け替えの流れは V-8 と同じです）。</li>
       <li>ぶつかると、スキルのゲージが溜まります。溜まると、ユニットのまわりの金色の輪と、下のボタンが光ります。ボタンを押すと使えます。</li>
+      <li>コンボスキルは、ボタンの4行目（青い字）と、玉のまわりの青い目盛りで、あとどれだけかが分かります。</li>
     </ol>
-    <h3>確かめてほしいこと</h3>
+    <h3>確かめてほしいこと（第2版）</h3>
     <ol class="checks">
-      <li><b>使い方とゲージ</b>：ボタンを押して使う形、ゲージの溜まり方、ボタンの「あと N」は分かるか。溜まるまでの回数（スキルターン）は、ちょうどよいか</li>
-      <li><b>玉のスキル</b>：コンボスキルが最優先で、使うと中の全員が待つ。コンボスキルがない玉は、編成で選んだ1体のスキルを使う。この形で遊べるか。待つ回数の差（玉の外は1倍、コンボは0.6倍、玉の中の1体は0.4倍）は感じられるか</li>
-      <li><b>使うスキルの指定</b>：編成の画面の「スキル」（順番、使う・使わない、コンボを待つか、溜まったものから使うか順番に使うか）は分かりやすいか。ほかに、ほしい指定はあるか</li>
-      <li><b>スキルの効果</b>：9つ（コンボスキル2つを含む）の面白さ、分かりやすさ、使うタイミングを選ぶ楽しさ。どれを最初に用意したいか</li>
-      <li><b>属性まわりの変更</b>：編成の画面の三すくみの表（D-50）、玉に入れる前と確定の前の確認（D-51）、得意な属性の表示（「設定」でオンにする。D-52）は分かりやすいか</li>
+      <li><b>多段式のコンボスキル</b>：中の全員のスキルが溜まったあと、さらにぶつかると使える形は分かるか（ボタンの4行目の「コンボ 2/3体」「コンボ あと N回」と、玉のまわりの青い目盛り）。後の段の回数（ぷにパレード5回、てっぺき4回）はちょうどよいか。コンボスキルを待つ間に、1体のスキルを使うかどうかを選ぶのは楽しいか</li>
+      <li><b>動いた距離</b>：動くと敵の攻撃までの回数が減る形（上の「移動カウント」と、敵の数字のまわりの線）で、盤面を整えてから攻撃する遊び方がなくなるか。減り方はちょうどよいか（「設定」で、減らさない・少なめ・ふつう・多めを選べます）</li>
+      <li><b>スキルターンと効果</b>：長くしたスキルターン（約1.25倍）と、上げた効果は、ちょうどよいか</li>
+      <li><b>待つ回数が増えたときの演出</b>：使った瞬間の紫の輪と「スキルターン +N」、ボタンの紫の光と揺れ、待っている間の紫の点線と砂時計で、待っていることが分かるか。派手さはちょうどよいか</li>
     </ol>
     <h3>スキル（仮）</h3>
     <ul class="sk-list" id="skill-rows"></ul>
-    <h3>スキルの決まり（D-53〜D-58。数値は仮）</h3>
+    <h3>スキルの決まり（D-53〜D-65。数値は仮）</h3>
     <ul class="rules">
       <li>ボタンは、戦闘を始めたときのユニットごとに1つです（玉ごと、玉の外のぷにごと）。ゲージが溜まったら、押して使います（D-53）。</li>
-      <li>ぷにごとに、溜まるまでの回数（スキルターン）があり、強いスキルほど多くしています。ゲージは、衝突カウントと同じ数え方で溜まります（味方同士の衝突でも溜まります）。ユニットが1回ぶつかると、中のぷにの数だけ進むので、玉は速く溜まります（D-54）。ボタンの「あと N」は、衝突カウントで数えた残りです。</li>
+      <li>ぷにごとに、溜まるまでの回数（スキルターン）があり、強いスキルほど多くしています。ゲージは、衝突カウントと同じ数え方で溜まります（味方同士の衝突でも溜まります）。ユニットが1回ぶつかると、中のぷにの数だけ進むので、玉は速く溜まります（D-54）。ボタンの「あと N」は、衝突カウントで数えた残りです。動いた距離では溜まりません。</li>
       <li>玉の外のぷには、自分のスキルを使います。使うと、スキルターンの分だけ待ちます。</li>
-      <li>玉は、中の組み合わせにコンボスキルがあれば、いつもそれが最優先です。使うと、中の全員が、スキルターンの6割だけ待ちます。コンボスキルがないとき（中身が変わってなくなったときも）は、編成で選んだ順番で、中の1体のスキルを使います。待つのは、使ったぷにだけで、スキルターンの4割です（D-55）。</li>
+      <li>玉は、中の組み合わせにコンボスキルがあり、それが使えるときは、いつもそれが最優先です（D-59）。コンボスキルは多段式で、中の全員のスキルが溜まったあと、さらに決まった回数ぶつかると使えます。この後の段は、玉を1つとして数えます（1回ぶつかると1回。中のぷにの数によりません）。使うと、中の全員がスキルターンの6割だけ待ち、後の段も初めからになります。</li>
+      <li>コンボスキルが使えるようになるまでの間と、コンボスキルがないとき（中身が変わってなくなったときも）は、編成で選んだ順番で、中の1体のスキルを使います。待つのは、使ったぷにだけで、スキルターンの4割です（D-55、D-64）。後の段の途中で1体のスキルを使うと、そのぷにがまた溜まるまで、後の段は進みません（進んだ分は残ります。仮。U-18）。編成の「スキル」で、コンボスキルが使えるようになるまで1体のスキルを使わない、という指定もできます（はじめはオフ）。</li>
+      <li>スキルを使って待つ回数が増えると（デバフ）、紫の輪がぷにに巻きつき、「スキルターン +N」が出て、ボタンが紫に光って揺れます。待っている間は、ゲージの残りが紫の点線になり、砂時計の印が付き、ボタンも紫になります（D-63）。玉の中のぷにの小さな輪は、ぷにごとのゲージです（溜まると金色、待っている間は紫）。</li>
       <li>戦闘の始めは、玉の外のぷにはスキルターンの数から、玉の中のぷにはその6割から数え始めます。</li>
-      <li>待つ回数は、ぷにごとに持ちます。中身が変わっても（飛び出し、入れ替えなど）、ぷにについて回ります。玉から飛び出している間は、そのぷにのスキルは使えません。ほかの玉から入ってきたぷに（入れ替え、融合、入り直し）は、その玉のボタンで、中の1体のスキルとして使います（順番は最後）。どれも仮で、中身が変わったときの扱いは U-18 に残しています。</li>
-      <li>玉の外のぷにのスキルのダメージには、相性を掛けます。玉のスキル（コンボスキルも）は1倍です（D-58）。パワーアップの間は、当てたときのダメージと、スキルのダメージが1.5倍になります。</li>
+      <li>待つ回数は、ぷにごとに持ちます。中身が変わっても（飛び出し、入れ替えなど）、ぷにについて回ります。玉から飛び出している間は、そのぷにのスキルは使えません（D-64）。ほかの玉から入ってきたぷに（入れ替え、融合、入り直し）は、その玉のボタンで、中の1体のスキルとして使います（順番は最後）。入れ替えなどのときの扱いは、まだ仮です（U-18）。</li>
+      <li>玉の外のぷにのスキルのダメージには、相性を掛けます。玉のスキル（コンボスキルも）は1倍です（D-58）。パワーアップの間は、当てたときのダメージと、スキルのダメージが1.6倍になります。</li>
       <li>向きや場所を選ぶスキルは、まだ入れていません（U-18 に残しています）。</li>
     </ul>
     <h3>属性（D-45〜D-47）</h3>
@@ -452,7 +477,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>戦闘はリアルタイムで進みます。操作のあとには待ち時間があり、指で狙っている間は時間がゆっくり進みます。</li>
       <li>衝突カウントは、ぶつかったときに関係したぷにの数だけ増えます。空の玉と壁は数えません。</li>
       <li>敵のほうからぶつかってきたとき（ユニットより敵のほうが速く近づいたとき）は、衝突カウントは増えますが、敵にダメージは入りません（D-32）。</li>
-      <li>敵の右上の数字は「攻撃まであと何回か」です。衝突カウントが増えると減り、0になると攻撃してきます。</li>
+      <li>敵の右上の数字は「攻撃まであと何回か」です。衝突カウントか移動カウントが増えると減り、0になると攻撃してきます。</li>
+      <li>移動カウントは、ユニットが動いた距離の合計が、盤面の横幅の分になるたびに1増えます（D-60。仮。「設定」で変えられます）。ぶつからずに盤面を整えている間も、敵の攻撃は近づきます。上の「移動カウント」の下の線と、敵の数字のまわりの線が、次に1増えるまでの距離です。</li>
       <li>ユニットのまわりの金色の輪は、スキルのゲージです（玉と、玉の外で始めたぷに）。溜まると光り、下のボタンで使えます。</li>
       <li>強くぶつかると、玉の中身が変わります（飛び出し、融合、入れ替え、割れる、合体。V-4 で確かめた仕組み）。最初から玉の外にいるぷには、玉に入りません。</li>
     </ul>
@@ -497,6 +523,16 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         <legend>得意な属性（D-52）</legend>
         <label class="check"><input type="checkbox" id="opt-showfav">得意な属性を表示する</label>
         <p class="note">オンにすると、盤面の右上に、ぷにごとの得意な属性を出します（ユニットや敵が下に来ると、薄くなります）。編成の画面の属性にも★が付きます。オフのときは、付け替えたときのステータスの変化（▲）から気づける形です（D-42）。最初の設定をオンにするかオフにするかは、まだ決めていません。</p>
+      </fieldset>
+      <fieldset>
+        <legend>動いた距離で、敵の攻撃までの回数を減らす（D-60）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="move" id="mv-off" value="off">減らさない</label>
+          <label class="pill"><input type="radio" name="move" id="mv-low" value="low">少なめ</label>
+          <label class="pill"><input type="radio" name="move" id="mv-normal" value="normal">ふつう</label>
+          <label class="pill"><input type="radio" name="move" id="mv-high" value="high">多め</label>
+        </div>
+        <p class="note">ユニットが動いた距離の合計が、決まった長さになるたびに、移動カウントが1増え、すべての敵の攻撃までの回数が1減ります。ふつうは盤面の横幅の分、少なめは横幅の1.5倍、多めは横幅の3分の2です（どれも仮。U-38）。上の「移動カウント」の下の線と、敵の数字のまわりの線が、次に1増えるまでの距離です。</p>
       </fieldset>
       <fieldset>
         <legend>中身の変化の起きやすさ</legend>
@@ -733,8 +769,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       </fieldset>
       <fieldset>
         <legend>スキル</legend>
-        <p class="note">ボタンは、戦闘を始めたときのユニットごとに1つです。玉は、コンボスキルがあれば、いつもそれが最優先です。コンボスキルがないとき（中身が変わってなくなったときも）は、下の順番で、中の1体のスキルを使います（D-55）。変えた指定は、次に戦闘を始めたときから効きます。</p>
-        <p class="note">待つ回数（仮）：玉の外のぷには、スキルターンの数。玉の中では、コンボスキルを使うと中の全員がスキルターンの6割、1体のスキルを使うと、使ったぷにだけが4割。玉は、1回ぶつかると中のぷにの数だけ進むので、速く溜まります。</p>
+        <p class="note">ボタンは、戦闘を始めたときのユニットごとに1つです。玉は、コンボスキルが使えるときは、いつもそれが最優先です（D-59）。コンボスキルが使えるようになるまでの間と、コンボスキルがないとき（中身が変わってなくなったときも）は、下の順番で、中の1体のスキルを使います（D-55）。変えた指定は、次に戦闘を始めたときから効きます。</p>
+        <p class="note">待つ回数（仮）：玉の外のぷには、スキルターンの数。玉の中では、コンボスキルを使うと中の全員がスキルターンの6割、1体のスキルを使うと、使ったぷにだけが4割。玉は、1回ぶつかると中のぷにの数だけ進むので、速く溜まります。コンボスキルは、中の全員が溜まったあと、さらに決まった回数ぶつかると使えます（後の段は、玉で1回ずつ）。</p>
         <div class="splans" id="skill-plans"></div>
       </fieldset>
       <details class="box"><summary>相性の図</summary><div class="chart" data-chart></div></details>
@@ -844,28 +880,33 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const NEW_COOL = 0.6;          // 飛び出した・ばらばらになったぷにが、次に何かを起こせるまでの時間
   const RETURN_PULL = 0.8;       // 割れた玉が戻る前に、ぷにが集まり始める時間
   const PUNI_HP = 110;
-  // ---- スキル（V-9。D-53〜D-58。docs/skills.md。種類と数値はすべて仮） ----
-  // turn：スキルターン（溜まるまでの回数。衝突カウントで数える。強いスキルほど多い。D-54）
+  // ---- スキル（V-9。D-53〜D-65。docs/skills.md。種類と数値はすべて仮） ----
+  // turn：スキルターン（溜まるまでの回数。衝突カウントで数える。強いスキルほど多い。D-54）。第2版で約1.25倍にした（D-61）
   const SKILLS = {
-    1: { id: 'heal', name: 'かいふく', kind: 'まもり', turn: 24, desc: 'チームの HP を、最大の15%回復する' },
-    2: { id: 'power', name: 'パワーアップ', kind: 'こうげき', turn: 20, desc: '8秒間、チーム全員の与えるダメージ（当てたときとスキル）が1.5倍になる' },
-    3: { id: 'stop', name: 'ストップ', kind: 'じゃま', turn: 22, desc: 'まわり（半径260）の敵の動きを、3秒止める（攻撃までの回数は止まらない）' },
-    4: { id: 'wall', name: 'かべづくり', kind: 'じゃま', turn: 18, desc: '6秒間、通った道に壁を作る。壁は8秒残る。敵は通れず、味方は通れる' },
-    5: { id: 'spike', name: 'トゲトゲ', kind: 'こうげき', turn: 16, desc: '6秒間、触れた敵にダメージ（攻撃力の分。同じ敵には0.5秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く' },
-    6: { id: 'shock', name: 'しょうげき', kind: 'こうげき', turn: 18, desc: 'まわり（半径170）の敵に、ダメージ（40＋20×中のぷにの数）を与えて、はじき飛ばす（V-8 までのスキル）' },
-    7: { id: 'again', name: 'もういちど', kind: 'うごき', turn: 14, desc: '6秒間、操作のあとの待ち時間がなくなる（続けて操作できる）' },
+    1: { id: 'heal', name: 'かいふく', kind: 'まもり', turn: 30, desc: 'チームの HP を、最大の20%回復する' },
+    2: { id: 'power', name: 'パワーアップ', kind: 'こうげき', turn: 25, desc: '10秒間、チーム全員の与えるダメージ（当てたときとスキル）が1.6倍になる' },
+    3: { id: 'stop', name: 'ストップ', kind: 'じゃま', turn: 28, desc: 'まわり（半径280）の敵の動きを、4秒止める（攻撃までの回数は止まらない）' },
+    4: { id: 'wall', name: 'かべづくり', kind: 'じゃま', turn: 22, desc: '8秒間、通った道に壁を作る。壁は10秒残る。敵は通れず、味方は通れる' },
+    5: { id: 'spike', name: 'トゲトゲ', kind: 'こうげき', turn: 20, desc: '8秒間、触れた敵にダメージ（攻撃力の1.5倍。同じ敵には0.5秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く' },
+    6: { id: 'shock', name: 'しょうげき', kind: 'こうげき', turn: 22, desc: 'まわり（半径190）の敵に、ダメージ（60＋25×中のぷにの数）を与えて、はじき飛ばす（V-8 までのスキル）' },
+    7: { id: 'again', name: 'もういちど', kind: 'うごき', turn: 18, desc: '8秒間、操作のあとの待ち時間がなくなる（続けて操作できる）' },
   };
   // コンボスキル（手で決めた一覧。D-56）。members のぷにが、みんな同じ玉に入っているときに使える
+  // 多段式（第2版。D-59）：中の全員のスキルが溜まったあと、さらに count 回ぶつかると使える（後の段は、玉を1つとして数える）
   const COMBOS = [
-    { id: 'parade', name: 'ぷにパレード', kind: 'へんか', members: [1, 2, 3], desc: '玉が開いて、中のぷにが飛び出し、まわり（半径200）の敵に50のダメージ。6秒で玉に戻る（飛び出している間は、属性が戻る）' },
-    { id: 'teppeki', name: 'てっぺき', kind: 'まもり', members: [4, 5], desc: '次に受ける敵の攻撃2回を、半分のダメージにする' },
+    { id: 'parade', name: 'ぷにパレード', kind: 'へんか', members: [1, 2, 3], count: 5, desc: '玉が開いて、中のぷにが飛び出し、まわり（半径220）の敵に80のダメージ。6秒で玉に戻る（飛び出している間は、属性が戻る）' },
+    { id: 'teppeki', name: 'てっぺき', kind: 'まもり', members: [4, 5], count: 4, desc: '次に受ける敵の攻撃3回を、半分のダメージにする' },
   ];
-  // 待つ回数（スキルターンに掛ける数）：玉の外は1、玉のコンボは中の全員が0.6、玉の中の1体は使ったぷにだけ0.4（D-54、D-55）。戦闘の始めの玉の中のぷには0.6
+  // 待つ回数（スキルターンに掛ける数）：玉の外は1、玉のコンボは中の全員が0.6、玉の中の1体は使ったぷにだけ0.4（D-54、D-55、D-64）。戦闘の始めの玉の中のぷには0.6
   const COMBO_WAIT = 0.6, SINGLE_WAIT = 0.4, START_IN_BALL = 0.6;
-  const HEAL_RATE = 0.15, POWER_TIME = 8, POWER_MUL = 1.5, STOP_R = 260, STOP_TIME = 3;
-  const WALL_TIME = 6, WALL_LIFE = 8, WALL_R = 7, WALL_GAP = 16, WALL_MAX = 240;
-  const SPIKE_TIME = 6, SPIKE_EVERY = 0.5, SHOCK_R = 170, FREE_TIME = 6;
-  const PARADE_R = 200, PARADE_DMG = 50, PARADE_TIME = 6, SHIELD_HITS = 2, SHIELD_MUL = 0.5;
+  // 効果の数値（第2版で、1回ごとの効果を上げた。D-61）
+  const HEAL_RATE = 0.2, POWER_TIME = 10, POWER_MUL = 1.6, STOP_R = 280, STOP_TIME = 4;
+  const WALL_TIME = 8, WALL_LIFE = 10, WALL_R = 7, WALL_GAP = 16, WALL_MAX = 300;
+  const SPIKE_TIME = 8, SPIKE_EVERY = 0.5, SPIKE_MUL = 1.5, SHOCK_R = 190, SHOCK_BASE = 60, SHOCK_PER = 25, FREE_TIME = 8;
+  const PARADE_R = 220, PARADE_DMG = 80, PARADE_TIME = 6, SHIELD_HITS = 3, SHIELD_MUL = 0.5;
+  // 動いた距離（第2版。D-60）：ユニットが動いた距離の合計が、この長さになるたびに、すべての敵の攻撃までの回数を1減らす（盤面の横幅は 600）
+  const MOVE_STEPS = { off: Infinity, low: 900, normal: 600, high: 400 };
+  const MOVE_LABEL = { off: '減らさない', low: '少なめ', normal: 'ふつう', high: '多め' };
   const comboIn = (punis) => COMBOS.find((c) => c.members.every((no) => punis.some((p) => p.no === no))) || null;
   // ---- 属性（V-8。D-36〜D-47。docs/elements.md） ----
   const ELS = ['ob', 'mm', 'tn'];                    // 相性の順（おばか → まんまる → 短足 → おばか）
@@ -986,12 +1027,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // lineup と win は、練習の盤面の敵（V-8）。attrs は確定した属性、pending は付け替えを試している属性（確定する前）
   const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 6, reenter: true, eventText: true, capNum: true,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
-    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: 's1', showFav: false, markMode: 'mark', skillPlans: {} };
+    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: 's1', showFav: false, markMode: 'mark', skillPlans: {}, moveRate: 'normal' };
   const STORE_KEY = 'cutypanic-proto-v9';
-  // 玉ごとの、使うスキルの指定（V-9。D-55）。キーは「チームの形:玉」（例 'e:G'）。order：使う順番、off：使わないぷに、
-  // wait：コンボスキルが溜まるまで1体のスキルを使わない、mode：'ready' 溜まったものから（上ほど先）／'turn' 上から順番に1つずつ
+  // 玉ごとの、使うスキルの指定（V-9。D-55、D-64）。キーは「チームの形:玉」（例 'e:G'）。order：使う順番、off：使わないぷに、
+  // wait：コンボスキルが使えるようになるまで1体のスキルを使わない（第2版では、はじめはオフ。D-59）、mode：'ready' 溜まったものから（上ほど先）／'turn' 上から順番に1つずつ
+  // v：指定の形の版。第1版の保存データ（v なし）は、wait の既定が変わったので、wait をはじめの値に戻す
+  const PLAN_VER = 2;
   const planKey = (compId, capId) => compId + ':' + capId;
-  function defaultPlan(comp, capId) { return { order: (comp.caps[capId] || []).slice(), off: [], wait: true, mode: 'ready' }; }
+  function defaultPlan(comp, capId) { return { order: (comp.caps[capId] || []).slice(), off: [], wait: false, mode: 'ready', v: PLAN_VER }; }
   function planFor(comp, capId) {
     const p = settings.skillPlans[planKey(comp.id, capId)];
     return p ? copy(p) : defaultPlan(comp, capId);
@@ -1006,7 +1049,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         const o = defaultPlan(comp, capId);
         if (Array.isArray(p.order) && p.order.length === members.length && members.every((no) => p.order.includes(no))) o.order = p.order.slice();
         if (Array.isArray(p.off)) o.off = members.filter((no) => p.off.includes(no));
-        if (typeof p.wait === 'boolean') o.wait = p.wait;
+        if (typeof p.wait === 'boolean' && p.v === PLAN_VER) o.wait = p.wait;
         if (p.mode === 'ready' || p.mode === 'turn') o.mode = p.mode;
         out[k] = o;
       }
@@ -1020,6 +1063,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const ctx = canvas.getContext('2d');
   const stageEl = $('stage');
   const hpFill = $('hp-fill'), hpText = $('hp-text'), countText = $('count-text');
+  const moveBox = $('move-box'), moveText = $('move-text'), moveFill = $('move-fill');
   const chip = $('state-chip'), eventEl = $('event-line'), toastEl = $('toast');
   const opsEl = $('ops'), hintEl = $('gesture-hint'), skillsEl = $('skills');
   const ovHelp = $('ov-help'), ovSettings = $('ov-settings'), ovEnemies = $('ov-enemies'), ovResult = $('ov-result'), ovTeam = $('ov-team'), ovConfirm = $('ov-confirm');
@@ -1036,7 +1080,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     tray: tok('--tray', '#DDF2EC'), dot: tok('--tray-dot', '#C4E5DC'), rim: tok('--rim', '#F3B3C6'),
     ink: tok('--ink', '#2A2346'), accent: tok('--accent', '#FF6F91'), go: tok('--go', '#33B57C'),
     goInk: tok('--go-ink', '#1B6B47'), gold: tok('--gold', '#FFBE3D'), goldInk: tok('--gold-ink', '#6F4A00'),
-    event: tok('--event', '#2F5FD0'),
+    event: tok('--event', '#2F5FD0'), delay: tok('--delay', '#7B45D0'), delayInk: tok('--delay-ink', '#5A2CA8'),
   };
 
   // ---- 状態 ----
@@ -1150,6 +1194,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (typeof s.showFav === 'boolean') o.showFav = s.showFav;
     if (s.markMode === 'mark' || s.markMode === 'art') o.markMode = s.markMode;
     o.skillPlans = sanitizePlans(s.skillPlans);
+    if (own(MOVE_STEPS, s.moveRate)) o.moveRate = s.moveRate;
     if (!hasBoss(o.lineup)) o.win = 'all';
     return o;
   }
@@ -1238,9 +1283,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     const teamMax = teamHpOf(comp, attrs);   // チームの HP は、戦闘を始めたときの編成で決めたまま変えない（D-41）
     return {
       mode: practice ? 'practice' : 'stage', stage, comp, attrs, lineName: practice ? practiceName() : stage.name,
-      units, enemies, puni, slots: teamSlots(comp).map((s) => ({ ...s, lastNo: 0 })), broken: [],
+      units, enemies, puni, slots: teamSlots(comp).map((s) => ({ ...s, lastNo: 0, comboLeft: {} })), broken: [],   // comboLeft：コンボスキルごとの、後の段の残り（D-59）
       plans: Object.fromEntries(Object.keys(comp.caps).map((id) => [id, planFor(comp, id)])),   // 使うスキルの指定は、戦闘を始めたときのもの
       powerT: 0, freeT: 0, shield: 0, walls: [], spikeLast: new Map(), skillLog: [], skillUses: 0, healed: 0, blocked: 0, wallBlocks: 0,
+      moveAcc: 0, moveDist: 0, moveTurns: 0,   // 動いた距離（D-60）：次に1減るまでに動いた距離、動いた距離の合計、動いた距離で減らした回数（移動カウント）
       events: { pop: 0, fuse: 0, swap: 0, brk: 0, back: 0, enter: 0, merge: 0, parade: 0, paradeBack: 0 }, lastEvent: '', lastEventT: -99,
       preset: practice ? presetOf(settings.lineup) : null,
       aff: { give: { up: [0, 0], even: [0, 0], down: [0, 0] }, take: { up: [0, 0], even: [0, 0], down: [0, 0] } }, reward: 0,
@@ -1250,11 +1296,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   }
   // bare：最初から玉の外にいるぷに（玉に入らない）。el：このぷにに付けた属性（玉の中では効かない）
   // r：スキルが使えるまで、あと何回か（衝突カウントで数える。0で使える）。r0：数え始めたときの回数（ゲージの見せ方に使う）
+  // delayed：スキルを使って、待つ回数が増えている（デバフ。D-63。溜まると消える）
   // 戦闘の始めは、玉の外のぷにはスキルターンの数から、玉の中のぷにはその6割から数え始める（V-9。仮）
   function makePuni(no, slot, bare, attrs) {
     const d = PUNI_DEFS.find((x) => x.no === no);
     const r = Math.round(SKILLS[no].turn * (bare ? 1 : START_IN_BALL));
-    return { ...d, slot, bare, el: own(EL, attrs[no]) ? attrs[no] : d.fav, r, r0: r, spikeT: 0, wallT: 0, wallX: null, wallY: 0 };
+    return { ...d, slot, bare, el: own(EL, attrs[no]) ? attrs[no] : d.fav, r, r0: r, delayed: false, spikeT: 0, wallT: 0, wallX: null, wallY: 0 };
   }
   // チームの HP：ぷに1体 110。最初から玉の外にいるぷにが得意な属性なら、1割増し（玉の中では属性が効かない。D-41、D-42）
   function teamHpOf(comp, attrs) {
@@ -1276,7 +1323,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       act: null, actT: 0, actLen: 1, dashX: 0, dashY: 0, warpX: 0, warpY: 0,
       dodgeRest: 0, backoff: 0, backFrom: null, decideT: 0, specialT: rand(SPECIAL_FIRST[0], SPECIAL_FIRST[1]),
       route: null, routeKey: '', s: 0, dir: Math.random() < 0.5 ? 1 : -1, goal: -1, target: null, guarding: null, enraged: false, charging: false,
-      hits: 0, dodges: 0, dashes: 0, warps: 0, downAt: null, stopT: 0, lastWallT: -9,
+      hits: 0, dodges: 0, dashes: 0, warps: 0, downAt: null, stopT: 0, lastWallT: -9, movePulse: 0,
       hitFlash: 0, alive: true, rest: 0.9, seed: rand(0, TAU) };
   }
   function placeBodies() {
@@ -1381,6 +1428,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       else if (u.mode === 'return') steerTo(u, u.retX, u.retY, 520, 8, dt);
     }
     for (const e of state.enemies) { if (!e.alive) continue; if (e.stopT > 0) holdStill(e, dt); else think(e, dt); }   // ストップの間は、自分では動かない（V-9）
+    let moved = 0;
     for (const u of units) {
       if (u.mode === null) {
         const sp = Math.hypot(u.vx, u.vy);
@@ -1389,8 +1437,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         if (sp * f < STOP_SPEED) { u.vx = 0; u.vy = 0; }
       }
       u.x += u.vx * dt; u.y += u.vy * dt;
+      moved += Math.hypot(u.vx, u.vy) * dt;
     }
-    for (const e of state.enemies) { if (e.alive) { e.x += e.vx * dt; e.y += e.vy * dt; } }
+    for (const e of state.enemies) { if (e.alive) { e.x += e.vx * dt; e.y += e.vy * dt; if (e.movePulse > 0) e.movePulse = Math.max(0, e.movePulse - dt); } }
+    if (state.phase === 'play') moveCountdown(moved);
     const bodies = allBodies();
     for (const b of bodies) wallCollide(b);
     if (state.walls.length) for (const e of state.enemies) if (e.alive) wallsCollide(e);   // かべづくりの壁（敵だけを止める。V-9）
@@ -1398,6 +1448,25 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     // 玉どうしの重なりを直すと、壁ぎわの玉が壁に食い込むことがあるので、位置だけ壁の内側に戻す（第2版。残った重なりは次のコマで直る）
     for (const b of bodies) { b.x = clamp(b.x, RIM + b.r, W - RIM - b.r); b.y = clamp(b.y, RIM + b.r, H - RIM - b.r); }
     spikeTouches();
+  }
+  // 動いた距離（第2版。D-60）：ユニットが動いた距離の合計が決まった長さ（MOVE_STEPS）になるたびに、移動カウントを1増やし、
+  // すべての敵の攻撃までの回数を1減らす。スキルのゲージは、衝突だけで溜まる（草案の戦闘のルール⑤）
+  const moveStep = () => MOVE_STEPS[settings.moveRate] || Infinity;
+  function moveCountdown(d) {
+    const per = moveStep();
+    if (!isFinite(per) || !(d > 0)) return;
+    state.moveDist += d;
+    state.moveAcc += d;
+    while (state.moveAcc >= per) {
+      state.moveAcc -= per;
+      state.moveTurns += 1;
+      for (const e of state.enemies) {
+        if (!e.alive) continue;
+        e.countdown -= 1;
+        e.movePulse = 0.5;
+        while (e.countdown <= 0 && state.phase === 'play') { enemyAttack(e); e.countdown += e.interval; }
+      }
+    }
   }
   // ---- スキルの効果で、時間で進むもの（V-9） ----
   const powerMul = () => (state.powerT > 0 ? POWER_MUL : 1);
@@ -1462,7 +1531,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         if (last !== undefined && state.t - last < SPIKE_EVERY) continue;
         state.spikeLast.set(key, state.t);
         const m = AFF(u.el, e.el);   // 相性を掛けるのは、玉の外のぷにだけ（玉と、合体したぷには1倍。D-58）
-        const dmg = Math.max(1, Math.round(u.atk * m * powerMul()));
+        const dmg = Math.max(1, Math.round(u.atk * SPIKE_MUL * m * powerMul()));   // 攻撃力の1.5倍（第2版。D-61）
         noteAff('give', m, dmg);
         damageEnemy(e, dmg, e.x, e.y - e.r - 6, 'skill', m);
       }
@@ -2007,7 +2076,27 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // ---- 衝突の数え方（D-12、D-20） ----
   const slotById = (id) => state.slots.find((s) => s.id === id) || null;
   // スキルのゲージ（V-9）：ユニットがぶつかると、中のぷにの「あと何回」が、中のぷにの数だけ減る（衝突カウントと同じ数え方。D-54）
-  function chargeUnit(u) { const n = u.punis.length; for (const p of u.punis) p.r = Math.max(0, p.r - n); }
+  // ぶつかったユニットの、中のぷにのゲージを進める（中のぷにの数だけ。D-54）。
+  // コンボスキルの後の段（D-59）：ぶつかる前に、中の全員のスキルが溜まっていたら、玉を1つとして1回進める（中のぷにの数によらない）
+  function chargeUnit(u) {
+    const slot = u.cap ? slotById(u.cap.id) : null;
+    const combo = slot ? comboIn(u.punis) : null;
+    if (combo && u.punis.every((p) => p.r <= 0)) {
+      const left = comboLeftOf(slot, combo);
+      if (left > 0) { slot.comboLeft[combo.id] = left - 1; comboTick(u, left - 1); }
+    }
+    const n = u.punis.length;
+    for (const p of u.punis) {
+      if (p.r <= 0) continue;
+      p.r = Math.max(0, p.r - n);
+      if (p.r === 0) { p.delayed = false; addRing(u.x, u.y, u.r + 2, u.r + 20, 0.4, COL.gold, 4); }   // 溜まった
+    }
+  }
+  // 後の段が1つ進んだ：青い輪と、残りの回数
+  function comboTick(u, left) {
+    addRing(u.x, u.y, u.r + 10, u.r + 30, 0.45, COL.event, 5);
+    floatText(u.x, u.y + u.r + 30, left > 0 ? 'コンボ あと' + left : 'コンボ 使える！', 'combo', 1.1);
+  }
   function processContacts() {
     const list = state.frameContacts;
     state.frameContacts = [];
@@ -2055,7 +2144,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       const e = c.a.kind === 'enemy' ? c.a : c.b.kind === 'enemy' ? c.b : null;
       if (u && e && e.alive && !c.byEnemy) {   // 敵のほうから当たったときは、敵にダメージが入らない（V-7 で足した決まり）
         const m = AFF(u.el, e.el);              // 相性（D-45）。玉と、合体したぷには1倍
-        const dmg = Math.round(u.atk * clamp(c.impact / 300, 0.4, 2.5) * m * powerMul());   // パワーアップの間は1.5倍（V-9）
+        const dmg = Math.round(u.atk * clamp(c.impact / 300, 0.4, 2.5) * m * powerMul());   // パワーアップの間は1.6倍（V-9。第2版）
         e.hits += 1;
         noteAff('give', m, dmg);
         damageEnemy(e, dmg, c.x, c.y - 10, 'dmg', m);
@@ -2466,8 +2555,24 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // ---- スキル（V-9。D-53〜D-58） ----
   const puniByNo = (no) => state.puni.find((p) => p.no === no);
   const fillOf = (p) => clamp(1 - p.r / Math.max(1, p.r0), 0, 1);
+  // コンボスキルの進み具合（D-59）。前の段（stage 1）：中の全員のスキルが溜まるまで。後の段（stage 2）：そのあと、玉を1つとして count 回ぶつかるまで
+  const comboLeftOf = (slot, c) => (own(slot.comboLeft, c.id) ? slot.comboLeft[c.id] : c.count);
+  function comboStatus(slot, u) {
+    const combo = comboIn(u.punis);
+    if (!combo) return null;
+    const total = u.punis.length, charged = u.punis.filter((p) => p.r <= 0).length, left = comboLeftOf(slot, combo);
+    const stage = charged < total ? 1 : left > 0 ? 2 : 3;
+    const fill = stage === 1 ? 0.5 * Math.min(...u.punis.map(fillOf)) : stage === 2 ? 0.5 + 0.5 * (1 - left / combo.count) : 1;
+    return { combo, total, charged, left, stage, ready: stage === 3, fill };
+  }
+  const comboLine = (cs) => (cs.ready ? 'コンボ 使える' : cs.stage === 2 ? 'コンボ あと' + cs.left + '回' : 'コンボ ' + cs.charged + '/' + cs.total + '体');
+  const comboWhy = (cs) => (cs.stage === 2 ? 'あと' + cs.left + '回ぶつかると使えます'
+    : '中の全員のスキルが溜まってから、さらに' + cs.left + '回ぶつかると使えます。溜まったのは' + cs.charged + '/' + cs.total + '体');
+  // 待つ回数が増えて待っているか（デバフ。D-63）
+  const actDelayed = (a) => !a.off && !a.ready && (a.kind === 'combo' ? a.u.punis.some((p) => p.delayed && p.r > 0) : !!(a.p && a.p.delayed && a.p.r > 0));
   // ボタン（戦闘を始めたときのユニット）ごとに、今押すと何が起きるかを決める。
-  // 玉の外のぷに：自分のスキル。玉：コンボスキルがあれば最優先（wait なら溜まるまで待つ）。なければ、指定の順番で1体のスキル
+  // 玉の外のぷに：自分のスキル。玉：コンボスキルが使えるなら最優先（D-59）。使えないうちは、指定の順番で1体のスキル（wait の指定なら、コンボスキルを待つ）
+  // 玉の action には、コンボスキルの進み具合（cs）を付ける（ボタンの4行目と、盤面の青い目盛りに使う）
   function slotAction(slot) {
     if (slot.no) {
       const p = puniByNo(slot.no), u = state.units.find((x) => !x.dead && x.punis.includes(p));
@@ -2485,14 +2590,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
     if (!u.punis.length) return { off: true, short: '空の玉', why: '玉が空です' };
     const plan = state.plans[slot.id] || defaultPlan(state.comp, slot.id);
-    const combo = comboIn(u.punis);
-    let comboAct = null;
-    if (combo) {
-      const ms = combo.members.map(puniByNo);
-      const left = Math.max(...ms.map((p) => p.r));
-      comboAct = { kind: 'combo', u, combo, name: combo.name, ready: left <= 0, left, fill: Math.min(...ms.map(fillOf)) };
-      if (comboAct.ready || plan.wait) return comboAct;
-    }
+    const cs = comboStatus(slot, u);
+    const comboAct = cs ? { kind: 'combo', u, combo: cs.combo, name: cs.combo.name, ready: cs.ready, left: cs.left, fill: cs.fill, cs } : null;
+    if (comboAct && (comboAct.ready || plan.wait)) return comboAct;
     // 指定にないぷに（入れ替えなどで入ってきたぷに）は、順番の最後に足す
     const order = plan.order.concat(u.punis.map((p) => p.no).filter((no) => !plan.order.includes(no)));
     const list = order.map((no) => u.punis.find((p) => p.no === no)).filter((p) => p && !plan.off.includes(p.no));
@@ -2504,8 +2604,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     } else {
       p = list.find((q) => q.r <= 0) || list.reduce((a, b) => (b.r < a.r ? b : a));
     }
-    const act = { kind: 'single', u, p, name: SKILLS[p.no].name, ready: p.r <= 0, left: p.r, fill: fillOf(p) };
-    return comboAct && comboAct.left <= act.left ? comboAct : act;
+    return { kind: 'single', u, p, name: SKILLS[p.no].name, ready: p.r <= 0, left: p.r, fill: fillOf(p), cs };
   }
   function useSkill(i) {
     const slot = state && state.slots[i];
@@ -2515,19 +2614,42 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   function fireSkill(slot, tell) {
     const a = slotAction(slot);
     if (a.off) { if (tell) toast(slot.name + '：' + a.why); return false; }
-    if (!a.ready) { if (tell) toast(slot.name + '：' + a.name + 'は、まだ使えません（あと ' + a.left + '）'); return false; }
+    if (!a.ready) { if (tell) toast(slot.name + '：' + a.name + 'は、まだ使えません（' + (a.kind === 'combo' ? comboWhy(a.cs) : 'あと ' + a.left) + '）'); return false; }
+    let adds;
     if (a.kind === 'combo') {
-      for (const p of a.u.punis) { p.r += Math.round(SKILLS[p.no].turn * COMBO_WAIT); p.r0 = p.r; }   // 中の全員が待つ（D-55）
+      adds = a.u.punis.map((p) => { const add = Math.round(SKILLS[p.no].turn * COMBO_WAIT); p.r += add; p.r0 = p.r; p.delayed = true; return [p, add]; });   // 中の全員が待つ（D-55）
+      slot.comboLeft[a.combo.id] = a.combo.count;   // 後の段は、また初めから（D-59）
       logSkill(a.combo.name, 'コンボ（' + a.u.cap.name + '）');
       sayUse(slot, a.combo.name, doCombo(a.combo, a.u));
     } else {
       const p = a.p;
       p.r = p.r0 = Math.round(SKILLS[p.no].turn * (a.kind === 'bare' ? 1 : SINGLE_WAIT));   // 玉の外はスキルターンの分、玉の中は使ったぷにだけ4割（D-54、D-55）
+      p.delayed = true;
+      adds = [[p, p.r]];
       if (a.kind === 'single') slot.lastNo = p.no;
       logSkill(a.name, a.kind === 'bare' ? 'ぷに' + p.no + '（玉の外）' : 'ぷに' + p.no + '（' + a.u.cap.name + 'の中）');
       sayUse(slot, a.name, doSkill(p, a.u));
     }
+    delayFx(slot, a, adds);
     return true;
+  }
+  // デバフの演出（D-63）：待つ回数が増えたぷにに、紫の輪が縮んで巻きつき、「スキルターン +N」を出す。ボタンも紫に光って揺れる
+  function delayFx(slot, a, adds) {
+    for (const [p, add] of adds) state.fx.push({ type: 'delay', p, add, x: a.u.x, y: a.u.y, t: 0, life: 1.3 });
+    const text = a.kind === 'combo' ? '全員 スキルターン +' + adds.map((x) => x[1]).join('・') : (a.kind === 'single' ? 'ぷに' + a.p.no + ' ' : '') + 'スキルターン +' + adds[0][1];
+    floatText(a.u.x, a.u.y + a.u.r + 34, text, 'delay', 1.6);
+    const b = skillBtns[state.slots.indexOf(slot)];
+    if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+  }
+  // ぷにの今の場所（玉の中なら、玉の中の位置）と、描く大きさ
+  function puniSpot(p) {
+    const u = state.units.find((x) => !x.dead && x.punis.includes(p));
+    if (!u) return null;
+    if (u.cap) {
+      const n = Math.min(3, u.punis.length), i = u.punis.indexOf(p);
+      if (i >= 0 && i < n) return { x: u.x + INNER[n][i][0] * u.r, y: u.y + INNER[n][i][1] * u.r, r: PUNI_SIZES[p.size].r * 0.78 };
+    }
+    return { x: u.x, y: u.y, r: u.r };
   }
   // 上の行に、使ったスキルと、起きたこと（note）を出す
   function sayUse(slot, name, note) { if (settings.eventText) { state.lastEvent = slot.name + 'が「' + name + '」を使った' + (note ? '：' + note : ''); state.lastEventT = state.t; } }
@@ -2564,7 +2686,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       }
       case 'wall': p.wallT = WALL_TIME; p.wallX = null; return WALL_TIME + '秒、通った道に壁を作る';
       case 'spike': p.spikeT = SPIKE_TIME; return SPIKE_TIME + '秒、触れた敵にダメージ';
-      case 'shock': { const n = shockWave(u, SHOCK_R, 40 + 20 * Math.max(1, u.punis.length)); return n ? n + '体に当たった' : '届く敵がいなかった'; }
+      case 'shock': { const n = shockWave(u, SHOCK_R, SHOCK_BASE + SHOCK_PER * Math.max(1, u.punis.length)); return n ? n + '体に当たった' : '届く敵がいなかった'; }
       case 'again': state.freeT = FREE_TIME; state.cooldown = 0; return FREE_TIME + '秒、続けて操作できる';
     }
     return '';
@@ -2714,12 +2836,40 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     state.lastEvent = long;
     state.lastEventT = state.t;
   }
+  // 浮かぶ文字の大きさと置く場所。上と左右の端で切れないようにする（V-9）
+  const textSize = (style) => (style === 'count' ? 22 : style === 'attack' ? 21 : style === 'info' ? 19 : style === 'combo' || style === 'delay' ? 18 : 20);
+  function textBox(f) {
+    const size = textSize(f.style), k = clamp(f.t / f.life, 0, 1);
+    ctx.font = '800 ' + size + 'px ' + FONT;
+    const half = ctx.measureText(f.text).width / 2 + 6;
+    const x = half * 2 < W - 2 * RIM ? clamp(f.x, RIM + half, W - RIM - half) : W / 2;
+    const y = Math.max(RIM + size * 0.6 + 2, f.y - 34 * easeOut(k));
+    return { size, half, x, y, h: size + 4 + (f.sub ? size * 0.92 : 0) };
+  }
+  // 浮かぶ文字が重ならないようにする（V-9。第2版）。古い文字から順に置き、重なる文字はずらす
+  // （盤面の下のほうでは上へ、ほかは下へ）。前の文字が消えたら、なめらかに元の場所へ戻る
+  function layoutTexts(dt) {
+    const placed = [];
+    for (const f of state.fx) {
+      if (f.type !== 'text') continue;
+      const b = textBox(f), top0 = b.y - b.size / 2 - 2, down = b.y < H * 0.62;
+      let dy = 0;
+      for (let i = 0; i < 10; i++) {
+        const top = top0 + dy, hit = placed.find((q) => Math.abs(q.x - b.x) < q.half + b.half && top < q.bottom && top + b.h > q.top);
+        if (!hit) break;
+        dy = down ? hit.bottom - top0 : hit.top - b.h - top0;
+      }
+      f.ly = f.ly === undefined ? dy : f.ly + (dy - f.ly) * Math.min(1, dt * 12);
+      placed.push({ x: b.x, half: b.half, top: top0 + dy, bottom: top0 + dy + b.h });
+    }
+  }
   function updateFx(dt) {
     for (const f of state.fx) {
       f.t += dt;
       if (f.type === 'shard') { f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.va * dt; const k = Math.exp(-3 * dt); f.vx *= k; f.vy *= k; }
     }
     state.fx = state.fx.filter((f) => f.t < f.life);
+    layoutTexts(dt);
     state.shake = Math.max(0, state.shake - dt);
     state.flash = Math.max(0, state.flash - dt);
     for (const u of state.units) {
@@ -2811,6 +2961,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         ctx.translate(px * r + jx * (1 + i * 0.3), py * r + jy * (1 + i * 0.3));
         applySquash(u.sqA, u.sq * 1.1);
         drawPuni(0, 0, PUNI_SIZES[p.size].r * 0.78, false, ELTINT.w, String(p.no));   // 玉の中では属性がないので白（D-41、D-46）
+        innerGauge(p, PUNI_SIZES[p.size].r * 0.78);
         ctx.restore();
       });
       ctx.restore();
@@ -2845,20 +2996,40 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       ctx.fillStyle = '#D94A7E'; ctx.fill();
     }
     // スキルのゲージ（V-9：今押すと使うスキルの溜まり具合）
+    // 第2版：待つ回数が増えている間（デバフ。D-63）は、残りを紫の点線で回し、左下に砂時計。コンボスキルのある玉は、外側に後の段の青い目盛り（D-59）
     const slot = ringSlot(u);
     if (slot) {
       const a = slotAction(slot);
       const f = a.off ? 0 : a.ready ? 1 : a.fill;
+      const delayed = actDelayed(a);
       ctx.lineCap = 'round';
       ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(255,190,61,0.25)';
-      ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, TAU); ctx.stroke();
+      if (delayed) {
+        ctx.save();
+        ctx.setLineDash([6, 6]); ctx.lineDashOffset = reduceMotion ? 0 : -state.t * 16;
+        ctx.lineWidth = 5; ctx.strokeStyle = COL.delay;
+        ctx.beginPath(); ctx.arc(0, 0, r + 7, -Math.PI / 2 + TAU * f, -Math.PI / 2 + TAU); ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = 'rgba(255,190,61,0.25)';
+        ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, TAU); ctx.stroke();
+      }
       if (f > 0) {
         ctx.strokeStyle = COL.gold;
         ctx.globalAlpha = f >= 1 && !reduceMotion ? 0.65 + 0.35 * Math.sin(state.t * 8) : 1;
         ctx.beginPath(); ctx.arc(0, 0, r + 7, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
         ctx.globalAlpha = 1;
       }
+      if (!a.off && a.cs) drawComboTicks(r, a.cs);
+      if (delayed) drawHourglass(-r * 0.74, r * 0.74);
+    } else if (u.punis.some((p) => p.delayed && p.r > 0)) {
+      // ボタンのないユニット（玉から飛び出したぷに など）：待つ回数が増えている間は、残りを紫の点線で出す（使えるようにはならないので、金色は出さない）
+      const p = u.punis.find((q) => q.delayed && q.r > 0), f = fillOf(p);
+      ctx.save();
+      ctx.setLineDash([5, 6]); ctx.lineDashOffset = reduceMotion ? 0 : -state.t * 16;
+      ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.strokeStyle = COL.delay; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(0, 0, r + 6, -Math.PI / 2 + TAU * f, -Math.PI / 2 + TAU); ctx.stroke();
+      ctx.restore();
     }
     // 合体の残り時間
     if (u.merged) {
@@ -2891,6 +3062,45 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       drawBadge(r, '合');
     }
     ctx.restore();
+  }
+  // コンボスキルの後の段（D-59）：外側に count 個の目盛り。前の段の間は薄く、後の段で1回ぶつかるごとに1つ青くなる。使えるときは光る
+  function drawComboTicks(r, cs) {
+    const n = cs.combo.count, R = r + 15, gap = 0.16, done = cs.stage === 1 ? 0 : n - cs.left;
+    ctx.save();
+    ctx.lineCap = 'butt'; ctx.lineWidth = 5;
+    for (let i = 0; i < n; i++) {
+      const a0 = -Math.PI / 2 + (i / n) * TAU + gap / 2, a1 = a0 + TAU / n - gap;
+      const on = i < done;
+      ctx.globalAlpha = on ? (cs.ready && !reduceMotion ? 0.6 + 0.4 * Math.sin(state.t * 8) : 1) : cs.stage === 1 ? 0.35 : 0.7;
+      ctx.strokeStyle = on ? COL.event : 'rgba(47,95,208,0.28)';
+      ctx.beginPath(); ctx.arc(0, 0, R, a0, a1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 砂時計の印（待つ回数が増えている。D-63）
+  function drawHourglass(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.fillStyle = COL.delay; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4.5, -6); ctx.lineTo(4.5, -6); ctx.moveTo(-4.5, 6); ctx.lineTo(4.5, 6);
+    ctx.moveTo(-3.6, -5.6); ctx.quadraticCurveTo(-3.4, -1.2, 0, 0); ctx.quadraticCurveTo(-3.4, 1.2, -3.6, 5.6);
+    ctx.moveTo(3.6, -5.6); ctx.quadraticCurveTo(3.4, -1.2, 0, 0); ctx.quadraticCurveTo(3.4, 1.2, 3.6, 5.6);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2.4, 5.2); ctx.lineTo(2.4, 5.2); ctx.lineTo(0, 2.6); ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+  }
+  // 玉の中のぷにの小さなゲージ（第2版）：溜まったら金色の輪。待つ回数が増えている間は、残りが紫（D-63）
+  function innerGauge(p, pr) {
+    const R = pr + 3;
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    if (p.r <= 0) { ctx.strokeStyle = COL.gold; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); return; }
+    const f = fillOf(p);
+    ctx.strokeStyle = p.delayed ? COL.delay : 'rgba(95,89,132,0.28)';
+    ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2 + TAU * f, -Math.PI / 2 + TAU); ctx.stroke();
+    if (f > 0) { ctx.strokeStyle = COL.gold; ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); }
   }
   // 割れた玉が戻る場所と、戻るまでの時間
   function drawBroken() {
@@ -3002,9 +3212,18 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (e.reactions.includes('hp') && !e.enraged) { ctx.fillStyle = COL.ink; ctx.fillRect(bx + bw * ENRAGE_AT - 1, by - 3, 2, 13); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (e.boss) { ctx.fillStyle = COL.ink; ctx.font = '800 13px ' + FONT; ctx.fillText('BOSS', e.x, by - 10); }
-    // 攻撃まであと何回か
+    // 攻撃まであと何回か。まわりの線は、次に移動カウントが増える（攻撃までの回数が1減る）までに動く距離（第2版。D-60）
     const cx = e.x + r * 0.8, cy = e.y - r * 0.62, near = e.countdown <= 3;
-    ctx.beginPath(); ctx.arc(cx, cy, 15, 0, TAU);
+    const per = moveStep();
+    if (isFinite(per)) {
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(42,35,70,0.16)';
+      ctx.beginPath(); ctx.arc(cx, cy, 19.5, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = COL.accent;
+      ctx.beginPath(); ctx.arc(cx, cy, 19.5, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(state.moveAcc / per, 0, 1)); ctx.stroke();
+    }
+    const pulse = e.movePulse > 0 && !reduceMotion ? 1 + 0.35 * Math.sin((e.movePulse / 0.5) * Math.PI) : 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 15 * pulse, 0, TAU);
     ctx.fillStyle = near ? COL.accent : '#FFFFFF'; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = near ? COL.accent : COL.ink; ctx.stroke();
     ctx.fillStyle = near ? '#FFFFFF' : COL.ink; ctx.font = '800 15px ' + FONT;
@@ -3248,20 +3467,37 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         ctx.fillStyle = 'rgba(170,222,216,0.95)'; ctx.fill();
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(70,130,140,0.6)'; ctx.stroke();
         ctx.restore();
+      } else if (f.type === 'delay') {            // デバフ（D-63）：紫の輪が2つ、ぷにに向かって縮んで巻きつく。まわりの点も回りながら近づく
+        const sp = puniSpot(f.p) || { x: f.x, y: f.y, r: 20 };
+        ctx.save();
+        ctx.strokeStyle = COL.delay; ctx.fillStyle = COL.delay;
+        for (const lag of [0, 0.2]) {
+          const kk = clamp((k - lag) / 0.55, 0, 1);
+          if (kk <= 0 || kk >= 1) continue;
+          ctx.globalAlpha = kk < 0.8 ? 0.95 : (1 - kk) * 4.75;
+          ctx.lineWidth = 3 + 3 * kk;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 5 + (1 - easeOut(kk)) * 54, 0, TAU); ctx.stroke();
+        }
+        if (k < 0.7) {
+          const kk = k / 0.7, rr = sp.r + 8 + (1 - easeOut(kk)) * 48, rot = (reduceMotion ? 0 : kk * 2.4) + f.p.no;
+          ctx.globalAlpha = 1 - kk * 0.6;
+          for (let i = 0; i < 8; i++) { const ang = rot + (i / 8) * TAU; ctx.beginPath(); ctx.arc(sp.x + Math.cos(ang) * rr, sp.y + Math.sin(ang) * rr, 3.2, 0, TAU); ctx.fill(); }
+        }
+        // 巻きついたあと、少しのあいだ紫に光る
+        if (k > 0.45) { ctx.globalAlpha = (1 - k) * 0.9; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 4, 0, TAU); ctx.stroke(); }
+        ctx.restore();
+        ctx.globalAlpha = 1;
       } else if (f.type === 'beam') {             // 敵の攻撃が、いちばん近いユニットに当たった（D-44）
         ctx.globalAlpha = 1 - k;
         ctx.lineWidth = Math.max(1, 9 * (1 - k * 0.6)); ctx.lineCap = 'round'; ctx.strokeStyle = COL.accent;
         ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x1, f.y1); ctx.stroke();
         ctx.globalAlpha = 1;
       } else {
-        const size = f.style === 'count' ? 22 : f.style === 'attack' ? 21 : f.style === 'info' ? 19 : 20;
-        const y = Math.max(RIM + size * 0.6 + 2, f.y - 34 * easeOut(k));   // 盤面の上の端で切れないようにする（V-9）
-        const color = f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : f.style === 'event' ? COL.event : COL.accent;
+        const b = textBox(f), size = b.size, x = b.x, y = b.y + (f.ly || 0);   // 端で切れず、ほかの文字と重ならない場所（V-9）
+        const color = f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : f.style === 'event' || f.style === 'combo' ? COL.event : f.style === 'delay' ? COL.delayInk : COL.accent;
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = '800 ' + size + 'px ' + FONT;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const half = ctx.measureText(f.text).width / 2 + 6;
-        const x = half * 2 < W - 2 * RIM ? clamp(f.x, RIM + half, W - RIM - half) : W / 2;   // 左右の端でも切れないようにする（V-9）
         ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
         ctx.strokeText(f.text, x, y);
         ctx.fillStyle = color;
@@ -3286,6 +3522,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (hudCache.hpw !== w) { hudCache.hpw = w; hpFill.style.width = w; hpFill.classList.toggle('low', hpPct < 0.3); }
     setText(hpText, 'hp', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax);
     setText(countText, 'count', String(state.count));
+    if (!moveBox.hidden) {
+      setText(moveText, 'move', String(state.moveTurns));
+      const mw = (clamp(state.moveAcc / moveStep(), 0, 1) * 100).toFixed(0) + '%';
+      if (hudCache.mvw !== mw) { hudCache.mvw = mw; moveFill.style.width = mw; }
+    }
     let text, cls;
     if (state.phase === 'clear') { text = 'クリア'; cls = 'chip end'; }
     else if (state.phase === 'over') { text = 'ゲームオーバー'; cls = 'chip end'; }
@@ -3300,26 +3541,31 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (hudCache.modeCls !== state.mode) { hudCache.modeCls = state.mode; modeChip.classList.toggle('stage', state.mode === 'stage'); }
     const fresh = settings.eventText && state.t - state.lastEventT < 2.5;
     if (hudCache.evFresh !== fresh) { hudCache.evFresh = fresh; eventEl.classList.toggle('fresh', fresh); }
-    // スキルのボタン（V-9）：今押すと使うスキルと、あと何回か
+    // スキルのボタン（V-9）：今押すと使うスキルと、あと何回か。4行目は、コンボスキルの進み具合（第2版。D-59）
     state.slots.forEach((s, i) => {
       const b = skillBtns[i];
       if (!b) return;
       const a = slotAction(s);
+      const delayed = actDelayed(a);
       // 使えないとき：上の行に、使えないわけ（パレード中、割れている など）、下の行に、戻るまでの秒数
       const name = a.off ? a.short : a.name;
-      const left = a.off ? (a.secs ? a.secs.toFixed(1) + '秒' : '—') : a.ready ? '使える' : 'あと ' + a.left;
+      const left = a.off ? (a.secs ? a.secs.toFixed(1) + '秒' : '—') : a.ready ? '使える' : a.kind === 'combo' ? 'コンボを待つ' : 'あと ' + a.left;
+      const cl = !a.off && a.cs ? comboLine(a.cs) : '';
       const fill = (a.off ? 0 : a.ready ? 1 : a.fill).toFixed(2);
-      const key = name + '|' + left + '|' + fill + '|' + (a.kind || 'off');
+      const key = name + '|' + left + '|' + fill + '|' + (a.kind || 'off') + '|' + cl + '|' + delayed;
       if (hudCache['sk' + i] === key) return;
       hudCache['sk' + i] = key;
       b.style.setProperty('--fill', fill);
       b.classList.toggle('full', !a.off && a.ready);
       b.classList.toggle('off', !!a.off);
       b.classList.toggle('combo', a.kind === 'combo');
+      b.classList.toggle('delay', delayed);
       b.classList.toggle('long', name.length >= 6);
       b.querySelector('.sk-name').textContent = name;
-      b.querySelector('.sk-left').textContent = left;
-      b.setAttribute('aria-label', s.name + '：' + (a.off ? a.why + (a.secs ? '（あと ' + a.secs.toFixed(1) + '秒）' : '') : (a.kind === 'combo' ? 'コンボスキル ' : '') + a.name + '、' + left));
+      b.querySelector('.sk-left').innerHTML = (delayed ? HOURGLASS : '') + left;
+      b.querySelector('.sk-combo').textContent = cl;
+      b.setAttribute('aria-label', s.name + '：' + (a.off ? a.why + (a.secs ? '（あと ' + a.secs.toFixed(1) + '秒）' : '')
+        : (a.kind === 'combo' ? 'コンボスキル ' : '') + a.name + '、' + left + (delayed ? '（スキルを使って、待つ回数が増えています）' : '') + (cl ? '。' + cl : '')));
     });
     // 効いているスキル（盤面の左上）
     const effs = [];
@@ -3330,6 +3576,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (hudCache.eff !== ek) { hudCache.eff = ek; effectsEl.innerHTML = effs.map(([c, t]) => '<span class="eff ' + c + '">' + t + '</span>').join(''); }
     updateFavPanel();
   }
+  // 砂時計の印（待つ回数が増えている。D-63）
+  const HOURGLASS = '<svg class="hg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1h7M2.5 11h7M3.2 1.2c0 3 2.8 3.4 2.8 4.8S3.2 7.8 3.2 10.8M8.8 1.2c0 3-2.8 3.4-2.8 4.8s2.8 1.8 2.8 4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 10.2h3.6L6 8.2z" fill="currentColor"/></svg>';
   // 左上の札（効いているスキル）は、右上の得意な属性と重ならない幅にする
   function fitEffects(cssW) {
     const cw = cssW || parseFloat(canvas.style.width) || 0;
@@ -3374,17 +3622,19 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     : '練習の盤面：報酬なし。「編成」で属性を変えて、何度でも試せます');
   const knobLabel = () => '全体の速さ：' + settings.speed + '倍 ・ よけ始める近さ：' + REACH[settings.reach].label + ' ・ 次によけるまでの休み：' + (settings.rest ? settings.rest + '秒' : 'なし') + ' ・ 合図の長さ：' + settings.tele + '秒';
   const modeLabel = () => (state.mode === 'stage' ? state.stage.name + '「' + state.stage.title + '」' : '練習（' + state.lineName + '）') + ' ・ チーム：' + state.comp.name + ' ・ '
-    + knobLabel() + ' ・ 中身の変化：' + FREQ_LABEL[settings.freq] + ' ・ ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : '指の動かし方');
+    + knobLabel() + ' ・ 中身の変化：' + FREQ_LABEL[settings.freq] + ' ・ 動いた距離で減らす：' + MOVE_LABEL[settings.moveRate]
+    + (isFinite(MOVE_STEPS[settings.moveRate]) ? '（' + MOVE_STEPS[settings.moveRate] + 'ごとに1）' : '') + ' ・ ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : '指の動かし方');
   // 玉の外で始めたぷにの属性（結果の画面に出す）
   const bareLabel = () => state.comp.bare.map((no) => 'ぷに' + no + '（' + elName(state.attrs[no]) + '）').join('、');
   function applySettings() {
+    moveBox.hidden = !isFinite(moveStep());
     opsEl.hidden = settings.input !== 'buttons';
     hintEl.hidden = settings.input === 'buttons';
     hudCache.chip = null; hudCache.chipCls = null; hudCache.ev = null; hudCache.evFresh = null;
   }
   function syncForm() {
     const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
-    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input);
+    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate);
     check('cooldown', String(settings.cooldown)); check('scatter', settings.scatter);
     $('opt-reenter').checked = settings.reenter;
     $('opt-eventtext').checked = settings.eventText;
@@ -3411,6 +3661,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       ['かかった時間', state.t.toFixed(1) + ' 秒'],
       ['操作した回数', state.ops + ' 回'],
       ['衝突カウント', String(state.count)],
+      ['移動カウント', isFinite(moveStep()) ? state.moveTurns + '（動いた距離 ' + Math.round(state.moveDist) + '）' : '数えない（設定）'],
       ['敵から受けた攻撃', state.attacks + ' 回'],
       ['残りのチームHP', Math.max(0, Math.round(state.teamHp)) + ' / ' + state.teamMax],
       ['スキルを使った回数', state.skillUses + ' 回'],
@@ -3600,7 +3851,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       b.type = 'button';
       b.className = 'skill';
       const el = d.no ? state.attrs[d.no] : null;   // 玉に入れないぷには、属性の印を付ける
-      b.innerHTML = '<span class="skill-fill"></span><span class="skill-text"><b>' + (el ? badgeSVG(el, 14) : '') + d.short + '</b><span class="sk-name"></span><span class="sk-left"></span></span>';
+      b.innerHTML = '<span class="skill-fill"></span><span class="skill-text"><b>' + (el ? badgeSVG(el, 14) : '') + d.short + '</b><span class="sk-name"></span><span class="sk-left"></span><span class="sk-combo"></span></span>';
+      b.addEventListener('animationend', () => b.classList.remove('hit'));
       b.addEventListener('click', () => useSkill(i));
       skillsEl.appendChild(b);
       return b;
@@ -3620,7 +3872,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     buildElemRows();
     // スキルの一覧（V-9）
     $('skill-rows').innerHTML = PUNI_DEFS.map((d) => { const s = SKILLS[d.no]; return '<li><span class="kind">' + s.kind + '</span><b>' + s.name + '</b>（ぷに' + d.no + '・スキルターン' + s.turn + '）<small>' + s.desc + '</small></li>'; }).join('')
-      + COMBOS.map((c) => '<li><span class="kind">' + c.kind + '</span><b>コンボ「' + c.name + '」</b>（' + c.members.map((no) => 'ぷに' + no).join('・') + 'が同じ玉の中）<small>' + c.desc + '</small></li>').join('');
+      + COMBOS.map((c) => '<li><span class="kind">' + c.kind + '</span><b>コンボ「' + c.name + '」</b>（' + c.members.map((no) => 'ぷに' + no).join('・') + 'が同じ玉の中。全員のスキルが溜まったあと、さらに' + c.count + '回ぶつかると使える）<small>' + c.desc + '</small></li>').join('');
   }
   function buildElemRows() {
     $('el-rows').innerHTML = ELS.map((k) => '<tr><th scope="row" class="l"><span class="elname">' + badgeSVG(k, 22) + EL[k].name + '</span></th><td class="l">' + EL[k].mark + '<small><span class="sw" style="--c:' + EL[k].color + '"></span>' + EL[k].color + '</small></td><td class="l">' + EL[k].up + '</td><td class="l">' + EL[BEATS[k]].name + '</td></tr>').join('');
@@ -3658,6 +3910,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       if (t.type === 'file') return;   // 絵の読み込みは、files で扱う
       if (t.name === 'mark') { settings.markMode = t.value === 'art' ? 'art' : 'mark'; saveSettings(); refreshElemUI(); return; }
       if (t.name === 'freq') settings.freq = t.value;
+      else if (t.name === 'move') settings.moveRate = own(MOVE_STEPS, t.value) ? t.value : 'normal';
       else if (t.name === 'restore') settings.restore = Number(t.value);
       else if (t.name === 'input') settings.input = t.value;
       else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
@@ -3973,11 +4226,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       const plan = planFor(comp, c.id), combo = comboIn(members.map((no) => ({ no })));
       html += '<div class="splan" data-cap="' + c.id + '"><div class="phead"><b>' + c.name + '</b><span class="where">中：' + members.map((no) => 'ぷに' + no).join('・') + '</span></div>';
       if (combo) {
-        html += '<p class="combo-line"><span class="kind">' + combo.kind + '</span><b>コンボ「' + combo.name + '」</b>（最優先）<br>' + combo.desc
+        html += '<p class="combo-line"><span class="kind">' + combo.kind + '</span><b>コンボ「' + combo.name + '」</b>（使えるときは最優先）<br>' + combo.desc
+          + '<small>使えるまで：中の全員のスキルが溜まったあと、さらに' + combo.count + '回ぶつかる（後の段は、玉で1回ずつ。D-59）</small>'
           + '<small>使うと、中の全員が待つ（' + members.map((no) => 'ぷに' + no + '：' + Math.round(SKILLS[no].turn * COMBO_WAIT)).join('、') + '）</small></p>'
-          + '<label class="check"><input type="checkbox" data-plan="wait"' + (plan.wait ? ' checked' : '') + '>コンボが溜まるまで、1体のスキルは使わない</label>';
+          + '<label class="check"><input type="checkbox" data-plan="wait"' + (plan.wait ? ' checked' : '') + '>コンボスキルが使えるようになるまで、1体のスキルは使わない</label>';
       }
-      const sub = !combo ? '1体のスキル（上ほど先に使う）' : plan.wait ? '1体のスキル（中身が変わって、コンボスキルがなくなったときに使う）' : '1体のスキル（コンボスキルが溜まるまでの間も使う）';
+      const sub = !combo ? '1体のスキル（上ほど先に使う）' : plan.wait ? '1体のスキル（中身が変わって、コンボスキルがなくなったときに使う）' : '1体のスキル（コンボスキルが使えるようになるまでの間に使う）';
       html += '<p class="sub">' + sub + '</p><ol class="order">' + plan.order.map((no, k) => {
         const s = SKILLS[no], on = !plan.off.includes(no);
         return '<li' + (on ? '' : ' class="off"') + ' data-no="' + no + '"><span class="pic">' + pic(no) + '</span><span class="sk"><b>' + s.name + '</b><small>ぷに' + no + ' ・ ' + s.kind + ' ・ スキルターン' + s.turn + ' → 玉の中で使うと ' + Math.round(s.turn * SINGLE_WAIT) + '</small></span>'
@@ -4294,7 +4548,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     } finally {
       settings.freq = prevFreq;
     }
-    return { t: +state.t.toFixed(1), count: state.count, attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp, aff: copy(state.aff),
+    return { t: +state.t.toFixed(1), count: state.count, moveTurns: state.moveTurns, moveDist: Math.round(state.moveDist), attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp, aff: copy(state.aff),
       skills: state.skillLog.map((r) => ({ name: r.name, how: r.how, n: r.n })), skillUses: state.skillUses, healed: state.healed, blocked: state.blocked, wallBlocks: state.wallBlocks,
       enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, el: e.el, hp: Math.round(e.hp), base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, switches: e.switches, enraged: e.enraged, atk: e.atk, interval: e.interval, attacks: e.attacksDone, dmg: e.dmgDone, shotsAt: e.shotsAt, shotHits: e.shotHits })) };
   }
@@ -4309,6 +4563,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf, shieldFor, openSpot,
       AFF, EL, STAGES, COMPS, puniStats, teamHpOf, attackTarget, enemyAttack, popOut, breakCapsule, tryMerge, splitMerged, enterCapsule, refreshUnit, processContacts, finish,
       changedNos, confirmAttrs, revertAttrs, startBattle, openTeam, closeTeam, syncTeamForm, refreshElemUI, badgeImg, userArt, saveSettings,
-      SKILLS, COMBOS, slotAction, useSkill, fireSkill, planFor, defaultPlan, buildSkillPlans, askConfirm, answerConfirm, shockWave, openCapsule, chargeUnit, tickSkills, comboIn } };
+      SKILLS, COMBOS, slotAction, useSkill, fireSkill, planFor, defaultPlan, buildSkillPlans, askConfirm, answerConfirm, shockWave, openCapsule, chargeUnit, tickSkills, comboIn,
+      comboStatus, comboLeftOf, moveCountdown, moveStep, sanitize, MOVE_STEPS, puniSpot } };
 })();
 </script>

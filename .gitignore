@@ -79,3 +79,6 @@ desktop.ini
 # ---- Python（機械学習の実験 V-5）が作るファイル ----
 __pycache__/
 *.pyc
+
+# ---- Node.js（強さの釣り合いの測定 V-6）が作るファイル ----
+node_modules/

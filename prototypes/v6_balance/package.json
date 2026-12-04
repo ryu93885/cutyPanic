@@ -1,0 +1,17 @@
+{
+  "name": "cutypanic-v6-balance",
+  "version": "0.0.0",
+  "private": true,
+  "description": "V-6（強さの釣り合い）：V-9 の試作の戦闘を、画面を出さずに自動でたくさん動かして測る",
+  "license": "UNLICENSED",
+  "scripts": {
+    "measure": "node run.js",
+    "report": "node report.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,438 @@
+<meta charset="utf-8">
+<title>V-6 強さの釣り合い</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* VOICE work: a balance report for the game's designer, read beside the V-9 prototype
+   IDEA the game's own balance-change notice: each change printed as 今 → おすすめ, with the measurements beneath
+   PICTURE a target scorecard: one track per target, mint target zone, hollow dot (今) → solid dot (おすすめ)
+   COLOUR V-9 tokens: white ground, indigo ink #2A2346, mint zone, pink/yellow/blue only for the three attributes
+   TYPE M PLUS Rounded 1c 800 for headings, 500 for text (the prototypes' own face)
+   LAYOUT laptop: title and lead left, the one figure right, scorecard full width; phone: stacked, tracks full width */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#15121E);--band:light-dark(#E3F3EE,#1B2421);--panel:light-dark(#F5F8F8,#1E1B2A);
+--ink:light-dark(#2A2346,#EEEAF8);--soft:light-dark(#5F5984,#ADA7C9);--line:light-dark(#DAE2E9,#35304A);
+--zone:light-dark(#CDEFDD,#1E4433);--zone-ink:light-dark(#1B6B47,#86E0B5);
+--rec:light-dark(#2A2346,#F1EEFB);--cur:light-dark(#9C96BC,#7D7699);
+--ng:light-dark(#B3264A,#FF9DB4);--ng-bg:light-dark(#FFE3EA,#3E1B27);
+--up:light-dark(#6F4A00,#FFD27A);--up-bg:light-dark(#FFEDC2,#3A2D0B);
+--down:light-dark(#2449A8,#A8C0FF);--down-bg:light-dark(#E2EAFF,#1A2548);
+--rule:light-dark(#5A2CA8,#CDB4FF);--rule-bg:light-dark(#F1E9FF,#2B1E46);
+--hot:light-dark(#E04E74,#FF6F91);--cool:light-dark(#2F5FD0,#6E95FF);
+--ob:#F0649A;--mm:#FFC93C;--tn:#2E6FE0;
+--font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.75 var(--font);overflow-x:clip;-webkit-text-size-adjust:100%}
+table{font:inherit;border-collapse:collapse}
+b,strong{font-weight:800}
+small{font-size:13px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px))}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
+.kicker{margin:0 0 10px;font-size:14px;color:var(--soft);font-weight:700}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.2;letter-spacing:-.01em;margin:0 0 14px;font-weight:800;max-width:20em}
+.lead{margin:0;max-width:44em;font-size:17px}
+.note{margin:12px 0 0;max-width:44em;color:var(--soft);font-size:14px}
+.big{text-align:right;line-height:1}
+.big b{display:block;font-size:clamp(56px,8vw,88px);font-weight:800;letter-spacing:-.02em}
+.big b span{font-size:.45em;color:var(--soft)}
+.big small{display:block;margin-top:8px;font-size:14px;color:var(--soft);line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:26px 0 6px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.lg-cur,.lg-rec{width:14px;height:14px;border-radius:50%;display:inline-block}
+.lg-cur{border:2.5px solid var(--cur);background:var(--bg)}
+.lg-rec{background:var(--rec)}
+.lg-zone{width:22px;height:12px;border-radius:3px;background:var(--zone);display:inline-block}
+.goals{display:grid;gap:0;border-top:1px solid var(--line)}
+.goal{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,13em) 6.5em;gap:8px 28px;align-items:center;padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.g-name{display:flex;gap:10px;align-items:flex-start}
+.g-name b{display:block;line-height:1.45}
+.g-name small{display:block;color:var(--soft);line-height:1.45;margin-top:2px}
+.g-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}
+.trk{position:relative;height:30px;margin-bottom:20px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--line);border-radius:2px}
+.trk.bare{height:6px;margin-bottom:22px}
+.trk.bare::before{display:none}
+.trk.tall{height:40px;margin-bottom:0}
+.zone{position:absolute;top:3px;bottom:3px;background:var(--zone);border-radius:6px}
+.trk.tall .zone{top:2px;bottom:2px}
+.mid{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--zone-ink);opacity:.55}
+.link{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--rec);opacity:.28;border-radius:2px}
+.pt{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;outline:none;cursor:default}
+.pt::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.pt.cur{background:var(--bg);border:3px solid var(--cur)}
+.pt.rec{background:var(--rec);box-shadow:0 0 0 2px var(--bg)}
+.pt:hover,.pt:focus-visible{transform:scale(1.25)}
+.ticks{position:absolute;left:0;right:0;top:100%;height:20px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap;line-height:1.3}
+.ticks span.first{transform:none}
+.ticks span.last{transform:translateX(-100%)}
+.g-val{display:grid;gap:2px;font-size:15px;line-height:1.4}
+.v-cur{color:var(--soft)}
+.v-cur small,.v-rec small{display:block;color:var(--soft)}
+.v-rec b{font-size:19px}
+.verdict{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:15px;white-space:nowrap}
+.verdict i{font-style:normal}
+.verdict.ok{background:var(--zone);color:var(--zone-ink)}
+.verdict.ng{background:var(--ng-bg);color:var(--ng)}
+section.band{border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.3;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;max-width:30em}
+h3{font-size:18px;margin:0 0 10px;font-weight:800}
+p{margin:0 0 12px;max-width:46em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.side{display:grid;gap:12px;align-content:start}
+.ask{background:var(--rule-bg);border-radius:14px;padding:16px 20px}
+.ask h3{color:var(--rule)}
+.ask p,.ask ol{margin:0 0 8px}
+.ask ol{padding-left:1.3em}
+.chip{display:inline-block;padding:1px 9px;margin:0 6px 2px 0;border-radius:999px;font-size:13px;font-weight:800;line-height:1.7;white-space:nowrap;vertical-align:1px}
+.chip.up{background:var(--up-bg);color:var(--up)}
+.chip.down{background:var(--down-bg);color:var(--down)}
+.chip.rule{background:var(--rule-bg);color:var(--rule);margin:0 0 0 8px}
+.chip.cur{background:var(--panel);color:var(--soft);border:1px solid var(--line);margin-left:8px}
+.chip.rec{background:var(--ink);color:var(--bg);margin-left:8px}
+.scroll{overflow-x:auto;margin:6px 0 4px}
+table{width:100%;font-size:15px}
+th{text-align:left;font-weight:800;font-size:13px;color:var(--soft);padding:8px 10px;border-bottom:1.5px solid var(--ink);vertical-align:bottom;line-height:1.4}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+table.num td{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.num td small{color:var(--soft);margin-left:4px}
+table.changes td:nth-child(1){min-width:12em}
+table.changes td:nth-child(3){min-width:12em}
+table.changes th{white-space:nowrap}
+table.changes td:nth-child(4){text-align:center;font-weight:800}
+table.tune td:first-child{white-space:nowrap}
+table.combo td:first-child{white-space:normal;min-width:11em}
+.ask .scroll{margin:4px 0 10px}
+.ask table{font-size:14px}
+.ask th{border-bottom-color:var(--rule)}
+.ask td{border-bottom-color:color-mix(in srgb,var(--rule) 22%,transparent);padding:6px 8px}
+table.tune td:nth-child(2){white-space:normal;min-width:14em}
+.keep{margin-top:14px;color:var(--soft);font-size:15px}
+.fig{position:relative;height:340px;margin:4px 0 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:500 13px var(--font);fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .lab{font-weight:800;fill:var(--ink);font-size:14px}
+.fpanels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+.frow{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.frow.axis{border:0;padding-top:4px}
+.f-name b{display:block;line-height:1.3}
+.f-name small{color:var(--soft);line-height:1.3;display:block}
+.pt.lane0{top:22%}.pt.lane1{top:50%}.pt.lane2{top:78%}
+.trk.tall .pt{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;font-size:11px;font-weight:800;color:var(--bg);display:grid;place-items:center;line-height:1}
+.trk.tall::before{display:none}
+.skills,.aff,.freq{border-top:1px solid var(--line)}
+.srow,.arow,.qrow{display:grid;grid-template-columns:10em minmax(0,1fr) 7.5em;gap:20px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow.axis,.arow.axis,.qrow.axis{border:0}
+.srow .trk,.arow .trk,.qrow .trk{margin:0}
+.srow.skip .s-name b{color:var(--soft)}
+.srow.skip .pt.rec{background:var(--cur)}
+.s-name small,.a-name small,.q-name small{display:block;color:var(--soft);line-height:1.35}
+.s-name b,.q-name b,.a-name b{display:block;line-height:1.35}
+.s-val,.a-val,.q-val{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+.s-val b,.a-val b,.q-val b{font-size:18px;display:block}
+.s-val small,.a-val small{color:var(--soft)}
+.pt.attr{border:2px solid var(--bg)}
+.pt.ob{background:var(--ob)}.pt.mm{background:var(--mm)}.pt.tn{background:var(--tn)}
+.pt.fav{background:transparent;border:2.5px solid var(--ink);width:22px;height:22px;margin:-11px 0 0 -11px}
+.lg-ob,.lg-mm,.lg-tn{width:14px;height:14px;border-radius:50%;display:inline-block}
+.lg-ob{background:var(--ob)}.lg-mm{background:var(--mm)}.lg-tn{background:var(--tn)}
+.lg-fav{width:16px;height:16px;border-radius:50%;display:inline-block;border:2.5px solid var(--ink)}
+.knobs{font-size:14px}
+.knobs th{text-align:center}
+.knobs th:first-child,.knobs th:nth-child(2){text-align:left}
+.knobs td{padding:7px 9px;white-space:nowrap}
+.knobs td.k{text-align:right;font-variant-numeric:tabular-nums}
+.knobs td.h{background:color-mix(in srgb,var(--hot) var(--a),transparent)}
+.knobs td.e{background:color-mix(in srgb,var(--cool) var(--a),transparent)}
+.knobs td.z{color:var(--soft)}
+.knobs tr.g0 td{border-top:1.5px solid var(--line)}
+.knobs tr.std td{font-weight:800;background:var(--panel)}
+.klegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:4px 0 10px}
+.klegend span{display:inline-flex;align-items:center;gap:7px}
+.klegend i{width:22px;height:14px;border-radius:3px;display:inline-block}
+details{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--soft);padding:6px 0;list-style-position:inside}
+summary:hover{color:var(--ink)}
+ol.list,ul.list{margin:0 0 12px;padding-left:1.4em;max-width:52em}
+ol.list li,ul.list li{margin:0 0 10px}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;margin:8px 0 14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.foot{color:var(--soft);font-size:14px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:6px 10px;border-radius:8px;max-width:280px;line-height:1.45;opacity:0;transition:opacity .12s}
+@media (min-width:901px){.two>.side{position:sticky;top:calc(20px + env(safe-area-inset-top,0px))}}
+@media (max-width:900px){
+.goal{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.goal .trk{grid-column:1/-1;grid-row:2}
+.goal .g-val{grid-row:3}
+.goal .verdict{grid-row:3;align-self:center}
+.two,.fpanels{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+.head{grid-template-columns:minmax(0,1fr)}
+.big{text-align:left}
+.lead{font-size:16px}
+.srow,.arow,.qrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.srow .trk,.arow .trk,.qrow .trk{grid-column:1/-1;grid-row:2}
+.srow.axis>div:first-child,.arow.axis>div:first-child,.qrow.axis>div:first-child,.srow.axis>div:last-child,.arow.axis>div:last-child,.qrow.axis>div:last-child{display:none}
+.frow{grid-template-columns:minmax(0,1fr)}
+.frow.axis>div:first-child{display:none}
+.s-val,.a-val,.q-val{grid-row:1;grid-column:2}
+.s-val b,.a-val b,.q-val b{display:inline;margin-right:6px}
+table{font-size:14px}
+th,td{padding:7px 6px}
+.stack thead{display:none}
+.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}
+.stack td::before{content:attr(data-l);color:var(--soft);font-size:13px;font-weight:700}
+table.changes td:nth-child(n){min-width:0;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.pt:hover,.pt:focus-visible{transform:none}#tip{transition:none}}
+</style>
+
+<header class="band top">
+<div class="wrap">
+<div class="head">
+<div>
+<p class="kicker">cutyPanic　検証 V-6（強さの釣り合い）の結果　2026-12-05</p>
+<h1>おすすめの数値で、4つの目標に入りました</h1>
+<p class="lead">V-9 の戦闘を、自動の操作で約5.2万回動かして測りました。今の数値では、ステージ1が約23秒で終わり、スキルを使えるのは1回の戦闘で平均0.4回です。下の9か所を変えると、ステージ1は約61秒、最初のスキルは約10秒で使えるようになり、1回の戦闘で約4.2回使えます。</p>
+<p class="note">どれも自動の操作で測った値です。人が操作すると、もっと長くかかることがあります（「操作の速さ」の節）。数値を決める前に、おすすめの数値を入れた V-9 の第3版を触って確かめてもらいます。</p>
+</div>
+<div class="big"><b>7<span> / 7</span></b><small>目標に入った<br>（おすすめの数値）</small></div>
+</div>
+<div class="legend" aria-hidden="true"><span><i class="lg-cur"></i>今（V-9 第2版）</span><span><i class="lg-rec"></i>おすすめ</span><span><i class="lg-zone"></i>目標の範囲</span><span>点にふれると数字が出ます</span></div>
+<div class="goals">
+<div class="goal">
+  <div class="g-name"><span class="g-no">①</span><span><b>チームの形：クリアまでの時間</b><small>5つの形のずれが、平均の±20%以内</small></span></div>
+  <div class="trk" role="img" aria-label="今 最大 18%、おすすめ 最大 17%、目標 0〜20%"><div class="zone" style="left:0.00%;width:66.67%"></div><div class="link" style="left:55.56%;width:3.21%"></div><span class="pt cur" style="left:58.77%" tabindex="0" data-tip="今：最大 18%"></span><span class="pt rec" style="left:55.56%" tabindex="0" data-tip="おすすめ：最大 17%"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100.00%" class="last">30%</span></div></div>
+  <div class="g-val"><span class="v-cur">今 最大 18%</span><span class="v-rec">おすすめ <b>最大 17%</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">①</span><span><b>チームの形：受けたダメージ</b><small>チームの HP に対する割合で、同じく±20%以内</small></span></div>
+  <div class="trk" role="img" aria-label="今 最大 21%、おすすめ 最大 15%、目標 0〜20%"><div class="zone" style="left:0.00%;width:66.67%"></div><div class="link" style="left:49.46%;width:20.29%"></div><span class="pt cur" style="left:69.75%" tabindex="0" data-tip="今：最大 21%"></span><span class="pt rec" style="left:49.46%" tabindex="0" data-tip="おすすめ：最大 15%"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100.00%" class="last">30%</span></div></div>
+  <div class="g-val"><span class="v-cur">今 最大 21%</span><span class="v-rec">おすすめ <b>最大 15%</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">②</span><span><b>スキルの効き目</b><small>測れる7つのずれが、平均の±30%以内</small></span></div>
+  <div class="trk" role="img" aria-label="今 最大 172%、おすすめ 最大 22%、目標 0〜30%"><div class="zone" style="left:0.00%;width:15.00%"></div><div class="link" style="left:10.92%;width:74.95%"></div><span class="pt cur" style="left:85.87%" tabindex="0" data-tip="今：最大 172%"></span><span class="pt rec" style="left:10.92%" tabindex="0" data-tip="おすすめ：最大 22%"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:25.00%">50</span><span style="left:50.00%">100</span><span style="left:75.00%">150</span><span style="left:100.00%" class="last">200%</span></div></div>
+  <div class="g-val"><span class="v-cur">今 最大 172%</span><span class="v-rec">おすすめ <b>最大 22%</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">③</span><span><b>ステージ1の長さ</b><small>60〜90秒でクリアできる</small></span></div>
+  <div class="trk" role="img" aria-label="今 23秒、おすすめ 61秒、目標 60〜90秒"><div class="zone" style="left:50.00%;width:25.00%"></div><div class="link" style="left:18.75%;width:31.97%"></div><span class="pt cur" style="left:18.75%" tabindex="0" data-tip="今：23秒"></span><span class="pt rec" style="left:50.72%" tabindex="0" data-tip="おすすめ：61秒"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:25.00%">30</span><span style="left:50.00%">60</span><span style="left:75.00%">90</span><span style="left:100.00%" class="last">120秒</span></div></div>
+  <div class="g-val"><span class="v-cur">今 23秒</span><span class="v-rec">おすすめ <b>61秒</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">③</span><span><b>最初のスキルまで</b><small>平均20秒以内に使える</small></span></div>
+  <div class="trk" role="img" aria-label="今 15秒、おすすめ 10秒、目標 0〜20秒"><div class="zone" style="left:0.00%;width:50.00%"></div><div class="link" style="left:25.90%;width:11.15%"></div><span class="pt cur" style="left:37.05%" tabindex="0" data-tip="今：15秒"></span><span class="pt rec" style="left:25.90%" tabindex="0" data-tip="おすすめ：10秒"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:25.00%">10</span><span style="left:50.00%">20</span><span style="left:75.00%">30</span><span style="left:100.00%" class="last">40秒</span></div></div>
+  <div class="g-val"><span class="v-cur">今 15秒<small>52%の戦闘は、使える前に決着</small></span><span class="v-rec">おすすめ <b>10秒</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">③</span><span><b>スキルを使う回数</b><small>1回の戦闘で3〜6回</small></span></div>
+  <div class="trk" role="img" aria-label="今 0.4回、おすすめ 4.2回、目標 3〜6回"><div class="zone" style="left:37.50%;width:37.50%"></div><div class="link" style="left:4.92%;width:47.00%"></div><span class="pt cur" style="left:4.92%" tabindex="0" data-tip="今：0.4回"></span><span class="pt rec" style="left:51.92%" tabindex="0" data-tip="おすすめ：4.2回"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:25.00%">2</span><span style="left:50.00%">4</span><span style="left:75.00%">6</span><span style="left:100.00%" class="last">8回</span></div></div>
+  <div class="g-val"><span class="v-cur">今 0.4回</span><span class="v-rec">おすすめ <b>4.2回</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+<div class="goal">
+  <div class="g-name"><span class="g-no">④</span><span><b>相性</b><small>有利な属性のほうが、2割以上早くクリア（ステージ1）</small></span></div>
+  <div class="trk" role="img" aria-label="今 22%早い、おすすめ 28%早い、目標 20〜50%"><div class="zone" style="left:40.00%;width:60.00%"></div><div class="link" style="left:43.68%;width:12.04%"></div><span class="pt cur" style="left:43.68%" tabindex="0" data-tip="今：22%早い"></span><span class="pt rec" style="left:55.72%" tabindex="0" data-tip="おすすめ：28%早い"></span><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:20.00%">10</span><span style="left:40.00%">20</span><span style="left:60.00%">30</span><span style="left:80.00%">40</span><span style="left:100.00%" class="last">50%</span></div></div>
+  <div class="g-val"><span class="v-cur">今 22%早い</span><span class="v-rec">おすすめ <b>28%早い</b></span></div>
+  <div class="verdict ok"><i aria-hidden="true">✓</i>入った</div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band"><div class="wrap">
+<h2>変えるのは9か所。そのうち3つは新しい決まりです</h2>
+<p>敵を3倍かたく、攻撃を少し弱くして、戦闘を長くしました。そのうえで、スキルが早く溜まるようにし、効き目の差が大きいスキルをそろえました。「新しい決まり」の3つは、数値だけでなくルールを足すので、よいかどうかを確かめてください。</p>
+<div class="scroll"><table class="stack changes"><thead><tr><th>変えるもの</th><th>今（V-9 第2版）</th><th>おすすめ</th><th>目標</th><th>理由</th></tr></thead><tbody><tr><td data-l="変えるもの"><span><b>敵の HP</b></span></td><td data-l="今（V-9 第2版）"><span>ふつう 240、小さい 150、ボス 650</span></td><td data-l="おすすめ"><span><span class="chip up">強く・多く</span> <b>3倍（720、450、1950）</b></span></td><td data-l="目標"><span>③</span></td><td data-l="理由"><span>今はステージ1が約23秒で終わり、スキルを使う前に決着がつく。戦闘を約60秒にする</span></td></tr><tr><td data-l="変えるもの"><span><b>敵の攻撃力</b></span></td><td data-l="今（V-9 第2版）"><span>ふつう 50、小さい 35、ボス 90</span></td><td data-l="おすすめ"><span><span class="chip down">弱く・少なく</span> <b>0.6倍（30、21、54）</b></span></td><td data-l="目標"><span>③</span></td><td data-l="理由"><span>戦闘が約3倍長くなるぶん、受けるダメージが増えすぎないようにする（チームの HP の約3〜4割）</span></td></tr><tr><td data-l="変えるもの"><span><b>戦闘の始めの、玉の外のぷにの待つ回数</b><span class="chip rule">新しい決まり</span></span></td><td data-l="今（V-9 第2版）"><span>スキルターンの1倍</span></td><td data-l="おすすめ"><span><span class="chip down">弱く・少なく</span> <b>0.3倍</b></span></td><td data-l="目標"><span>③</span></td><td data-l="理由"><span>ぷにだけのチーム（形 d）は、今は最初のスキルが使える前に決着がつく。玉の外のぷにも、早めに1回使えるようにする</span></td></tr><tr><td data-l="変えるもの"><span><b>戦闘の始めの、玉の中のぷにの待つ回数</b></span></td><td data-l="今（V-9 第2版）"><span>スキルターンの0.6倍</span></td><td data-l="おすすめ"><span><span class="chip down">弱く・少なく</span> <b>0.4倍</b></span></td><td data-l="目標"><span>③</span></td><td data-l="理由"><span>最初のスキルを、平均20秒より早く使えるようにする</span></td></tr><tr><td data-l="変えるもの"><span><b>最初から玉の外にいるぷにの HP</b><span class="chip rule">新しい決まり</span></span></td><td data-l="今（V-9 第2版）"><span>110（得意な属性で121）</span></td><td data-l="おすすめ"><span><span class="chip up">強く・多く</span> <b>1.4倍（154、得意な属性で169）</b></span></td><td data-l="目標"><span>①</span></td><td data-l="理由"><span>チームの形で HP の合計が大きく違う（形 d は 484、形 b は 792）。受けたダメージの割合をそろえる</span></td></tr><tr><td data-l="変えるもの"><span><b>かいふく</b></span></td><td data-l="今（V-9 第2版）"><span>最大 HP の20%</span></td><td data-l="おすすめ"><span><span class="chip down">弱く・少なく</span> <b>12%</b></span></td><td data-l="目標"><span>②</span></td><td data-l="理由"><span>戦闘が長くなって使う回数が増え、20%のままでは平均の約1.3倍効く。1回の量を下げて、ほかのスキルとそろえる</span></td></tr><tr><td data-l="変えるもの"><span><b>ストップ</b><span class="chip rule">新しい決まり</span></span></td><td data-l="今（V-9 第2版）"><span>4秒止める（半径280）</span></td><td data-l="おすすめ"><span><span class="chip up">強く・多く</span> <b>止まっている間は、攻撃までの回数も減らない（4秒・半径280 はそのまま）</b></span></td><td data-l="目標"><span>②</span></td><td data-l="理由"><span>戦闘を長くしたうえで測ると、今の数値では効き目が平均の約4割。止める時間や範囲を広げても頭打ちになる（8秒・半径450 でも約7割）</span></td></tr><tr><td data-l="変えるもの"><span><b>ぷにパレード</b></span></td><td data-l="今（V-9 第2版）"><span>80のダメージ</span></td><td data-l="おすすめ"><span><span class="chip up">強く・多く</span> <b>400</b></span></td><td data-l="目標"><span>②</span></td><td data-l="理由"><span>敵の HP を3倍にすると、80のままではほとんど効かない。コンボスキルの手間（3体をそろえて、さらに5回）に見合う大きさにする</span></td></tr><tr><td data-l="変えるもの"><span><b>てっぺき</b></span></td><td data-l="今（V-9 第2版）"><span>次の3回を半分に。後の段4回</span></td><td data-l="おすすめ"><span><span class="chip up">強く・多く</span> <b>次の5回を4分の1に。後の段2回</b></span></td><td data-l="目標"><span>②</span></td><td data-l="理由"><span>戦闘を長くしたうえで測ると、今の数値では効き目が平均の約3割。守りのコンボスキルとして、はっきり効くようにする</span></td></tr></tbody></table></div>
+<p class="keep"><b>変えないもの：</b>パワーアップ（10秒、1.6倍）、トゲトゲ（8秒、攻撃力の1.5倍）、しょうげき（60＋中のぷにの数×25）、かべづくり、もういちど（自動の操作では測れない。触って確かめる）、相性の倍率（有利1.5倍、不利0.75倍）、動いた距離（600ごと）、スキルターン（18〜30）と、待つ回数の倍率（0.4倍、0.6倍）</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>ステージ1の長さは、操作の速さでほぼ比例して変わります</h2>
+<p>形 c のステージ1で、自動の操作の間隔を変えて測りました（ほかの節は、どれも1.2秒ごと）。間隔を長くすると、クリアまでの時間はほぼ比例して長くなります。受けるダメージは少し増え（チームの HP の33% → 42%）、スキルを使う回数はあまり変わりません（1回の戦闘で4.0〜4.7回）。おすすめの数値では、操作の間隔が約1.2〜1.8秒のときに、60〜90秒に入ります（測った点のあいだを直線でつないで読んだ値）。</p>
+<div class="legend" aria-hidden="true"><span><i class="lg-rec"></i>おすすめ</span><span><i class="lg-cur" style="background:var(--cur);border:0"></i>今</span><span><i class="lg-zone"></i>60〜90秒</span></div>
+<div class="fig" id="bot-fig" role="img" aria-label="操作の間隔と、ステージ1のクリアまでの時間（形 c）"></div>
+<details><summary>表で見る</summary><div class="scroll"><table class="num"><thead><tr><th>操作の間隔</th><th>今</th><th>おすすめ</th><th>おすすめ（狙いのぶれ 大）</th><th>使った回数（おすすめ）</th><th>1秒あたりの衝突カウント</th></tr></thead><tbody><tr><td data-l="操作の間隔">1.2秒</td><td data-l="今">22秒</td><td data-l="おすすめ">58秒</td><td data-l="おすすめ（狙いのぶれ 大）">61秒</td><td data-l="使った回数（おすすめ）">4.1回</td><td data-l="1秒あたりの衝突カウント">1.4</td></tr><tr><td data-l="操作の間隔">1.6秒</td><td data-l="今">29秒</td><td data-l="おすすめ">83秒</td><td data-l="おすすめ（狙いのぶれ 大）">81秒</td><td data-l="使った回数（おすすめ）">4.0回</td><td data-l="1秒あたりの衝突カウント">1.0</td></tr><tr><td data-l="操作の間隔">2秒</td><td data-l="今">38秒</td><td data-l="おすすめ">99秒</td><td data-l="おすすめ（狙いのぶれ 大）">109秒</td><td data-l="使った回数（おすすめ）">4.5回</td><td data-l="1秒あたりの衝突カウント">0.9</td></tr><tr><td data-l="操作の間隔">2.5秒</td><td data-l="今">49秒</td><td data-l="おすすめ">129秒</td><td data-l="おすすめ（狙いのぶれ 大）">134秒</td><td data-l="使った回数（おすすめ）">4.3回</td><td data-l="1秒あたりの衝突カウント">0.7</td></tr><tr><td data-l="操作の間隔">3秒</td><td data-l="今">60秒</td><td data-l="おすすめ">161秒</td><td data-l="おすすめ（狙いのぶれ 大）">165秒</td><td data-l="使った回数（おすすめ）">4.7回</td><td data-l="1秒あたりの衝突カウント">0.6</td></tr></tbody></table></div></details>
+</div>
+<div class="side">
+<div class="ask">
+<h3>教えてください：ステージ1をクリアしたときの数字</h3>
+<p>自動の操作の速さを、人に合わせるために使います。V-9（第2版）のステージ1を、ふつうに遊んでクリアしたときの、結果の画面の次の3つです。2〜3回分あると助かります。</p>
+<ol><li>かかった時間</li><li>操作した回数</li><li>衝突カウント</li></ol>
+<p>たとえば人の操作の間隔が2秒くらいなら、ステージ1は約100秒になります。そのときは、敵の HP を3倍から約2.3倍に下げると、約75秒になります（敵の HP とクリアまでの時間は、ほぼ比例します）。</p>
+</div>
+<p>狙いのぶれを大きくしても（±0.06 → ±0.15 ラジアン）、時間は1割ほどしか変わりませんでした。差を生むのは、狙いのうまさより、操作の回数です。</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>チームの形の差は、どのステージでも±17%以内でした</h2>
+<p>5つのチームの形で、クリアまでの時間と、受けたダメージ（チームの HP に対する割合）を比べました。点の数字はステージです。今の数値では、受けたダメージのずれが最大21%で、少し外れていました。また、戦闘を長くすると、HP の合計が少ない、ぷにだけのチーム（形 d）の受けるダメージの割合が、ステージ1で平均より2割以上多くなりました。そこで、最初から玉の外にいるぷにの HP を1.4倍にしました。</p>
+<div class="fpanels">
+<div class="fpanel"><h3>クリアまでの時間（5つの平均との差）</h3><div class="frow"><div class="f-name"><b>形 a</b><small>玉3つ＋ぷに1体</small></div><div class="trk tall" role="img" aria-label="形 a の クリアまでの時間（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:53.40%" tabindex="0" data-tip="ステージ1：+2%（62秒）">1</span><span class="pt rec lane1" style="left:49.21%" tabindex="0" data-tip="ステージ2：±0%（42秒）">2</span><span class="pt rec lane2" style="left:71.06%" tabindex="0" data-tip="ステージ3：+13%（93秒）">3</span></div></div><div class="frow"><div class="f-name"><b>形 b</b><small>玉2つ＋ぷに2体</small></div><div class="trk tall" role="img" aria-label="形 b の クリアまでの時間（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:52.85%" tabindex="0" data-tip="ステージ1：+2%（62秒）">1</span><span class="pt rec lane1" style="left:47.62%" tabindex="0" data-tip="ステージ2：−1%（42秒）">2</span><span class="pt rec lane2" style="left:60.81%" tabindex="0" data-tip="ステージ3：+6%（88秒）">3</span></div></div><div class="frow"><div class="f-name"><b>形 c</b><small>玉1つ＋ぷに3体</small></div><div class="trk tall" role="img" aria-label="形 c の クリアまでの時間（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:41.62%" tabindex="0" data-tip="ステージ1：−5%（58秒）">1</span><span class="pt rec lane1" style="left:48.81%" tabindex="0" data-tip="ステージ2：−1%（42秒）">2</span><span class="pt rec lane2" style="left:29.26%" tabindex="0" data-tip="ステージ3：−12%（73秒）">3</span></div></div><div class="frow"><div class="f-name"><b>形 d</b><small>ぷにだけ4体</small></div><div class="trk tall" role="img" aria-label="形 d の クリアまでの時間（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:39.43%" tabindex="0" data-tip="ステージ1：−6%（57秒）">1</span><span class="pt rec lane1" style="left:43.27%" tabindex="0" data-tip="ステージ2：−4%（40秒）">2</span><span class="pt rec lane2" style="left:22.22%" tabindex="0" data-tip="ステージ3：−17%（69秒）">3</span></div></div><div class="frow"><div class="f-name"><b>形 e</b><small>玉2つ＋ぷに2体（コンボなし）</small></div><div class="trk tall" role="img" aria-label="形 e の クリアまでの時間（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:62.71%" tabindex="0" data-tip="ステージ1：+8%（66秒）">1</span><span class="pt rec lane1" style="left:61.08%" tabindex="0" data-tip="ステージ2：+7%（45秒）">2</span><span class="pt rec lane2" style="left:66.64%" tabindex="0" data-tip="ステージ3：+10%（91秒）">3</span></div></div><div class="frow axis"><div></div><div class="trk bare"><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">−30%</span><span style="left:16.67%">−20%</span><span style="left:33.33%">−10%</span><span style="left:50.00%">平均</span><span style="left:66.67%">+10%</span><span style="left:83.33%">+20%</span><span style="left:100.00%" class="last">+30%</span></div></div></div></div>
+<div class="fpanel"><h3>受けたダメージ（5つの平均との差）</h3><div class="frow"><div class="f-name"><b>形 a</b><small>玉3つ＋ぷに1体</small></div><div class="trk tall" role="img" aria-label="形 a の 受けたダメージ（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:62.80%" tabindex="0" data-tip="ステージ1：+8%（37%）">1</span><span class="pt rec lane1" style="left:57.70%" tabindex="0" data-tip="ステージ2：+5%（39%）">2</span><span class="pt rec lane2" style="left:74.72%" tabindex="0" data-tip="ステージ3：+15%（48%）">3</span></div></div><div class="frow"><div class="f-name"><b>形 b</b><small>玉2つ＋ぷに2体</small></div><div class="trk tall" role="img" aria-label="形 b の 受けたダメージ（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:47.88%" tabindex="0" data-tip="ステージ1：−1%（34%）">1</span><span class="pt rec lane1" style="left:44.11%" tabindex="0" data-tip="ステージ2：−4%（36%）">2</span><span class="pt rec lane2" style="left:45.61%" tabindex="0" data-tip="ステージ3：−3%（41%）">3</span></div></div><div class="frow"><div class="f-name"><b>形 c</b><small>玉1つ＋ぷに3体</small></div><div class="trk tall" role="img" aria-label="形 c の 受けたダメージ（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:43.55%" tabindex="0" data-tip="ステージ1：−4%（33%）">1</span><span class="pt rec lane1" style="left:59.51%" tabindex="0" data-tip="ステージ2：+6%（39%）">2</span><span class="pt rec lane2" style="left:35.25%" tabindex="0" data-tip="ステージ3：−9%（38%）">3</span></div></div><div class="frow"><div class="f-name"><b>形 d</b><small>ぷにだけ4体</small></div><div class="trk tall" role="img" aria-label="形 d の 受けたダメージ（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:25.27%" tabindex="0" data-tip="ステージ1：−15%（30%）">1</span><span class="pt rec lane1" style="left:29.62%" tabindex="0" data-tip="ステージ2：−12%（32%）">2</span><span class="pt rec lane2" style="left:37.64%" tabindex="0" data-tip="ステージ3：−7%（39%）">3</span></div></div><div class="frow"><div class="f-name"><b>形 e</b><small>玉2つ＋ぷに2体（コンボなし）</small></div><div class="trk tall" role="img" aria-label="形 e の 受けたダメージ（5つの平均との差）"><div class="zone" style="left:16.67%;width:66.67%"></div><div class="mid" style="left:50%"></div><span class="pt rec lane0" style="left:70.50%" tabindex="0" data-tip="ステージ1：+12%（39%）">1</span><span class="pt rec lane1" style="left:59.06%" tabindex="0" data-tip="ステージ2：+5%（39%）">2</span><span class="pt rec lane2" style="left:56.78%" tabindex="0" data-tip="ステージ3：+4%（44%）">3</span></div></div><div class="frow axis"><div></div><div class="trk bare"><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">−30%</span><span style="left:16.67%">−20%</span><span style="left:33.33%">−10%</span><span style="left:50.00%">平均</span><span style="left:66.67%">+10%</span><span style="left:83.33%">+20%</span><span style="left:100.00%" class="last">+30%</span></div></div></div></div>
+</div>
+<details><summary>表で見る（今とおすすめ）</summary><div class="scroll"><table class="num"><thead><tr><th>ステージ</th><th>形</th><th>時間（今）</th><th>時間（おすすめ）</th><th>ダメージ（今）</th><th>ダメージ（おすすめ）</th><th>チームの HP</th><th>最初のスキル</th><th>使った回数</th></tr></thead><tbody><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 a</td><td data-l="時間（今）">22秒</td><td data-l="時間（おすすめ）">62秒（+2%）</td><td data-l="ダメージ（今）">21%</td><td data-l="ダメージ（おすすめ）">37%（+8%）</td><td data-l="チームの HP">829</td><td data-l="最初のスキル">10秒</td><td data-l="使った回数">4.4回</td></tr><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 b</td><td data-l="時間（今）">22秒</td><td data-l="時間（おすすめ）">62秒（+2%）</td><td data-l="ダメージ（今）">20%</td><td data-l="ダメージ（おすすめ）">34%（−1%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">10秒</td><td data-l="使った回数">4.4回</td></tr><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 c</td><td data-l="時間（今）">22秒</td><td data-l="時間（おすすめ）">58秒（−5%）</td><td data-l="ダメージ（今）">23%</td><td data-l="ダメージ（おすすめ）">33%（−4%）</td><td data-l="チームの HP">837</td><td data-l="最初のスキル">11秒</td><td data-l="使った回数">4.1回</td></tr><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 d</td><td data-l="時間（今）">23秒</td><td data-l="時間（おすすめ）">57秒（−6%）</td><td data-l="ダメージ（今）">23%</td><td data-l="ダメージ（おすすめ）">30%（−15%）</td><td data-l="チームの HP">676</td><td data-l="最初のスキル">12秒</td><td data-l="使った回数">3.3回</td></tr><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 e</td><td data-l="時間（今）">23秒</td><td data-l="時間（おすすめ）">66秒（+8%）</td><td data-l="ダメージ（今）">23%</td><td data-l="ダメージ（おすすめ）">39%（+12%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">9秒</td><td data-l="使った回数">4.6回</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 a</td><td data-l="時間（今）">17秒</td><td data-l="時間（おすすめ）">42秒（±0%）</td><td data-l="ダメージ（今）">25%</td><td data-l="ダメージ（おすすめ）">39%（+5%）</td><td data-l="チームの HP">829</td><td data-l="最初のスキル">8秒</td><td data-l="使った回数">6.6回</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 b</td><td data-l="時間（今）">17秒</td><td data-l="時間（おすすめ）">42秒（−1%）</td><td data-l="ダメージ（今）">24%</td><td data-l="ダメージ（おすすめ）">36%（−4%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">8秒</td><td data-l="使った回数">5.6回</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 c</td><td data-l="時間（今）">17秒</td><td data-l="時間（おすすめ）">42秒（−1%）</td><td data-l="ダメージ（今）">26%</td><td data-l="ダメージ（おすすめ）">39%（+6%）</td><td data-l="チームの HP">837</td><td data-l="最初のスキル">8秒</td><td data-l="使った回数">4.8回</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 d</td><td data-l="時間（今）">19秒</td><td data-l="時間（おすすめ）">40秒（−4%）</td><td data-l="ダメージ（今）">29%</td><td data-l="ダメージ（おすすめ）">32%（−12%）</td><td data-l="チームの HP">676</td><td data-l="最初のスキル">10秒</td><td data-l="使った回数">4.1回</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 e</td><td data-l="時間（今）">17秒</td><td data-l="時間（おすすめ）">45秒（+7%）</td><td data-l="ダメージ（今）">24%</td><td data-l="ダメージ（おすすめ）">39%（+5%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">6秒</td><td data-l="使った回数">6.2回</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 a</td><td data-l="時間（今）">42秒</td><td data-l="時間（おすすめ）">93秒（+13%）</td><td data-l="ダメージ（今）">37%</td><td data-l="ダメージ（おすすめ）">48%（+15%）</td><td data-l="チームの HP">829</td><td data-l="最初のスキル">25秒</td><td data-l="使った回数">8.9回</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 b</td><td data-l="時間（今）">40秒</td><td data-l="時間（おすすめ）">88秒（+6%）</td><td data-l="ダメージ（今）">34%</td><td data-l="ダメージ（おすすめ）">41%（−3%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">25秒</td><td data-l="使った回数">6.8回</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 c</td><td data-l="時間（今）">30秒</td><td data-l="時間（おすすめ）">73秒（−12%）</td><td data-l="ダメージ（今）">26%</td><td data-l="ダメージ（おすすめ）">38%（−9%）</td><td data-l="チームの HP">837</td><td data-l="最初のスキル">9秒</td><td data-l="使った回数">5.9回</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 d</td><td data-l="時間（今）">30秒</td><td data-l="時間（おすすめ）">69秒（−17%）</td><td data-l="ダメージ（今）">33%</td><td data-l="ダメージ（おすすめ）">39%（−7%）</td><td data-l="チームの HP">676</td><td data-l="最初のスキル">11秒</td><td data-l="使った回数">4.6回</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 e</td><td data-l="時間（今）">40秒</td><td data-l="時間（おすすめ）">91秒（+10%）</td><td data-l="ダメージ（今）">36%</td><td data-l="ダメージ（おすすめ）">44%（+4%）</td><td data-l="チームの HP">888</td><td data-l="最初のスキル">26秒</td><td data-l="使った回数">7.5回</td></tr></tbody></table></div></details>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>スキルの効き目は、測れる7つが平均の±22%に入りました</h2>
+<p>効き目は、スキルを使わない対戦と比べて、クリアまでの時間が何%短くなったかと、受けたダメージが何%減ったかの合計です（同じ乱数で比べ、ステージ1〜3 を平均）。どのスキルも、形 c のガラス玉（3体入り）に持たせて比べました。かべづくりともういちどは、自動の操作では上手に使えないので、触って確かめます。</p>
+<div class="legend" aria-hidden="true"><span><i class="lg-cur"></i>今</span><span><i class="lg-rec"></i>おすすめ</span><span><i class="lg-zone"></i>平均（46）の±30%</span></div>
+<div class="skills"><div class="srow"><div class="s-name"><b>かいふく</b></div>
+      <div class="trk" role="img" aria-label="かいふく：今 5、おすすめ 45"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:18.62%;width:49.54%"></div><span class="pt cur" style="left:18.62%" tabindex="0" data-tip="かいふく（今）：5、1回の戦闘で0.1回"></span><span class="pt rec" style="left:68.16%" tabindex="0" data-tip="かいふく（おすすめ）：45、1回の戦闘で1.6回"></span></div>
+      <div class="s-val"><b>45</b><small>−4%</small></div></div><div class="srow"><div class="s-name"><b>パワーアップ</b></div>
+      <div class="trk" role="img" aria-label="パワーアップ：今 20、おすすめ 52"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:38.09%;width:38.91%"></div><span class="pt cur" style="left:38.09%" tabindex="0" data-tip="パワーアップ（今）：20、1回の戦闘で0.8回"></span><span class="pt rec" style="left:77.00%" tabindex="0" data-tip="パワーアップ（おすすめ）：52、1回の戦闘で2.9回"></span></div>
+      <div class="s-val"><b>52</b><small>+12%</small></div></div><div class="srow"><div class="s-name"><b>ストップ</b></div>
+      <div class="trk" role="img" aria-label="ストップ：今 1、おすすめ 45"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:13.70%;width:55.53%"></div><span class="pt cur" style="left:13.70%" tabindex="0" data-tip="ストップ（今）：1、1回の戦闘で0.7回"></span><span class="pt rec" style="left:69.23%" tabindex="0" data-tip="ストップ（おすすめ）：45、1回の戦闘で3.7回"></span></div>
+      <div class="s-val"><b>45</b><small>−2%</small></div></div><div class="srow skip"><div class="s-name"><b>かべづくり</b><small>自動の操作では測れない</small></div>
+      <div class="trk" role="img" aria-label="かべづくり：今 -1、おすすめ 7"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:10.69%;width:10.33%"></div><span class="pt cur" style="left:10.69%" tabindex="0" data-tip="かべづくり（今）：-1、1回の戦闘で1.2回"></span><span class="pt rec" style="left:21.02%" tabindex="0" data-tip="かべづくり（おすすめ）：7、1回の戦闘で5.2回"></span></div>
+      <div class="s-val"><b>7</b><small>参考</small></div></div><div class="srow"><div class="s-name"><b>トゲトゲ</b></div>
+      <div class="trk" role="img" aria-label="トゲトゲ：今 28、おすすめ 56"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:48.05%;width:33.94%"></div><span class="pt cur" style="left:48.05%" tabindex="0" data-tip="トゲトゲ（今）：28、1回の戦闘で1.0回"></span><span class="pt rec" style="left:81.99%" tabindex="0" data-tip="トゲトゲ（おすすめ）：56、1回の戦闘で3.6回"></span></div>
+      <div class="s-val"><b>56</b><small>+20%</small></div></div><div class="srow"><div class="s-name"><b>しょうげき</b></div>
+      <div class="trk" role="img" aria-label="しょうげき：今 30、おすすめ 50"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:50.16%;width:24.96%"></div><span class="pt cur" style="left:50.16%" tabindex="0" data-tip="しょうげき（今）：30、1回の戦闘で0.7回"></span><span class="pt rec" style="left:75.13%" tabindex="0" data-tip="しょうげき（おすすめ）：50、1回の戦闘で3.2回"></span></div>
+      <div class="s-val"><b>50</b><small>+9%</small></div></div><div class="srow skip"><div class="s-name"><b>もういちど</b><small>自動の操作では測れない</small></div>
+      <div class="trk" role="img" aria-label="もういちど：今 6、おすすめ 17"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:19.85%;width:13.73%"></div><span class="pt cur" style="left:19.85%" tabindex="0" data-tip="もういちど（今）：6、1回の戦闘で1.4回"></span><span class="pt rec" style="left:33.58%" tabindex="0" data-tip="もういちど（おすすめ）：17、1回の戦闘で5.4回"></span></div>
+      <div class="s-val"><b>17</b><small>参考</small></div></div><div class="srow"><div class="s-name"><b>ぷにパレード</b></div>
+      <div class="trk" role="img" aria-label="ぷにパレード：今 -2、おすすめ 40"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:9.55%;width:52.69%"></div><span class="pt cur" style="left:9.55%" tabindex="0" data-tip="ぷにパレード（今）：-2、1回の戦闘で0.0回"></span><span class="pt rec" style="left:62.24%" tabindex="0" data-tip="ぷにパレード（おすすめ）：40、1回の戦闘で1.0回"></span></div>
+      <div class="s-val"><b>40</b><small>−14%</small></div></div><div class="srow"><div class="s-name"><b>てっぺき</b></div>
+      <div class="trk" role="img" aria-label="てっぺき：今 -5、おすすめ 36"><div class="zone" style="left:52.88%;width:34.62%"></div><div class="mid" style="left:70.19%"></div><div class="link" style="left:6.35%;width:51.24%"></div><span class="pt cur" style="left:6.35%" tabindex="0" data-tip="てっぺき（今）：-5、1回の戦闘で0.1回"></span><span class="pt rec" style="left:57.59%" tabindex="0" data-tip="てっぺき（おすすめ）：36、1回の戦闘で1.5回"></span></div>
+      <div class="s-val"><b>36</b><small>−22%</small></div></div><div class="srow axis"><div></div><div class="trk bare"><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">-10</span><span style="left:12.50%">0</span><span style="left:25.00%">10</span><span style="left:37.50%">20</span><span style="left:50.00%">30</span><span style="left:62.50%">40</span><span style="left:75.00%">50</span><span style="left:87.50%">60</span><span style="left:100.00%" class="last">70</span></div></div><div></div></div></div>
+<details><summary>表で見る（ステージごと）</summary><div class="scroll"><table class="num"><thead><tr><th>スキル</th><th>今</th><th>使った回数（今）</th><th>おすすめ</th><th>ステージ1</th><th>ステージ2</th><th>ステージ3</th><th>使った回数</th></tr></thead><tbody><tr><td data-l="スキル">かいふく</td><td data-l="今">5</td><td data-l="使った回数（今）">0.1回</td><td data-l="おすすめ"><b>45</b></td><td data-l="ステージ1">38<small>（時間−5・ダメージ+42）</small></td><td data-l="ステージ2">46<small>（時間−1・ダメージ+47）</small></td><td data-l="ステージ3">50<small>（時間+1・ダメージ+49）</small></td><td data-l="使った回数">1.6回</td></tr><tr><td data-l="スキル">パワーアップ</td><td data-l="今">20</td><td data-l="使った回数（今）">0.8回</td><td data-l="おすすめ"><b>52</b></td><td data-l="ステージ1">54<small>（時間+23・ダメージ+31）</small></td><td data-l="ステージ2">68<small>（時間+32・ダメージ+36）</small></td><td data-l="ステージ3">32<small>（時間+16・ダメージ+16）</small></td><td data-l="使った回数">2.9回</td></tr><tr><td data-l="スキル">ストップ</td><td data-l="今">1</td><td data-l="使った回数（今）">0.7回</td><td data-l="おすすめ"><b>45</b></td><td data-l="ステージ1">55<small>（時間+12・ダメージ+43）</small></td><td data-l="ステージ2">61<small>（時間+11・ダメージ+50）</small></td><td data-l="ステージ3">20<small>（時間+4・ダメージ+16）</small></td><td data-l="使った回数">3.7回</td></tr><tr><td data-l="スキル">かべづくり（参考）</td><td data-l="今">-1</td><td data-l="使った回数（今）">1.2回</td><td data-l="おすすめ"><b>7</b></td><td data-l="ステージ1">2<small>（時間+1・ダメージ+1）</small></td><td data-l="ステージ2">16<small>（時間+7・ダメージ+9）</small></td><td data-l="ステージ3">2<small>（時間±0・ダメージ+2）</small></td><td data-l="使った回数">5.2回</td></tr><tr><td data-l="スキル">トゲトゲ</td><td data-l="今">28</td><td data-l="使った回数（今）">1.0回</td><td data-l="おすすめ"><b>56</b></td><td data-l="ステージ1">58<small>（時間+24・ダメージ+34）</small></td><td data-l="ステージ2">79<small>（時間+35・ダメージ+44）</small></td><td data-l="ステージ3">30<small>（時間+15・ダメージ+16）</small></td><td data-l="使った回数">3.6回</td></tr><tr><td data-l="スキル">しょうげき</td><td data-l="今">30</td><td data-l="使った回数（今）">0.7回</td><td data-l="おすすめ"><b>50</b></td><td data-l="ステージ1">55<small>（時間+22・ダメージ+33）</small></td><td data-l="ステージ2">75<small>（時間+34・ダメージ+41）</small></td><td data-l="ステージ3">20<small>（時間+9・ダメージ+11）</small></td><td data-l="使った回数">3.2回</td></tr><tr><td data-l="スキル">もういちど（参考）</td><td data-l="今">6</td><td data-l="使った回数（今）">1.4回</td><td data-l="おすすめ"><b>17</b></td><td data-l="ステージ1">19<small>（時間+26・ダメージ−7）</small></td><td data-l="ステージ2">23<small>（時間+27・ダメージ−4）</small></td><td data-l="ステージ3">9<small>（時間+16・ダメージ−7）</small></td><td data-l="使った回数">5.4回</td></tr><tr><td data-l="スキル">ぷにパレード</td><td data-l="今">-2</td><td data-l="使った回数（今）">0.0回</td><td data-l="おすすめ"><b>40</b></td><td data-l="ステージ1">45<small>（時間+17・ダメージ+28）</small></td><td data-l="ステージ2">64<small>（時間+27・ダメージ+37）</small></td><td data-l="ステージ3">11<small>（時間+6・ダメージ+5）</small></td><td data-l="使った回数">1.0回</td></tr><tr><td data-l="スキル">てっぺき</td><td data-l="今">-5</td><td data-l="使った回数（今）">0.1回</td><td data-l="おすすめ"><b>36</b></td><td data-l="ステージ1">42<small>（時間+2・ダメージ+40）</small></td><td data-l="ステージ2">42<small>（時間+1・ダメージ+42）</small></td><td data-l="ステージ3">24<small>（時間−1・ダメージ+24）</small></td><td data-l="使った回数">1.5回</td></tr></tbody></table></div></details>
+<details><summary>試した数値</summary><p>おすすめの数値を土台に、そのスキルの数値だけを変えて測りました。ストップは、止める時間や範囲を広げても効き目が約30で頭打ちになったので、「止まっている間は、攻撃までの回数も減らない」を足す案にしました（4秒・半径280 はそのまま）。</p><div class="scroll"><table class="num tune"><thead><tr><th>スキル</th><th>数値</th><th>効き目</th><th>平均（46）との差</th><th>使った回数</th></tr></thead><tbody><tr><td data-l="スキル"><b>かいふく</b></td><td data-l="数値">最大 HP の20%<span class="chip cur">今</span></td><td data-l="効き目">58</td><td data-l="平均（46）との差">+26%</td><td data-l="使った回数">1.2回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">15%</td><td data-l="効き目">50</td><td data-l="平均（46）との差">+8%</td><td data-l="使った回数">1.4回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">12%<span class="chip rec">おすすめ</span></td><td data-l="効き目">45</td><td data-l="平均（46）との差">−4%</td><td data-l="使った回数">1.6回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">10%</td><td data-l="効き目">41</td><td data-l="平均（46）との差">−12%</td><td data-l="使った回数">1.7回</td></tr><tr><td data-l="スキル"><b>ストップ</b></td><td data-l="数値">4秒・半径280<span class="chip cur">今</span></td><td data-l="効き目">16</td><td data-l="平均（46）との差">−64%</td><td data-l="使った回数">3.6回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">8秒・半径350</td><td data-l="効き目">29</td><td data-l="平均（46）との差">−37%</td><td data-l="使った回数">3.9回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">8秒・半径450</td><td data-l="効き目">31</td><td data-l="平均（46）との差">−32%</td><td data-l="使った回数">4.0回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">4秒・半径280＋止まっている間は回数も減らない<span class="chip rec">おすすめ</span></td><td data-l="効き目">45</td><td data-l="平均（46）との差">−2%</td><td data-l="使った回数">3.7回</td></tr><tr><td data-l="スキル"><b>ぷにパレード</b></td><td data-l="数値">80<span class="chip cur">今</span></td><td data-l="効き目">-4</td><td data-l="平均（46）との差">−109%</td><td data-l="使った回数">1.1回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">240</td><td data-l="効き目">19</td><td data-l="平均（46）との差">−59%</td><td data-l="使った回数">1.0回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">320</td><td data-l="効き目">31</td><td data-l="平均（46）との差">−34%</td><td data-l="使った回数">1.0回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">400<span class="chip rec">おすすめ</span></td><td data-l="効き目">40</td><td data-l="平均（46）との差">−14%</td><td data-l="使った回数">1.0回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">480</td><td data-l="効き目">47</td><td data-l="平均（46）との差">+2%</td><td data-l="使った回数">1.0回</td></tr><tr><td data-l="スキル"><b>てっぺき</b></td><td data-l="数値">3回を半分・後の段4回<span class="chip cur">今</span></td><td data-l="効き目">14</td><td data-l="平均（46）との差">−69%</td><td data-l="使った回数">1.2回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">3回を半分・後の段2回</td><td data-l="効き目">18</td><td data-l="平均（46）との差">−62%</td><td data-l="使った回数">1.5回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">5回を4分の1・後の段4回</td><td data-l="効き目">28</td><td data-l="平均（46）との差">−39%</td><td data-l="使った回数">1.2回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">5回を4分の1・後の段2回<span class="chip rec">おすすめ</span></td><td data-l="効き目">36</td><td data-l="平均（46）との差">−22%</td><td data-l="使った回数">1.5回</td></tr><tr><td data-l="スキル"><b>トゲトゲ</b></td><td data-l="数値">攻撃力の1.3倍</td><td data-l="効き目">52</td><td data-l="平均（46）との差">+12%</td><td data-l="使った回数">3.8回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">1.5倍<span class="chip cur">今</span><span class="chip rec">おすすめ</span></td><td data-l="効き目">56</td><td data-l="平均（46）との差">+20%</td><td data-l="使った回数">3.6回</td></tr><tr><td data-l="スキル"><b>パワーアップ</b></td><td data-l="数値">1.5倍</td><td data-l="効き目">46</td><td data-l="平均（46）との差">−1%</td><td data-l="使った回数">3.0回</td></tr><tr><td data-l="スキル"></td><td data-l="数値">1.6倍<span class="chip cur">今</span><span class="chip rec">おすすめ</span></td><td data-l="効き目">52</td><td data-l="平均（46）との差">+12%</td><td data-l="使った回数">2.9回</td></tr></tbody></table></div></details>
+<details><summary>参考：玉の外のぷにに持たせたとき</summary><p>形 c の玉の外のぷに4に持たせると、1回の戦闘で使う回数が少なく（自動の操作は、敵にいちばん近いユニットを選ぶので、玉の外のぷにはあまり選ばれません）、効き目は小さく出ます。人は、使いたいぷにを選んではじけるので、比べるのには使っていません。</p><div class="scroll"><table class="num"><thead><tr><th>スキル</th><th>効き目</th><th>使った回数</th></tr></thead><tbody><tr><td data-l="スキル">かいふく</td><td data-l="効き目">14</td><td data-l="使った回数">0.5回</td></tr><tr><td data-l="スキル">パワーアップ</td><td data-l="効き目">7</td><td data-l="使った回数">0.6回</td></tr><tr><td data-l="スキル">ストップ</td><td data-l="効き目">3</td><td data-l="使った回数">0.6回</td></tr><tr><td data-l="スキル">かべづくり</td><td data-l="効き目">-2</td><td data-l="使った回数">0.7回</td></tr><tr><td data-l="スキル">トゲトゲ</td><td data-l="効き目">6</td><td data-l="使った回数">0.8回</td></tr><tr><td data-l="スキル">しょうげき</td><td data-l="効き目">7</td><td data-l="使った回数">0.7回</td></tr><tr><td data-l="スキル">もういちど</td><td data-l="効き目">5</td><td data-l="使った回数">0.8回</td></tr></tbody></table></div></details>
+<details><summary>参考：てっぺきを鉄の玉で測ったとき</summary><p>形 b の鉄の玉に持たせると、効き目は 22（ステージ1 4、ステージ3 53）で、ガラス玉の 36 とずれます。自動の操作がステージ1・2 では鉄の玉をあまり選ばないため、スキルが溜まらないことが理由です。スキルの差だけを比べるため、ガラス玉に入れて測りました。</p></details>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>相性：有利な属性で組むと、ステージ1は28%以上早くクリアできます</h2>
+<p>玉の外のぷにの属性を、全部おばか、全部まんまる、全部短足にして比べました（形 c と形 d）。ステージ1の敵はまんまるが中心なので、おばかが有利です。ステージ2は敵の属性がまざっているので、差は小さくなります。ステージ3（ボスは短足）でも、18〜21%の差がありました。</p>
+<div class="legend" aria-hidden="true"><span><i class="lg-ob"></i>おばか</span><span><i class="lg-mm"></i>まんまる</span><span><i class="lg-tn"></i>短足</span><span><i class="lg-fav"></i>得意な属性のまま</span></div>
+<div class="aff"><div class="arow"><div class="a-name"><b>ステージ1</b><small>形 c</small></div><div class="trk" role="img" aria-label="ステージ1 形 c"><span class="pt attr ob" style="left:39.33%" tabindex="0" data-tip="おばか：54秒"></span><span class="pt attr mm" style="left:59.33%" tabindex="0" data-tip="まんまる：66秒"></span><span class="pt attr tn" style="left:73.83%" tabindex="0" data-tip="短足：74秒"></span><span class="pt fav" style="left:46.33%" tabindex="0" data-tip="得意な属性のまま：58秒"></span></div><div class="a-val"><b>28%</b><small>早い</small></div></div><div class="arow"><div class="a-name"><small>形 d</small></div><div class="trk" role="img" aria-label="ステージ1 形 d"><span class="pt attr ob" style="left:33.33%" tabindex="0" data-tip="おばか：50秒"></span><span class="pt attr mm" style="left:54.83%" tabindex="0" data-tip="まんまる：63秒"></span><span class="pt attr tn" style="left:78.83%" tabindex="0" data-tip="短足：77秒"></span><span class="pt fav" style="left:45.00%" tabindex="0" data-tip="得意な属性のまま：57秒"></span></div><div class="a-val"><b>35%</b><small>早い</small></div></div><div class="arow"><div class="a-name"><b>ステージ2</b><small>形 c</small></div><div class="trk" role="img" aria-label="ステージ2 形 c"><span class="pt attr ob" style="left:20.50%" tabindex="0" data-tip="おばか：42秒"></span><span class="pt attr mm" style="left:26.00%" tabindex="0" data-tip="まんまる：46秒"></span><span class="pt attr tn" style="left:26.83%" tabindex="0" data-tip="短足：46秒"></span><span class="pt fav" style="left:19.67%" tabindex="0" data-tip="得意な属性のまま：42秒"></span></div><div class="a-val"><small>敵の属性がまざる</small></div></div><div class="arow"><div class="a-name"><small>形 d</small></div><div class="trk" role="img" aria-label="ステージ2 形 d"><span class="pt attr ob" style="left:21.67%" tabindex="0" data-tip="おばか：43秒"></span><span class="pt attr mm" style="left:27.00%" tabindex="0" data-tip="まんまる：46秒"></span><span class="pt attr tn" style="left:31.17%" tabindex="0" data-tip="短足：49秒"></span><span class="pt fav" style="left:17.33%" tabindex="0" data-tip="得意な属性のまま：40秒"></span></div><div class="a-val"><small>敵の属性がまざる</small></div></div><div class="arow"><div class="a-name"><b>ステージ3</b><small>形 c</small></div><div class="trk" role="img" aria-label="ステージ3 形 c"><span class="pt attr ob" style="left:93.17%" tabindex="0" data-tip="おばか：86秒"></span><span class="pt attr mm" style="left:67.50%" tabindex="0" data-tip="まんまる：71秒"></span><span class="pt attr tn" style="left:70.50%" tabindex="0" data-tip="短足：72秒"></span><span class="pt fav" style="left:71.00%" tabindex="0" data-tip="得意な属性のまま：73秒"></span></div><div class="a-val"><b>18%</b><small>早い</small></div></div><div class="arow"><div class="a-name"><small>形 d</small></div><div class="trk" role="img" aria-label="ステージ3 形 d"><span class="pt attr ob" style="left:90.67%" tabindex="0" data-tip="おばか：84秒"></span><span class="pt attr mm" style="left:61.33%" tabindex="0" data-tip="まんまる：67秒"></span><span class="pt attr tn" style="left:66.17%" tabindex="0" data-tip="短足：70秒"></span><span class="pt fav" style="left:65.17%" tabindex="0" data-tip="得意な属性のまま：69秒"></span></div><div class="a-val"><b>21%</b><small>早い</small></div></div><div class="arow axis"><div></div><div class="trk bare"><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">30</span><span style="left:16.67%">40</span><span style="left:33.33%">50</span><span style="left:50.00%">60</span><span style="left:66.67%">70</span><span style="left:83.33%">80</span><span style="left:100.00%" class="last">90秒</span></div></div><div></div></div></div>
+<details><summary>表で見る</summary><div class="scroll"><table class="num"><thead><tr><th>ステージ</th><th>形</th><th>得意な属性のまま</th><th>おばか</th><th>まんまる</th><th>短足</th><th>早さの差（おすすめ）</th><th>早さの差（今）</th></tr></thead><tbody><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 c</td><td data-l="得意な属性のまま">58秒</td><td data-l="おばか">54秒</td><td data-l="まんまる">66秒</td><td data-l="短足">74秒</td><td data-l="早さの差（おすすめ）">28%</td><td data-l="早さの差（今）">22%</td></tr><tr><td data-l="ステージ">ステージ1</td><td data-l="形">形 d</td><td data-l="得意な属性のまま">57秒</td><td data-l="おばか">50秒</td><td data-l="まんまる">63秒</td><td data-l="短足">77秒</td><td data-l="早さの差（おすすめ）">35%</td><td data-l="早さの差（今）">39%</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 c</td><td data-l="得意な属性のまま">42秒</td><td data-l="おばか">42秒</td><td data-l="まんまる">46秒</td><td data-l="短足">46秒</td><td data-l="早さの差（おすすめ）">8%</td><td data-l="早さの差（今）">8%</td></tr><tr><td data-l="ステージ">ステージ2</td><td data-l="形">形 d</td><td data-l="得意な属性のまま">40秒</td><td data-l="おばか">43秒</td><td data-l="まんまる">46秒</td><td data-l="短足">49秒</td><td data-l="早さの差（おすすめ）">12%</td><td data-l="早さの差（今）">10%</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 c</td><td data-l="得意な属性のまま">73秒</td><td data-l="おばか">86秒</td><td data-l="まんまる">71秒</td><td data-l="短足">72秒</td><td data-l="早さの差（おすすめ）">18%</td><td data-l="早さの差（今）">13%</td></tr><tr><td data-l="ステージ">ステージ3</td><td data-l="形">形 d</td><td data-l="得意な属性のまま">69秒</td><td data-l="おばか">84秒</td><td data-l="まんまる">67秒</td><td data-l="短足">70秒</td><td data-l="早さの差（おすすめ）">21%</td><td data-l="早さの差（今）">17%</td></tr></tbody></table></div></details>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>中身の変化があると、玉のあるチームは戦闘が約2.0倍長くなります</h2>
+<p>ステージ1で、中身の変化（飛び出し、入れ替え、融合、割れる、合体）の起きやすさを変えました。玉のある形は、中身の変化が「ふつう」だと、なしの約2.0倍かかります。ぷにだけの形 d は変わりません。チームの形の釣り合い（目標①）は、中身の変化が「ふつう」のときに合わせています。</p>
+<div class="legend" aria-hidden="true"><span><i class="lg-cur"></i>中身の変化なし</span><span><i class="lg-rec"></i>ふつう</span></div>
+<div class="freq"><div class="qrow"><div class="q-name"><b>形 a</b><small>玉3つ＋ぷに1体</small></div><div class="trk" role="img" aria-label="形 a：なし 28秒、ふつう 62秒"><div class="link" style="left:35.00%;width:42.63%"></div><span class="pt cur" style="left:35.00%" tabindex="0" data-tip="中身の変化なし：28秒"></span><span class="pt rec" style="left:77.63%" tabindex="0" data-tip="中身の変化ふつう：62秒"></span></div><div class="q-val"><b>2.2倍</b></div></div><div class="qrow"><div class="q-name"><b>形 b</b><small>玉2つ＋ぷに2体</small></div><div class="trk" role="img" aria-label="形 b：なし 30秒、ふつう 62秒"><div class="link" style="left:37.50%;width:39.88%"></div><span class="pt cur" style="left:37.50%" tabindex="0" data-tip="中身の変化なし：30秒"></span><span class="pt rec" style="left:77.38%" tabindex="0" data-tip="中身の変化ふつう：62秒"></span></div><div class="q-val"><b>2.1倍</b></div></div><div class="qrow"><div class="q-name"><b>形 c</b><small>玉1つ＋ぷに3体</small></div><div class="trk" role="img" aria-label="形 c：なし 32秒、ふつう 58秒"><div class="link" style="left:39.75%;width:32.63%"></div><span class="pt cur" style="left:39.75%" tabindex="0" data-tip="中身の変化なし：32秒"></span><span class="pt rec" style="left:72.38%" tabindex="0" data-tip="中身の変化ふつう：58秒"></span></div><div class="q-val"><b>1.8倍</b></div></div><div class="qrow"><div class="q-name"><b>形 d</b><small>ぷにだけ4体</small></div><div class="trk" role="img" aria-label="形 d：なし 58秒、ふつう 57秒"><div class="link" style="left:71.00%;width:1.88%"></div><span class="pt cur" style="left:72.88%" tabindex="0" data-tip="中身の変化なし：58秒"></span><span class="pt rec" style="left:71.00%" tabindex="0" data-tip="中身の変化ふつう：57秒"></span></div><div class="q-val"><b>1.0倍</b></div></div><div class="qrow"><div class="q-name"><b>形 e</b><small>玉2つ＋ぷに2体（コンボなし）</small></div><div class="trk" role="img" aria-label="形 e：なし 33秒、ふつう 67秒"><div class="link" style="left:41.38%;width:42.13%"></div><span class="pt cur" style="left:41.38%" tabindex="0" data-tip="中身の変化なし：33秒"></span><span class="pt rec" style="left:83.50%" tabindex="0" data-tip="中身の変化ふつう：67秒"></span></div><div class="q-val"><b>2.0倍</b></div></div><div class="qrow axis"><div></div><div class="trk bare"><div class="ticks" aria-hidden="true"><span style="left:0.00%" class="first">0</span><span style="left:25.00%">20</span><span style="left:50.00%">40</span><span style="left:75.00%">60</span><span style="left:100.00%" class="last">80秒</span></div></div><div></div></div></div>
+<details><summary>表で見る（少なめ・多めも）</summary><div class="scroll"><table class="num"><thead><tr><th>形</th><th>なし</th><th>少なめ</th><th>ふつう</th><th>多め</th><th>使った回数（なし）</th><th>（少なめ）</th><th>（ふつう）</th><th>（多め）</th><th>ぷにパレード（なし → ふつう）</th></tr></thead><tbody><tr><td data-l="形">形 a</td><td data-l="なし">28秒</td><td data-l="少なめ">57秒</td><td data-l="ふつう">62秒</td><td data-l="多め">63秒</td><td data-l="使った回数（なし）">3.0回</td><td data-l="（少なめ）">5.1回</td><td data-l="（ふつう）">4.2回</td><td data-l="（多め）">4.7回</td><td data-l="ぷにパレード（なし → ふつう）">1.0 → 0.0</td></tr><tr><td data-l="形">形 b</td><td data-l="なし">30秒</td><td data-l="少なめ">57秒</td><td data-l="ふつう">62秒</td><td data-l="多め">61秒</td><td data-l="使った回数（なし）">2.8回</td><td data-l="（少なめ）">4.8回</td><td data-l="（ふつう）">4.4回</td><td data-l="（多め）">4.1回</td><td data-l="ぷにパレード（なし → ふつう）">1.0 → 0.0</td></tr><tr><td data-l="形">形 c</td><td data-l="なし">32秒</td><td data-l="少なめ">60秒</td><td data-l="ふつう">58秒</td><td data-l="多め">56秒</td><td data-l="使った回数（なし）">2.5回</td><td data-l="（少なめ）">3.7回</td><td data-l="（ふつう）">4.1回</td><td data-l="（多め）">4.3回</td><td data-l="ぷにパレード（なし → ふつう）">1.0 → 0.0</td></tr><tr><td data-l="形">形 d</td><td data-l="なし">58秒</td><td data-l="少なめ">57秒</td><td data-l="ふつう">57秒</td><td data-l="多め">57秒</td><td data-l="使った回数（なし）">3.2回</td><td data-l="（少なめ）">3.3回</td><td data-l="（ふつう）">3.3回</td><td data-l="（多め）">3.3回</td><td data-l="ぷにパレード（なし → ふつう）">0.0 → 0.0</td></tr><tr><td data-l="形">形 e</td><td data-l="なし">33秒</td><td data-l="少なめ">60秒</td><td data-l="ふつう">67秒</td><td data-l="多め">64秒</td><td data-l="使った回数（なし）">4.3回</td><td data-l="（少なめ）">4.7回</td><td data-l="（ふつう）">4.6回</td><td data-l="（多め）">4.7回</td><td data-l="ぷにパレード（なし → ふつう）">0.0 → 0.0</td></tr></tbody></table></div></details>
+</div>
+<div class="side">
+<div class="ask">
+<h3>決めてほしいこと：中身の変化と、コンボスキル（U-42）</h3>
+<p>中身の変化が「ふつう」だと、コンボスキルはほとんど使えません。1回の戦闘で、ぷにパレードは0.02回、鉄の玉のてっぺきは0.07回でした（中身の変化がないときは、どちらも約1回）。玉から飛び出したぷにが元の玉に戻らず、組み合わせのぷにが同じ玉にそろわないためです。ガラス玉を割れにくくしても、使える回数は増えませんでした。</p>
+<p>案を測りました（1回の戦闘で使えた回数。クリアまでの時間は、形 c でスキルを使わないとき）。</p>
+<div class="scroll"><table class="num combo"><thead><tr><th>案</th><th>ぷにパレード</th><th>てっぺき（鉄の玉）</th><th>クリアまでの時間</th></tr></thead><tbody><tr><td data-l="案">中身の変化なし（参考）</td><td data-l="ぷにパレード">0.97回</td><td data-l="てっぺき（鉄の玉）">0.95回</td><td data-l="クリアまでの時間">—</td></tr><tr><td data-l="案">今のまま</td><td data-l="ぷにパレード">0.02回</td><td data-l="てっぺき（鉄の玉）">0.07回</td><td data-l="クリアまでの時間">基準</td></tr><tr><td data-l="案">ガラス玉を割れにくくする（割れる基準 1250 → 2500）</td><td data-l="ぷにパレード">0.01回</td><td data-l="てっぺき（鉄の玉）">—</td><td data-l="クリアまでの時間">+8%</td></tr><tr><td data-l="案">飛び出したぷにが、3秒で元の玉に戻る</td><td data-l="ぷにパレード">0.36回</td><td data-l="てっぺき（鉄の玉）">0.56回</td><td data-l="クリアまでの時間">−10%</td></tr><tr><td data-l="案">ぷにパレードの後の段を、5回 → 2回</td><td data-l="ぷにパレード">0.11回</td><td data-l="てっぺき（鉄の玉）">—</td><td data-l="クリアまでの時間">—</td></tr><tr><td data-l="案"><b>元の玉に戻る＋後の段2回</b></td><td data-l="ぷにパレード"><b>0.70回</b></td><td data-l="てっぺき（鉄の玉）">0.56回</td><td data-l="クリアまでの時間">−10%</td></tr></tbody></table></div>
+<ol type="A"><li><b>そのまま</b>：コンボスキルは、組み合わせのぷにを同じ玉に守りきったときだけの大技にする</li><li><b>飛び出したぷにが、元の玉に戻る</b>：3秒たつと、空きがあれば元の玉に戻る（割れた玉が6秒で戻るのと同じ考え方）</li><li><b>B に加えて、ぷにパレードの後の段を5回 → 2回にする</b>（おすすめ）。中身の変化がないときの効き目は 36 → 44 で、目標②の範囲（平均 46 の±30%）のまま</li><li><b>組み合わせがそろわなくても使える</b>：中にいる組み合わせのぷにの数に応じて、効果を小さくする（まだ測っていない）</li></ol>
+<p>B か C にすると、玉のあるチームの戦闘が約10%短くなるので、チームの形の釣り合い（目標①）とステージ1の長さ（目標③）を測り直します。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>敵のつまみ：時間は敵の HP、ダメージは攻撃の強さと回数でほぼ決まります</h2>
+<p>おすすめの数値を標準にして、敵のつまみを1つずつ変えました（形 c、ステージごとに80戦）。ステージを作るときの目安の表です（D-73）。よける動きのつまみ（全体の速さ、よけ始める近さ、休み、合図）は、自動の操作では差が小さく出ました。人は動く敵を狙うのが苦手なので、触ると差が大きく感じられるかもしれません。ステージ2にはよける敵がいないので、よけ始める近さと休みは効きません。</p>
+<div class="klegend" aria-hidden="true"><span><i style="background:color-mix(in srgb,var(--hot) 60%,transparent)"></i>長く・痛くなる（難しい）</span><span><i style="background:color-mix(in srgb,var(--cool) 60%,transparent)"></i>短く・痛くなくなる（やさしい）</span><span>±3%より小さい差は、ばらつきの範囲</span></div>
+<div class="scroll"><table class="knobs"><thead><tr><th rowspan="2">つまみ</th><th rowspan="2">値</th><th colspan="3">クリアまでの時間</th><th colspan="3">受けたダメージ</th></tr><tr><th>ステージ1</th><th>ステージ2</th><th>ステージ3</th><th>ステージ1</th><th>ステージ2</th><th>ステージ3</th></tr></thead><tbody><tr class="std"><td>標準（おすすめの数値）</td><td></td><td>58秒</td><td>42秒</td><td>74秒</td><td>278</td><td>325</td><td>323</td></tr><tr class="g0"><td><b>全体の速さ</b></td><td>0.5倍</td><td class="k e" style="--a:14%" data-l="">−6%</td><td class="k h" style="--a:13%" data-l="">+5%</td><td class="k z" style="--a:4%" data-l="">−2%</td><td class="k z" style="--a:7%" data-l="">−3%</td><td class="k e" style="--a:11%" data-l="">−4%</td><td class="k e" style="--a:17%" data-l="">−7%</td></tr><tr><td></td><td>0.75倍</td><td class="k z" style="--a:3%" data-l="">−1%</td><td class="k h" style="--a:17%" data-l="">+7%</td><td class="k e" style="--a:11%" data-l="">−5%</td><td class="k z" style="--a:4%" data-l="">−1%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k e" style="--a:17%" data-l="">−7%</td></tr><tr><td></td><td>1.25倍</td><td class="k h" style="--a:10%" data-l="">+4%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:7%" data-l="">−3%</td><td class="k h" style="--a:15%" data-l="">+6%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:3%" data-l="">−1%</td></tr><tr><td></td><td>1.5倍</td><td class="k h" style="--a:14%" data-l="">+6%</td><td class="k z" style="--a:3%" data-l="">+1%</td><td class="k z" style="--a:7%" data-l="">−3%</td><td class="k h" style="--a:14%" data-l="">+5%</td><td class="k e" style="--a:15%" data-l="">−6%</td><td class="k z" style="--a:1%" data-l="">−1%</td></tr><tr class="g0"><td><b>よけ始める近さ</b></td><td>近い</td><td class="k h" style="--a:11%" data-l="">+4%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:6%" data-l="">−2%</td><td class="k h" style="--a:11%" data-l="">+4%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:5%" data-l="">−2%</td></tr><tr><td></td><td>遠い</td><td class="k h" style="--a:9%" data-l="">+3%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k e" style="--a:9%" data-l="">−4%</td><td class="k h" style="--a:9%" data-l="">+3%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k e" style="--a:15%" data-l="">−6%</td></tr><tr class="g0"><td><b>次によけるまでの休み</b></td><td>0秒</td><td class="k h" style="--a:31%" data-l="">+12%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k h" style="--a:8%" data-l="">+3%</td><td class="k h" style="--a:8%" data-l="">+3%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k h" style="--a:8%" data-l="">+3%</td></tr><tr><td></td><td>0.5秒</td><td class="k h" style="--a:22%" data-l="">+9%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:3%" data-l="">−1%</td><td class="k z" style="--a:5%" data-l="">+2%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k h" style="--a:11%" data-l="">+4%</td></tr><tr><td></td><td>2秒</td><td class="k e" style="--a:9%" data-l="">−4%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:6%" data-l="">−2%</td><td class="k z" style="--a:3%" data-l="">+1%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k e" style="--a:16%" data-l="">−6%</td></tr><tr class="g0"><td><b>合図の長さ</b></td><td>0.3秒</td><td class="k z" style="--a:2%" data-l="">+1%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:5%" data-l="">−2%</td><td class="k h" style="--a:13%" data-l="">+5%</td><td class="k z" style="--a:2%" data-l="">+1%</td><td class="k e" style="--a:14%" data-l="">−6%</td></tr><tr><td></td><td>0.8秒</td><td class="k h" style="--a:11%" data-l="">+4%</td><td class="k h" style="--a:10%" data-l="">+4%</td><td class="k z" style="--a:3%" data-l="">+1%</td><td class="k h" style="--a:12%" data-l="">+5%</td><td class="k z" style="--a:4%" data-l="">+1%</td><td class="k z" style="--a:3%" data-l="">+1%</td></tr><tr class="g0"><td><b>攻撃の型</b></td><td>重い一撃</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:2%" data-l="">+1%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k e" style="--a:33%" data-l="">−13%</td><td class="k e" style="--a:33%" data-l="">−13%</td><td class="k e" style="--a:29%" data-l="">−12%</td></tr><tr><td></td><td>小刻み</td><td class="k z" style="--a:3%" data-l="">−1%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:2%" data-l="">−1%</td><td class="k h" style="--a:78%" data-l="">+31%</td><td class="k h" style="--a:58%" data-l="">+23%</td><td class="k h" style="--a:76%" data-l="">+30%</td></tr><tr class="g0"><td><b>緩急</b></td><td>あり</td><td class="k h" style="--a:13%" data-l="">+5%</td><td class="k h" style="--a:15%" data-l="">+6%</td><td class="k z" style="--a:5%" data-l="">−2%</td><td class="k h" style="--a:26%" data-l="">+10%</td><td class="k z" style="--a:5%" data-l="">+2%</td><td class="k z" style="--a:2%" data-l="">+1%</td></tr><tr class="g0"><td><b>動きの切り替え</b></td><td>あり</td><td class="k e" style="--a:30%" data-l="">−12%</td><td class="k h" style="--a:49%" data-l="">+19%</td><td class="k z" style="--a:6%" data-l="">−2%</td><td class="k h" style="--a:17%" data-l="">+7%</td><td class="k e" style="--a:17%" data-l="">−7%</td><td class="k h" style="--a:34%" data-l="">+14%</td></tr><tr class="g0"><td><b>動いた距離（攻撃が近づく長さ）</b></td><td>400ごと</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:1%" data-l="">−1%</td><td class="k h" style="--a:58%" data-l="">+23%</td><td class="k h" style="--a:38%" data-l="">+15%</td><td class="k h" style="--a:69%" data-l="">+28%</td></tr><tr><td></td><td>900ごと</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k e" style="--a:37%" data-l="">−15%</td><td class="k e" style="--a:27%" data-l="">−11%</td><td class="k e" style="--a:43%" data-l="">−17%</td></tr><tr><td></td><td>減らさない</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:2%" data-l="">+1%</td><td class="k z" style="--a:1%" data-l="">+1%</td><td class="k e" style="--a:99%" data-l="">−40%</td><td class="k e" style="--a:89%" data-l="">−36%</td><td class="k e" style="--a:100%" data-l="">−43%</td></tr><tr class="g0"><td><b>敵の HP</b></td><td>0.75倍</td><td class="k e" style="--a:60%" data-l="">−24%</td><td class="k e" style="--a:56%" data-l="">−23%</td><td class="k e" style="--a:62%" data-l="">−25%</td><td class="k e" style="--a:60%" data-l="">−24%</td><td class="k e" style="--a:70%" data-l="">−28%</td><td class="k e" style="--a:64%" data-l="">−26%</td></tr><tr><td></td><td>1.25倍</td><td class="k h" style="--a:57%" data-l="">+23%</td><td class="k h" style="--a:58%" data-l="">+23%</td><td class="k h" style="--a:61%" data-l="">+24%</td><td class="k h" style="--a:52%" data-l="">+21%</td><td class="k h" style="--a:61%" data-l="">+24%</td><td class="k h" style="--a:73%" data-l="">+29%</td></tr><tr class="g0"><td><b>敵の攻撃力</b></td><td>0.75倍</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:3%" data-l="">+1%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k e" style="--a:53%" data-l="">−21%</td><td class="k e" style="--a:62%" data-l="">−25%</td><td class="k e" style="--a:57%" data-l="">−23%</td></tr><tr><td></td><td>1.25倍</td><td class="k z" style="--a:3%" data-l="">−1%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k h" style="--a:71%" data-l="">+29%</td><td class="k h" style="--a:70%" data-l="">+28%</td><td class="k h" style="--a:77%" data-l="">+31%</td></tr><tr class="g0"><td><b>攻撃までの回数</b></td><td>0.75倍</td><td class="k z" style="--a:2%" data-l="">−1%</td><td class="k z" style="--a:4%" data-l="">−1%</td><td class="k z" style="--a:1%" data-l="">±0%</td><td class="k h" style="--a:100%" data-l="">+40%</td><td class="k h" style="--a:91%" data-l="">+36%</td><td class="k h" style="--a:100%" data-l="">+44%</td></tr><tr><td></td><td>1.5倍</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k z" style="--a:4%" data-l="">+2%</td><td class="k z" style="--a:0%" data-l="">±0%</td><td class="k e" style="--a:87%" data-l="">−35%</td><td class="k e" style="--a:90%" data-l="">−36%</td><td class="k e" style="--a:87%" data-l="">−35%</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>確かめてほしいこと</h2>
+<ol class="list">
+<li><b>ステージ1をクリアしたときの数字</b>（かかった時間、操作した回数、衝突カウント）。自動の操作の速さを人に合わせて、敵の HP の倍率を決め直します。</li>
+<li><b>新しい決まりの3つ</b>：戦闘の始めの、玉の外のぷにの待つ回数を0.3倍にする。最初から玉の外にいるぷにの HP を1.4倍にする（ダメージとステータスの計算式 U-17 に関わります）。ストップで止まっている敵は、攻撃までの回数も減らない。</li>
+<li><b>中身の変化と、コンボスキル</b>（上の4つの案。おすすめは C）。</li>
+<li><b>かべづくりと、もういちど</b>は、自動の操作では測れません。第3版を触って、ほかのスキルと比べて弱すぎないかを見てください。</li>
+<li><b>ステージ3の最初のスキル</b>：玉の多い形（a、b、e）では、最初のスキルまで約25秒かかりました（ステージ1・2 は約10秒）。自動の操作がボスのそばの玉ばかり選ぶためで、人が遊ぶと違うかもしれません。</li>
+</ol>
+<p><b>次の作業：</b>おすすめの数値を V-9 に入れた第3版を作って公開し、触ってもらいます。そのうえで、数値を決定事項に記録します。</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>測り方</h2>
+<ul class="list">
+<li>V-9 の試作（第2版）の戦闘のプログラムを、画面を出さずに動かしました（D-74）。V-9 のファイルは変えず、読み込んだ写しに、測るための手直しを加えています。合わせて52,070戦、約9分（2026-12-05）。</li>
+<li>自動の操作：1.2秒ごとに、敵にいちばん近いユニットを、少し遅れて狙ってはじきます（人に近い狙い方。ぶれ ±0.06 ラジアン）。</li>
+<li>スキルの使い方：溜まったら使います。ただし、まわりに効くスキル（ストップ、しょうげき、ぷにパレード）は届く敵がいるとき（6秒待っても届かなければ使う）、かいふくは HP が75%以下のとき、てっぺきは敵の攻撃まであと6回以下のときに使います。もういちどが効いている間は、0.6秒ごとに操作します。</li>
+<li>負けても止めずに、決着まで動かしました。受けたダメージは、HP を超えた分も数えています。</li>
+<li>中身の変化は「ふつう」です。スキルの比べ方だけ「なし」にしました（コンボスキルが使えなくなるため）。</li>
+<li>どの対戦も、乱数の種と盤面の高さを決めて動かしたので、同じ条件なら同じ結果になります。比べる対戦どうしは、同じ種を使っています。</li>
+<li>気をつけること：自動の操作は、人と違います（玉の外のぷにや鉄の玉を選びにくい、かべづくりやもういちどを上手に使えない）。測ったのは、V-9 のステージ1〜3 だけです。数値は本番（Unity）に持っていきます。</li>
+</ul>
+<p>作り直し方（<code>prototypes/v6_balance/</code> で）：</p>
+<pre><code>npm install
+node run.js
+node report.js</code></pre>
+<p class="foot">数字は <code>prototypes/v6_balance/results/</code> の結果から <code>report.js</code> が作りました。</p>
+</div></section>
+
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="bot-data">{"every":[1.2,1.6,2,2.5,3],"REC":[{"e":1.2,"t":57.9,"l":33.2,"u":4.08,"fr":10.6,"cps":1.35},{"e":1.6,"t":82.5,"l":37.7,"u":3.96,"fr":13.9,"cps":1},{"e":2,"t":99.2,"l":38.1,"u":4.54,"fr":15.6,"cps":0.89},{"e":2.5,"t":128.6,"l":39.8,"u":4.33,"fr":18.9,"cps":0.69},{"e":3,"t":160.9,"l":42.3,"u":4.68,"fr":21.4,"cps":0.59}],"CUR":[{"e":1.2,"t":22,"l":22.2,"u":0.43,"fr":15.4,"cps":1.41},{"e":1.6,"t":28.7,"l":22.7,"u":0.5,"fr":17,"cps":1.16},{"e":2,"t":38.4,"l":25.6,"u":0.56,"fr":21.5,"cps":0.9},{"e":2.5,"t":49.1,"l":23.6,"u":0.56,"fr":29.4,"cps":0.7},{"e":3,"t":60.1,"l":27.2,"u":0.81,"fr":29.2,"cps":0.61}],"REC2":[{"e":1.2,"t":61.2,"l":36.6,"u":3.88,"fr":12.1,"cps":1.32},{"e":1.6,"t":81.2,"l":35.3,"u":4.5,"fr":15.1,"cps":1.06},{"e":2,"t":109,"l":41.2,"u":4.45,"fr":15.7,"cps":0.84},{"e":2.5,"t":134.2,"l":41,"u":4.63,"fr":18,"cps":0.69},{"e":3,"t":165.2,"l":44.5,"u":4.91,"fr":23.5,"cps":0.59}],"CUR2":[{"e":1.2,"t":22.9,"l":23.6,"u":0.46,"fr":15.2,"cps":1.43},{"e":1.6,"t":32.3,"l":25.6,"u":0.41,"fr":19,"cps":1.1},{"e":2,"t":40.2,"l":26,"u":0.69,"fr":22.8,"cps":0.91},{"e":2.5,"t":51.3,"l":26.4,"u":0.81,"fr":25,"cps":0.77},{"e":3,"t":63.2,"l":28.2,"u":0.78,"fr":30.6,"cps":0.62}]}</script>
+<script>
+{
+  const tip = document.getElementById('tip');
+  const show = (el, x, y) => { tip.textContent = el.getAttribute('data-tip'); tip.style.opacity = 1; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px'; tip.style.top = Math.max(8, y - h - 14) + 'px'; };
+  const hide = () => { tip.style.opacity = 0; };
+  document.addEventListener('pointerover', (e) => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); } });
+  document.addEventListener('pointerout', (e) => { if (e.target.closest && e.target.closest('[data-tip]')) hide(); });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); } });
+  document.addEventListener('focusout', hide);
+  addEventListener('scroll', hide, { passive: true });
+
+  const D = JSON.parse(document.getElementById('bot-data').textContent);
+  const box = document.getElementById('bot-fig');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt !== undefined) n.textContent = txt; return n; };
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    const m = { l: 40, r: W < 520 ? 70 : 84, t: 12, b: 40 };
+    const ymax = Math.ceil(Math.max(...D.REC.map((p) => p.t), ...D.CUR.map((p) => p.t), 90) / 30) * 30;
+    const x0 = D.every[0], x1 = D.every[D.every.length - 1];
+    const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r), Y = (v) => H - m.b - (v / ymax) * (H - m.t - m.b);
+    const s = el('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
+    s.appendChild(el('rect', { x: m.l, y: Y(90), width: W - m.l - m.r, height: Y(60) - Y(90), fill: 'var(--zone)', rx: 4 }));
+    for (let v = 0; v <= ymax; v += 30) {
+      s.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--line)', 'stroke-width': v === 0 ? 1.5 : 1 }));
+      s.appendChild(el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, v === ymax ? v + '秒' : String(v)));
+    }
+    D.every.forEach((e, i) => { if (W < 420 && i % 2) return; s.appendChild(el('text', { x: X(e), y: H - m.b + 20, 'text-anchor': i === 0 ? 'start' : i === D.every.length - 1 ? 'end' : 'middle' }, e + '秒')); });
+    s.appendChild(el('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle' }, '操作の間隔'));
+    s.appendChild(el('text', { x: W - m.r, y: Y(75) + 4, 'text-anchor': 'start', dx: 8, fill: 'var(--zone-ink)' }, '目標'));
+    const line = (pts, col, name, tipName) => {
+      s.appendChild(el('polyline', { points: pts.map((p) => X(p.e) + ',' + Y(p.t)).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      pts.forEach((p) => {
+        const g = el('g', { tabindex: 0, 'data-tip': tipName + '：' + p.e + '秒ごと → ' + Math.round(p.t) + '秒（使った回数 ' + p.u.toFixed(1) + '回）' });
+        g.appendChild(el('circle', { cx: X(p.e), cy: Y(p.t), r: 14, fill: 'transparent' }));
+        g.appendChild(el('circle', { cx: X(p.e), cy: Y(p.t), r: 5, fill: col, stroke: 'var(--bg)', 'stroke-width': 2 }));
+        s.appendChild(g);
+      });
+      const last = pts[pts.length - 1];
+      s.appendChild(el('text', { x: X(last.e) + 10, y: Y(last.t) + 5, class: 'lab' }, name));
+    };
+    line(D.CUR, 'var(--cur)', '今', '今');
+    line(D.REC, 'var(--rec)', 'おすすめ', 'おすすめ');
+    box.replaceChildren(s);
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(box);
+}
+</script>

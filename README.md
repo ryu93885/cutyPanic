@@ -34,6 +34,7 @@
 | [`docs/elements_colors.html`](docs/elements_colors.html) | 属性の色と印（D-46）を、盤面の上で確かめるページ。印を描いた絵に切り替えて試せる（ブラウザで開く） |
 | [`docs/skills.md`](docs/skills.md) | スキルの仕組み（D-53〜D-73 で決定。V-9 での形。中身の変化で起きる効果と例外の中身は U-30） |
 | [`docs/balance.md`](docs/balance.md) | 強さの釣り合い（V-6）の進め方の案（U-39） |
+| [`docs/currency_token.md`](docs/currency_token.md) | 仮想通貨と連動する通貨の相談（U-40。入れるのは、かなり後） |
 | [`docs/enemy_parts.md`](docs/enemy_parts.md) | 敵の動きの部品（まず用意するものは D-33 で決定。つまみはステージごとに決める（D-73）。残りの候補は U-32） |
 | [`docs/platform_policy.md`](docs/platform_policy.md) | iOS 版へ移りやすくするための取り決め（開発の基本ルール） |
 | [`docs/setup.md`](docs/setup.md) | PC の準備と、Unity プロジェクトの作り方 |

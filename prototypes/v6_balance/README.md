@@ -35,6 +35,7 @@ https://claude.ai/artifact/72MUXn7EDR1onDjzfCbiCA
 | `run.js` | 実験をまとめて回し、`results/` に書き出す |
 | `report.js` | `results/` から、結果のページ `report.html` を作る |
 | `results/` | 実験の結果（JSON） |
+| `puni_stats/` | キャラクターのステータスの効き方を測るプログラム（下の「ステータスの効き方」） |
 
 ## 動かし方
 
@@ -83,6 +84,43 @@ V-9 のファイルそのものは変えません。読み込んだ写しに、�
 5. 盤面の高さを決まった値（973）にする（V-9 は画面の大きさで変わるため）
 6. 狙いのぶれを、対戦ごとに変えられるようにする
 7. 決着がついたら止める
+
+## ステータスの効き方（`puni_stats/`。2026-12-05）
+
+キャラクターのステータスの案（[`../../docs/stats.md`](../../docs/stats.md)、U-44）のために、ステータスの効き方を測ったプログラムです。`bench.js` を使い、V-9 の写しに、ステータスの式を変える手直しを加えます（V-9 のファイルそのものは変えません）。比べる基準は、おすすめの数値（`values.js` の `REC`）です。
+
+| ファイル | 中身 |
+|---|---|
+| `puni_stats/probe.js` | 全員のステータスを1つずつ±20%変えて、時間とダメージの変わり方を測る（`sens` は今のダメージの式、`sens2` は案の式）。`base` は、当たった強さの分布 |
+| `puni_stats/seven.js` | 型、属性で下がるステータス、案のダメージの式を入れて測る。`typeall` は6つの型の釣り合い、`attr` は属性ごとの釣り合い、`forms` は目標①③（今／式だけ変える／案） |
+| `puni_stats/analyze.js`、`puni_stats/analyze2.js` | 結果をまとめて、`puni_stats/results/` に書く |
+| `puni_stats/results/` | まとめた結果（JSON）。対戦ごとの結果（`puni_stats/raw/`）は大きいので、コミットしない |
+
+動かし方（このフォルダで。先に、上の「動かし方」の `npm install` と `npx playwright install chromium` を済ませておく）：
+
+```
+node puni_stats/probe.js base
+node puni_stats/probe.js sens
+node puni_stats/probe.js sens2
+node puni_stats/seven.js typeall
+node puni_stats/seven.js attr
+node puni_stats/seven.js forms
+node puni_stats/analyze.js base.json
+node puni_stats/analyze.js sens.json
+node puni_stats/analyze.js sens2.json
+node puni_stats/analyze2.js
+```
+
+- 合わせて約3.1万戦です（`probe.js` は1つの条件あたり40戦、`seven.js` は `forms` が100戦、`typeall` と `attr` が40戦）。この作業環境では、合わせて約10分でした。
+- 同じ条件なら、同じ結果になります（直したあとに短く動かして、前の結果と同じになることを確かめた）。
+- 型や、ぷにへの型の割り当てを変えて試すときは、`TYPES`、`ASSIGN`、`DOWN` に JSON を渡します（例：`ASSIGN='{"1":"guard","2":"balance","3":"heavy","4":"speed","5":"attack","6":"bouncy","7":"speed"}' node puni_stats/seven.js forms`。Windows の PowerShell では、先に `$env:ASSIGN='…'` と書いてから `node puni_stats/seven.js forms`）。
+
+わかったこと（詳しくは [`../../docs/stats.md`](../../docs/stats.md) の2章と6章）：
+
+1. 当たりの72%が、ダメージの式の上限（2.5倍）に届いていました。案の式（当たった速さ ÷ 400、0.3〜3.5倍）では4%です。1回あたりのダメージの平均は、ほぼ同じです。
+2. よく効くのは、攻撃力、防御力、速さです。重さ、跳ね返りやすさ、大きさは、自動の操作ではほとんど差が出ません（敵を押したり、跳ね返りで何度も当てたりしないため）。
+3. 属性で上がるステータスだけだと、おばかが強すぎました（3つの属性の効き目の差が11）。下がるステータス（案）を足すと、差は5で、ばらつきの範囲になりました。
+4. 6つの型は、どれも、効き目の差が±3以内です。ぷに7体に型を付けても、目標①③に入りました（②④は V-9 の第3版で測る）。
 
 ## 気をつけること
 

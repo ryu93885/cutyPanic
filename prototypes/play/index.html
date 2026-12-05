@@ -158,6 +158,7 @@ button:focus-visible, .pill:has(input:focus-visible), .check:has(input:focus-vis
 .sheet p { margin: 0; }
 .lead { color: var(--ink); }
 .note { color: var(--ink-soft); font-size: 0.8rem !important; }
+.num-sample { display: block; width: 100%; height: 220px; border-radius: 12px; background: var(--tray); cursor: pointer; touch-action: manipulation; }
 .checks, .rules { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
 .ops-list { margin: 0; display: grid; gap: 6px; }
 .ops-list div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; align-items: baseline; }
@@ -403,7 +404,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <h2 id="help-title">cutyPanic 試し遊び（V-9 第4版）</h2>
-    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第4版です。第3版を遊んだ回答をもとに、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）を入れました。本番には使わない試作です。</p>
+    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第4版です。第3版を遊んだ回答をもとに、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）を入れました。そのあと、ダメージの数字の文字を大きくし、有利な属性への攻撃を大きく見せるようにしました（D-90、D-91）。本番には使わない試作です。</p>
     <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
     <h3>遊び方</h3>
     <ol class="checks">
@@ -486,6 +487,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>移動カウントは、ユニットが動いた距離の合計が、盤面の横幅の分になるたびに1増えます（D-60。仮。「設定」で変えられます）。ぶつからずに盤面を整えている間も、敵の攻撃は近づきます。上の「移動カウント」の下の線と、敵の数字のまわりの線が、次に1増えるまでの距離です。</li>
       <li>ユニットのまわりの金色の輪は、スキルのゲージです（玉と、玉の外で始めたぷに）。溜まると光り、下のボタンで使えます。</li>
       <li>強くぶつかると、玉の中身が変わります（飛び出し、融合、入れ替え、割れる、合体。V-4 で確かめた仕組み）。最初から玉の外にいるぷには、玉に入りません。</li>
+      <li>敵に与えたダメージの数字は、有利な属性への攻撃だと、ひとまわり大きく、ポンと出ます。不利な属性への攻撃は、小さめで、くすんだ色です（D-91）。数字の大きさは「設定」で変えられます（D-90）。</li>
       <li>玉から飛び出したぷには、衝突カウントが素材ごとの回数だけ増えると、元の玉に戻ります（空きがあるとき。緑の点線の輪と、輪の上の数字が、戻るまでの残り。D-84、D-85）。待つだけでは戻りません。割れた玉も、同じく衝突カウントで元に戻ります（第4版。U-42）。「設定」で、第3版の秒で戻る形や、戻らない形にもできます。</li>
     </ul>
     <h3>玉</h3>
@@ -574,6 +576,17 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <fieldset>
         <legend>飛び出したぷに</legend>
         <label class="check"><input type="checkbox" id="opt-reenter">空きのある玉にぶつかったら入り直す</label>
+      </fieldset>
+      <fieldset>
+        <legend>ダメージの数字（D-90、D-91）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="numsize" id="ns-small" value="small">小さめ（第4版のはじめ）</label>
+          <label class="pill"><input type="radio" name="numsize" id="ns-large" value="large">大きい</label>
+          <label class="pill"><input type="radio" name="numsize" id="ns-xlarge" value="xlarge">とても大きい</label>
+        </div>
+        <label class="check"><input type="checkbox" id="opt-affnum">相性で、数字の見せ方を変える（有利は大きく、不利は小さく）</label>
+        <canvas class="num-sample" id="num-sample" role="img" aria-label="数字の見本：ふつう、有利な属性へ、不利な属性へ、会心の一撃（案）"></canvas>
+        <p class="note">見本は、盤面と同じ大きさです（触ると、もう一度動きます）。大きくなるのは、敵に与えたダメージの数字です。受けたダメージと回復の数字は、その半分だけ大きくなります。有利な属性への攻撃は、数字がひとまわり大きく、ポンと出ます。会心の一撃は、まだ戦闘にはありません。ギザギザで強調する見せ方の案だけを、見本に出しています（U-47）。</p>
       </fieldset>
       <fieldset>
         <legend>知らせ方と表示</legend>
@@ -1111,8 +1124,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const stageById = (id) => STAGES.find((g) => g.id === id) || STAGES[0];
   const favs = () => Object.fromEntries(PUNI_DEFS.map((d) => [d.no, d.fav]));   // ぷには、得意な属性が付いた状態で手に入る（D-42）
   const elMap = (m) => { const o = favs(); if (m && typeof m === 'object') for (const d of PUNI_DEFS) if (own(EL, m[d.no])) o[d.no] = m[d.no]; return o; };
+  const NUM_SCALE = { small: 1, large: 1.6, xlarge: 2.2 };   // ダメージの数字の大きさ（設定。D-90）。第4版のはじめは small と同じ
   // lineup と win は、練習の盤面の敵（V-8）。attrs は確定した属性、pending は付け替えを試している属性（確定する前）
-  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', eventText: true, capNum: true, ver: 4,
+  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', eventText: true, capNum: true, numSize: 'large', affNum: true, ver: 4,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
     attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'mark', skillPlans: {}, moveRate: 'normal' };
   const STORE_KEY = 'cutypanic-play-v1';   // 第3版から、保存の名前を変えた（第2版の設定は引き継がない）
@@ -1268,6 +1282,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (typeof s.reenter === 'boolean') o.reenter = s.reenter;
     if (typeof s.eventText === 'boolean') o.eventText = s.eventText;
     if (typeof s.capNum === 'boolean') o.capNum = s.capNum;
+    if (own(NUM_SCALE, s.numSize)) o.numSize = s.numSize;
+    if (typeof s.affNum === 'boolean') o.affNum = s.affNum;
     if (Array.isArray(s.lineup) && s.lineup.length === 3) {
       const l = s.lineup.map(sanitizeSlot);
       if (l.some((x) => x.body !== 'none')) o.lineup = l;
@@ -2287,7 +2303,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   function damageEnemy(e, dmg, x, y, style, m) {
     e.hp -= dmg;
     e.hitFlash = 0.14;
-    floatText(x, y, fmt(dmg), style, 0, m > 1 ? '有利 ×' + ADV : m < 1 ? '不利 ×' + DIS : '');
+    floatNum(x, y, fmt(dmg), style, 0, m > 1 ? '有利 ×' + ADV : m < 1 ? '不利 ×' + DIS : '', 'deal', m > 1 ? 'adv' : m < 1 ? 'dis' : '');
     if (e.hp <= 0 && e.alive) {
       e.alive = false;
       e.act = null;
@@ -2324,9 +2340,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (u) {
       state.fx.push({ type: 'beam', x0: e.x, y0: e.y, x1: u.x, y1: u.y, t: 0, life: 0.45 });
       addRing(u.x, u.y, u.r + 4, u.r + 44, 0.5, COL.accent, 7);
-      floatText(u.x, u.y - u.r - 28, '攻撃 -' + fmt(dmg), 'attack', 0, sub);
+      floatNum(u.x, u.y - u.r - 28, '攻撃 -' + fmt(dmg), 'attack', 0, sub, 'team');
     } else {
-      floatText(e.x, e.y - e.r - 24, '攻撃 -' + fmt(dmg), 'attack');
+      floatNum(e.x, e.y - e.r - 24, '攻撃 -' + fmt(dmg), 'attack', 0, '', 'team');
     }
     state.shake = reduceMotion ? 0 : 0.28;
     state.flash = 0.35;
@@ -2796,7 +2812,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         const amt = Math.max(0, Math.min(state.teamMax - state.teamHp, Math.round(state.teamMax * HEAL_RATE)));
         state.teamHp += amt; state.healed += amt;
         addRing(u.x, u.y, u.r, u.r + 120, 0.6, COL.go, 8);
-        floatText(u.x, u.y - u.r - 54, 'HP +' + fmt(amt), 'info', 1.2);
+        floatNum(u.x, u.y - u.r - 54, 'HP +' + fmt(amt), 'info', 1.2, '', 'team');
         return 'チームの HP +' + fmt(amt);
       }
       case 'power':
@@ -2952,6 +2968,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // ---- 演出 ----
   function addRing(x, y, r0, r1, life, color, width) { if (state) state.fx.push({ type: 'ring', x, y, r0, r1, t: 0, life, color, width }); }
   function floatText(x, y, text, style, life, sub) { if (state) state.fx.push({ type: 'text', x, y, text, style, t: 0, life: life || (sub ? 1.3 : 0.95), sub: sub || '' }); }
+  // 数字を出す（D-90、D-91）。num：deal（敵に与えたダメージ）、team（チームの HP の増減）。aff：adv（有利）、dis（不利）、''
+  function floatNum(x, y, text, style, life, sub, num, aff) { if (state) state.fx.push({ type: 'text', x, y, text, style, t: 0, life: life || (sub ? 1.3 : 0.95), sub: sub || '', num, aff: aff || '' }); }
   function addShards(x, y, r) {
     if (!state || reduceMotion) return;
     for (let i = 0; i < 12; i++) {
@@ -2967,14 +2985,74 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     state.lastEventT = state.t;
   }
   // 浮かぶ文字の大きさと置く場所。上と左右の端で切れないようにする（V-9）
-  const textSize = (style) => (style === 'count' ? 22 : style === 'attack' ? 21 : style === 'info' ? 19 : style === 'combo' || style === 'delay' ? 18 : 20);
+  const baseSize = (style) => (style === 'count' ? 22 : style === 'attack' ? 21 : style === 'info' ? 19 : style === 'combo' || style === 'delay' ? 18 : 20);
+  // ダメージの数字の大きさ（D-90）。与えたダメージは設定の倍率（NUM_SCALE）で、チームの HP の増減（受けたダメージと回復）は、その半分だけ大きくする
+  // 相性での見せ方（D-91）。size：大きさの倍率。pop：出たときにポンと大きくなる量。会心（crit）は見本だけ（案。U-47）
+  const AFF_LOOK = { '': { size: 1, pop: 0 }, adv: { size: 1.3, pop: 0.6 }, dis: { size: 0.8, pop: 0 }, crit: { size: 1.45, pop: 0.7 } };
+  const numScale = (f) => { const k = NUM_SCALE[settings.numSize] || 1; return f.num === 'deal' ? k : f.num === 'team' ? 1 + (k - 1) / 2 : 1; };
+  const affOf = (f) => (f.num === 'deal' && f.aff && (settings.affNum || f.aff === 'crit') ? f.aff : '');
+  const textSize = (f) => Math.round(baseSize(f.style) * numScale(f) * AFF_LOOK[affOf(f)].size);
+  const subSize = (f) => Math.round(16 * Math.sqrt(numScale(f)) * (affOf(f) === 'adv' ? 1.12 : 1));
   function textBox(f) {
-    const size = textSize(f.style), k = clamp(f.t / f.life, 0, 1);
+    const size = textSize(f), k = clamp(f.t / f.life, 0, 1);
     ctx.font = '800 ' + size + 'px ' + FONT;
     const half = ctx.measureText(f.text).width / 2 + 6;
     const x = half * 2 < W - 2 * RIM ? clamp(f.x, RIM + half, W - RIM - half) : W / 2;
     const y = Math.max(RIM + size * 0.6 + 2, f.y - 34 * easeOut(k));
-    return { size, half, x, y, h: size + 4 + (f.sub ? size * 0.92 : 0) };
+    return { size, half, x, y, h: size + 4 + (f.sub ? subSize(f) * 1.25 : 0) };
+  }
+  // 数字の色（D-91）：有利は濃く、不利はくすんだ色にする
+  function textColor(f, aff) {
+    if (f.num === 'deal') {
+      if (aff === 'dis') return '#8F89AD';
+      if (f.style === 'skill') return aff === 'adv' || aff === 'crit' ? '#FFB21F' : COL.goldInk;
+      return aff === 'adv' || aff === 'crit' ? '#F2375F' : COL.accent;
+    }
+    return f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : f.style === 'event' || f.style === 'combo' ? COL.event : f.style === 'delay' ? COL.delayInk : COL.accent;
+  }
+  // ギザギザの吹き出し（会心の一撃の案。U-47）
+  function burstPath(g, rx, ry) {
+    const n = 14;
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * TAU - Math.PI / 2, r = i % 2 ? 0.68 : i % 4 === 0 ? 1 : 0.86;
+      g.lineTo(Math.cos(a) * rx * r, Math.sin(a) * ry * r);
+    }
+    g.closePath();
+  }
+  // 浮かぶ文字を1つ描く（盤面と、設定の見本の両方で使う。D-90、D-91）。g：描く先、size：文字の大きさ、alpha：濃さ
+  function drawFloat(g, f, x, y, size, alpha) {
+    const aff = affOf(f), look = AFF_LOOK[aff], strong = aff === 'adv' || aff === 'crit';
+    const pop = reduceMotion || !look.pop ? 1 : 1 + look.pop * Math.pow(Math.max(0, 1 - f.t / 0.22), 2);
+    g.save();
+    g.globalAlpha = alpha;
+    g.translate(x, y);
+    g.scale(pop, pop);
+    g.font = '800 ' + size + 'px ' + FONT;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    if (aff === 'crit') {
+      g.save();
+      g.rotate(-0.07);
+      burstPath(g, g.measureText(f.text).width / 2 + size * 0.6, size * 1.05);
+      g.fillStyle = '#FFE066'; g.fill();
+      g.lineWidth = Math.max(3, size * 0.07); g.strokeStyle = COL.ink; g.stroke();
+      g.restore();
+      g.rotate(-0.07);
+    }
+    if (strong) { g.lineWidth = Math.max(9, size * 0.3); g.strokeStyle = 'rgba(42,35,70,0.92)'; g.strokeText(f.text, 0, 0); }
+    g.lineWidth = strong ? Math.max(5, size * 0.15) : Math.max(5, size * 0.17); g.strokeStyle = 'rgba(255,255,255,0.95)';
+    g.strokeText(f.text, 0, 0);
+    g.fillStyle = textColor(f, aff);
+    g.fillText(f.text, 0, 0);
+    if (f.sub) {                               // 相性（有利・不利と倍率）
+      const ss = subSize(f), sy = size * 0.55 + ss * 0.62;
+      g.font = '800 ' + ss + 'px ' + FONT;
+      g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.95)';
+      g.strokeText(f.sub, 0, sy);
+      g.fillStyle = f.sub.indexOf('有利') === 0 ? COL.goInk : f.sub.indexOf('てっぺき') === 0 ? COL.event : COL.accent;
+      g.fillText(f.sub, 0, sy);
+    }
+    g.restore();
   }
   // 浮かぶ文字が重ならないようにする（V-9。第2版）。古い文字から順に置き、重なる文字はずらす
   // （盤面の下のほうでは上へ、ほかは下へ）。前の文字が消えたら、なめらかに元の場所へ戻る
@@ -3640,22 +3718,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x1, f.y1); ctx.stroke();
         ctx.globalAlpha = 1;
       } else {
-        const b = textBox(f), size = b.size, x = b.x, y = b.y + (f.ly || 0);   // 端で切れず、ほかの文字と重ならない場所（V-9）
-        const color = f.style === 'count' ? COL.ink : f.style === 'skill' ? COL.goldInk : f.style === 'info' ? COL.goInk : f.style === 'event' || f.style === 'combo' ? COL.event : f.style === 'delay' ? COL.delayInk : COL.accent;
-        ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-        ctx.font = '800 ' + size + 'px ' + FONT;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-        ctx.strokeText(f.text, x, y);
-        ctx.fillStyle = color;
-        ctx.fillText(f.text, x, y);
-        if (f.sub) {                               // 相性（有利・不利と倍率）
-          ctx.font = '800 16px ' + FONT;
-          ctx.strokeText(f.sub, x, y + size * 0.92);
-          ctx.fillStyle = f.sub.indexOf('有利') === 0 ? COL.goInk : f.sub.indexOf('てっぺき') === 0 ? COL.event : COL.accent;
-          ctx.fillText(f.sub, x, y + size * 0.92);
-        }
-        ctx.globalAlpha = 1;
+        const b = textBox(f);   // 端で切れず、ほかの文字と重ならない場所（V-9）
+        drawFloat(ctx, f, b.x, b.y + (f.ly || 0), b.size, k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3);
       }
     }
   }
@@ -3779,6 +3843,53 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     hintEl.hidden = settings.input === 'buttons';
     hudCache.chip = null; hudCache.chipCls = null; hudCache.ev = null; hudCache.evFresh = null;
   }
+  // 設定の画面の「数字の見本」。盤面と同じ大きさで、ふつう・有利・不利・会心（案）を並べる（D-90、D-91、U-47）
+  let sampleT = 0, sampleRaf = 0;
+  const SAMPLES = [
+    { label: 'ふつう', f: { text: fmt(1048000), style: 'dmg', num: 'deal', aff: '', sub: '' } },
+    { label: '有利な属性へ', f: { text: fmt(1572000), style: 'dmg', num: 'deal', aff: 'adv', sub: '有利 ×1.5' } },
+    { label: '不利な属性へ', f: { text: fmt(786000), style: 'dmg', num: 'deal', aff: 'dis', sub: '不利 ×0.75' } },
+    { label: '会心の一撃（案。まだない）', f: { text: fmt(2096000), style: 'dmg', num: 'deal', aff: 'crit', sub: '' } },
+  ];
+  function drawNumSample() {
+    const cv = $('num-sample');
+    const cssW = cv.clientWidth;
+    if (!cssW) return;
+    const sc = (canvas.clientWidth || cssW) / W;   // 盤面の、論理の大きさから画面の大きさへの倍率（見本も盤面と同じ大きさで描く）
+    const lw = cssW / sc, lab = Math.round(12 / sc), pad = 7 / sc;
+    const fs = SAMPLES.map((smp) => Object.assign({ t: sampleT }, smp.f));
+    const body = (f) => textSize(f) * (affOf(f) === 'crit' ? 2.2 : 1.2) + (f.sub ? subSize(f) * 1.3 : 0);
+    const hs = fs.map((f) => lab + 2 * pad + body(f) + pad), lh = hs.reduce((a, b) => a + b, 0), cssH = Math.round(lh * sc);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.style.height !== cssH + 'px') cv.style.height = cssH + 'px';
+    if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) { cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr); }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+    g.clearRect(0, 0, lw, lh);
+    let top = 0;
+    SAMPLES.forEach((smp, i) => {
+      const f = fs[i];
+      if (i) { g.strokeStyle = 'rgba(42,35,70,0.12)'; g.lineWidth = 1 / sc; g.beginPath(); g.moveTo(pad, top); g.lineTo(lw - pad, top); g.stroke(); }
+      g.font = '700 ' + lab + 'px ' + FONT;
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillStyle = COL.ink;
+      g.fillText(smp.label, pad * 1.6, top + pad);
+      const cy = top + lab + 2 * pad + (body(f) - (f.sub ? subSize(f) * 1.3 : 0)) / 2;
+      drawFloat(g, f, lw / 2, cy, textSize(f), 1);
+      top += hs[i];
+    });
+  }
+  // 見本を動かす（出たときの、ポンと大きくなる動き）
+  function playNumSample() {
+    cancelAnimationFrame(sampleRaf);
+    const t0 = performance.now();
+    const tick = (now) => {
+      sampleT = reduceMotion ? 1 : Math.min(1, (now - t0) / 1000);
+      drawNumSample();
+      if (sampleT < 1 && !ovSettings.hidden) sampleRaf = requestAnimationFrame(tick);
+    };
+    sampleRaf = requestAnimationFrame(tick);
+  }
   function syncForm() {
     const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
     check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn);
@@ -3786,6 +3897,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     $('opt-reenter').checked = settings.reenter;
     $('opt-eventtext').checked = settings.eventText;
     $('opt-capnum').checked = settings.capNum;
+    check('numsize', settings.numSize);
+    $('opt-affnum').checked = settings.affNum;
     $('opt-counts').checked = settings.showCounts;
     $('opt-slowmo').checked = settings.slowmo;
     check('mark', settings.markMode);
@@ -3809,7 +3922,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
       'スキル ' + st.skillUses + '回' + (st.skillLog.length ? '（' + Object.entries(per).map(([k, n]) => k + ' ' + n).join('、') + '）' : ''),
       '中身の変化：飛び出し ' + ev.pop + '、元の玉に戻った ' + ev.home + '、融合 ' + ev.fuse + '、入れ替え ' + ev.swap + '、割れた ' + ev.brk + '、合体 ' + ev.merge + '、ぷにパレード ' + ev.parade,
-      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ データの版 ' + (CONTENT.version || '—'),
+      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ 数字 ' + ({ small: '小さめ', large: '大きい', xlarge: 'とても大きい' }[settings.numSize] || '') + (settings.affNum ? '（相性で見せ方を変える）' : '') + ' ・ データの版 ' + (CONTENT.version || '—'),
     ].join('\n');
   }
   function showResult() {
@@ -4079,7 +4192,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     for (const b of opsEl.querySelectorAll('.op')) b.addEventListener('click', () => selectOp(b.dataset.op));
     $('btn-help').addEventListener('click', () => openOverlay(ovHelp));
     $('btn-help-close').addEventListener('click', closeHelp);
-    const openSettings = () => { syncForm(); openOverlay(ovSettings); };
+    const openSettings = () => { syncForm(); openOverlay(ovSettings); requestAnimationFrame(playNumSample); };
+    $('num-sample').addEventListener('click', playNumSample);
     $('btn-settings').addEventListener('click', openSettings);
     $('btn-settings-close').addEventListener('click', () => { closeOverlay(ovSettings); if (needRestart) resetGame(); });
     $('btn-restart').addEventListener('click', () => { closeOverlay(ovSettings); resetGame(); });
@@ -4112,11 +4226,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       else if (t.id === 'opt-reenter') settings.reenter = t.checked;
       else if (t.id === 'opt-eventtext') settings.eventText = t.checked;
       else if (t.id === 'opt-capnum') settings.capNum = t.checked;
+      else if (t.name === 'numsize') settings.numSize = own(NUM_SCALE, t.value) ? t.value : 'large';
+      else if (t.id === 'opt-affnum') settings.affNum = t.checked;
       else if (t.id === 'opt-counts') settings.showCounts = t.checked;
       else if (t.id === 'opt-slowmo') settings.slowmo = t.checked;
       else if (t.id === 'opt-showfav') { settings.showFav = t.checked; buildPuniRows(); }   // 得意な属性の表示（D-52）
       saveSettings();
       applySettings();
+      if (t.name === 'numsize' || t.id === 'opt-affnum') playNumSample();
     });
     $('btn-yes').addEventListener('click', () => answerConfirm(true));
     $('btn-no').addEventListener('click', () => answerConfirm(false));

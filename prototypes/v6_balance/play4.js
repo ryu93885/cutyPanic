@@ -6,6 +6,8 @@
 //   node play4.js choose   … 戻るまでの長さを比べる（第3版の3秒と、衝突カウントの回数をいくつか。ステージ1。約3千戦）
 //   node play4.js hp       … 選んだ回数で、敵の HP の倍率を比べる（ステージ1〜3。約4千5百戦）
 //   node play4.js goals    … 第4版のデータのままと、第3版の形とで、4つの目標を測る（約2万戦）
+//   node play4.js teppeki  … てっぺき（鉄の玉のコンボスキル）の数値を比べる（目標②が30.3%と、わずかに超えたため。U-18 の残り。約1万戦）
+//   node play4.js tepuse   … 鉄の玉（てっぺきの2体が入る。チームの形 a、b）で「コンボスキルを待つ」を選んだとき、てっぺきが使われる回数（約1千2百戦）
 //   N=20 node play4.js …   … 対戦の数を減らして早く回す（ためし用）
 // 結果は results/play4_<名前>.json に書く
 'use strict';
@@ -176,7 +178,62 @@ async function goals() {
   save('goals', { n: N, variants: V, out });
 }
 
+// ---- teppeki：てっぺきの数値を比べる（目標②。ほかの6つのスキルの効き目は、goals の結果を使う） ----
+async function teppeki() {
+  const N = +(process.env.N || 100);
+  const goal = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'play4_goals.json'), 'utf8')).out.v4.goal2.score;
+  const V = { now: {}, hits6: { consts: { SHIELD_HITS: 6 } }, hits7: { consts: { SHIELD_HITS: 7 } }, mul20: { consts: { SHIELD_MUL: 0.2 } }, combo1: { objs: { COMBOS: [{}, { count: 1 }] } } };
+  const NAMES = { now: '今（次の5回を4分の1、後の段2回）', hits6: '守る回数 5 → 6回', hits7: '守る回数 5 → 7回', mul20: '受けるダメージ 4分の1 → 5分の1', combo1: '後の段 2 → 1回' };
+  const specs = [];
+  for (const [v, prm] of Object.entries(V)) {
+    const base = { ...BASE, params: prm, settings: {}, every: 1.2 };
+    for (const stage of STAGES) for (const comp of COMPS) for (const seed of seeds(N)) specs.push(deep({ ...base, stage, comp, seed }, { _k: 'forms|' + v + '|' + stage + '|' + comp }));
+    for (const stage of STAGES) for (const seed of seeds(Math.round(N * 1.5)))
+      specs.push(deep({ ...base, stage, comp: TT, seed, settings: { freq: 'off' } }, { use: { only: 'G' }, plans: { 't:G': PLAN([3, 4, 5], [3, 4, 5], true) }, _k: 'tep|' + v + '|' + stage }));
+  }
+  for (const stage of STAGES) for (const seed of seeds(Math.round(N * 1.5)))
+    specs.push(deep({ ...BASE, params: {}, settings: { freq: 'off' }, every: 1.2, stage, comp: TT, seed }, { skills: false, _k: 'none|' + stage }));
+  console.log('てっぺきの数値を比べる（目標②は、ほかの6つのスキルの効き目を goals の結果から使う）');
+  const g = await runAll(specs);
+  const data = Object.fromEntries([...g].map(([k, rs]) => [k, summarize(rs)]));
+  const out = {};
+  for (const v of Object.keys(V)) {
+    const o = forms(g, 'forms|' + v, STAGES);
+    const s1 = COMPS.map((c) => data['forms|' + v + '|s001|' + c]);
+    const tep = mean(STAGES.map((st) => { const b = data['none|' + st], y = data['tep|' + v + '|' + st]; return (100 * (b.tAll - y.tAll)) / b.tAll + (100 * (b.lossRaw - y.lossRaw)) / b.lossRaw; }));
+    const sc = { ...goal, teppeki: tep }, avg = mean(Object.values(sc));
+    o.goal2 = { teppeki: tep, avg, maxDev: Math.max(...Object.values(sc).map((e) => Math.abs((100 * (e - avg)) / avg))) };
+    o.goal3 = { t: mean(s1.map((r) => r.tAll)), uses: mean(s1.map((r) => r.uses)) };
+    o.teppekiUses = mean(STAGES.flatMap((st) => COMPS.map((c) => data['forms|' + v + '|' + st + '|' + c].per['てっぺき'] || 0)));
+    out[v] = o;
+    console.log(NAMES[v].padEnd(22) + '　てっぺきの効き目 ' + f1(tep) + '（平均 ' + f1(avg) + '）　② ' + f1(o.goal2.maxDev) + '%　① ' + f1(o.maxT) + '%・' + f1(o.maxL) + '%　ステージ1 ' + f1(o.goal3.t) + '秒　てっぺきを使った回数 ' + o.teppekiUses.toFixed(2));
+  }
+  save('teppeki', { n: N, variants: V, names: NAMES, out });
+}
+
+// ---- tepuse：鉄の玉で「コンボスキルを待つ」を選んだとき、てっぺきが使われる回数（初めの設定は待たない） ----
+async function tepuse() {
+  const N = +(process.env.N || 100);
+  const W = { now: false, wait: true };
+  const NAMES = { now: '待たない（初めの設定）', wait: 'コンボスキルを待つ' };
+  const specs = [];
+  for (const [v, wait] of Object.entries(W)) for (const comp of ['a', 'b']) for (const stage of STAGES) for (const seed of seeds(N))
+    specs.push(deep({ ...BASE, params: {}, settings: {}, every: 1.2, stage, comp, seed }, { plans: wait ? { [comp + ':I']: PLAN([4, 5], [], true) } : {}, _k: v + '|' + comp + '|' + stage }));
+  console.log('鉄の玉で「コンボスキルを待つ」を選んだとき（チームの形 a、b。ステージ1〜3）');
+  const g = await runAll(specs);
+  const data = Object.fromEntries([...g].map(([k, rs]) => [k, summarize(rs)]));
+  const out = {};
+  for (const v of Object.keys(W)) {
+    const xs = ['a', 'b'].flatMap((c) => STAGES.map((st) => data[v + '|' + c + '|' + st]));
+    const per = (name) => mean(xs.map((x) => x.per[name] || 0));
+    const o = { teppeki: per('てっぺき'), wall: per('かべづくり'), spike: per('トゲトゲ'), t: mean(xs.map((x) => x.tAll)), loss: mean(xs.map((x) => x.lossRaw)) };
+    out[v] = o;
+    console.log(NAMES[v].padEnd(14) + '　1回の戦闘で　てっぺき ' + o.teppeki.toFixed(2) + '回　かべづくり ' + o.wall.toFixed(2) + '回　トゲトゲ ' + o.spike.toFixed(2) + '回　時間 ' + f1(o.t) + '秒　受けたダメージ ' + Math.round(o.loss).toLocaleString('en-US'));
+  }
+  save('tepuse', { n: N, names: NAMES, out });
+}
+
 const what = process.argv[2];
-const run = { choose, hp, goals }[what];
-if (!run) { console.log('使い方：node play4.js choose | hp | goals'); process.exit(1); }
+const run = { choose, hp, goals, teppeki, tepuse }[what];
+if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse'); process.exit(1); }
 run().catch((e) => { console.error(e); process.exit(1); });

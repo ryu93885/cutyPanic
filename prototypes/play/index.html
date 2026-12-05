@@ -404,7 +404,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <h2 id="help-title">cutyPanic 試し遊び（V-9 第4版）</h2>
-    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第4版です。第3版を遊んだ回答をもとに、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）を入れました。そのあと、ダメージの数字の文字を大きくし、有利な属性への攻撃を大きく見せるようにしました（D-90、D-91）。本番には使わない試作です。</p>
+    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第4版です。第3版を遊んだ回答をもとに、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）を入れました。そのあと、ダメージの数字の文字を大きくし、有利な属性への攻撃を大きく見せるようにしました（D-90、D-91。大きさは「大きい」に決定。D-92）。本番には使わない試作です。</p>
     <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
     <h3>遊び方</h3>
     <ol class="checks">
@@ -578,15 +578,15 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         <label class="check"><input type="checkbox" id="opt-reenter">空きのある玉にぶつかったら入り直す</label>
       </fieldset>
       <fieldset>
-        <legend>ダメージの数字（D-90、D-91）</legend>
+        <legend>ダメージの数字（D-90〜D-92）</legend>
         <div class="pills">
           <label class="pill"><input type="radio" name="numsize" id="ns-small" value="small">小さめ（第4版のはじめ）</label>
           <label class="pill"><input type="radio" name="numsize" id="ns-large" value="large">大きい</label>
           <label class="pill"><input type="radio" name="numsize" id="ns-xlarge" value="xlarge">とても大きい</label>
         </div>
         <label class="check"><input type="checkbox" id="opt-affnum">相性で、数字の見せ方を変える（有利は大きく、不利は小さく）</label>
-        <canvas class="num-sample" id="num-sample" role="img" aria-label="数字の見本：ふつう、有利な属性へ、不利な属性へ、会心の一撃（案）"></canvas>
-        <p class="note">見本は、盤面と同じ大きさです（触ると、もう一度動きます）。大きくなるのは、敵に与えたダメージの数字です。受けたダメージと回復の数字は、その半分だけ大きくなります。有利な属性への攻撃は、数字がひとまわり大きく、ポンと出ます。会心の一撃は、まだ戦闘にはありません。ギザギザで強調する見せ方の案だけを、見本に出しています（U-47）。</p>
+        <canvas class="num-sample" id="num-sample" role="img" aria-label="数字の見本：ふつう、有利な属性へ、不利な属性へ、会心の一撃の見せ方"></canvas>
+        <p class="note">見本は、盤面と同じ大きさです（触ると、もう一度動きます）。大きくなるのは、敵に与えたダメージの数字です。受けたダメージと回復の数字は、その半分だけ大きくなります。有利な属性への攻撃は、数字がひとまわり大きく、ポンと出ます。大きさは「大きい」に決めました（D-92）。会心の一撃は、まだ戦闘にはありません。見せ方は、このギザギザの吹き出しに決めました（D-92。仕組みは U-47）。</p>
       </fieldset>
       <fieldset>
         <legend>知らせ方と表示</legend>
@@ -3843,13 +3843,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     hintEl.hidden = settings.input === 'buttons';
     hudCache.chip = null; hudCache.chipCls = null; hudCache.ev = null; hudCache.evFresh = null;
   }
-  // 設定の画面の「数字の見本」。盤面と同じ大きさで、ふつう・有利・不利・会心（案）を並べる（D-90、D-91、U-47）
+  // 設定の画面の「数字の見本」。盤面と同じ大きさで、ふつう・有利・不利・会心（見せ方だけ）を並べる（D-90〜D-92、U-47）
   let sampleT = 0, sampleRaf = 0;
   const SAMPLES = [
     { label: 'ふつう', f: { text: fmt(1048000), style: 'dmg', num: 'deal', aff: '', sub: '' } },
     { label: '有利な属性へ', f: { text: fmt(1572000), style: 'dmg', num: 'deal', aff: 'adv', sub: '有利 ×1.5' } },
     { label: '不利な属性へ', f: { text: fmt(786000), style: 'dmg', num: 'deal', aff: 'dis', sub: '不利 ×0.75' } },
-    { label: '会心の一撃（案。まだない）', f: { text: fmt(2096000), style: 'dmg', num: 'deal', aff: 'crit', sub: '' } },
+    { label: '会心の一撃（見せ方だけ。まだない）', f: { text: fmt(2096000), style: 'dmg', num: 'deal', aff: 'crit', sub: '' } },
   ];
   function drawNumSample() {
     const cv = $('num-sample');

@@ -220,9 +220,9 @@ function installRunner() {
     return {
       res: end || 'time', t: +st.t.toFixed(2), loss: Math.min(st.teamMax, st.teamMax - st.teamHp), lossRaw: st.teamMax - st.teamHp, teamMax: st.teamMax, hpLeft,
       downAt: downAt === null ? null : +downAt.toFixed(1),
-      count: r.count, moveTurns: r.moveTurns, attacks: r.attacks, ops: r.ops, uses: r.skillUses, per,
+      count: r.count, moveTurns: r.moveTurns, attacks: r.attacks, dodged: r.dodged || 0, attackHits: r.attackHits || 0, ops: r.ops, uses: r.skillUses, per,
       firstUse: firstUse === null ? null : +firstUse.toFixed(1), firstReady: firstReady === null ? null : +firstReady.toFixed(1),
-      healed: r.healed, blocked: r.blocked, wallBlocks: r.wallBlocks, allyWallHits: r.allyWallHits || 0, events: r.events,
+      healed: r.healed, blocked: r.blocked, wallBlocks: r.wallBlocks, allyWallHits: r.allyWallHits || 0, wallLen: r.wallLen || 0, wallLens: r.wallLens || [], events: r.events,
       give: { up: r.aff.give.up, even: r.aff.give.even, down: r.aff.give.down }, take: { up: r.aff.take.up, even: r.aff.take.even, down: r.aff.take.down },
       enemyHp: sum(st.enemies.map((e) => Math.max(0, e.hp))), enemyHpMax: sum(st.enemies.map((e) => e.hpMax)), H: P.H,
       diag: st.diag,   // 調べもの用（o.patch で state.diag に書いたもの。ふつうはない）

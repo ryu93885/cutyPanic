@@ -2,13 +2,14 @@
 //   node check.js          … 確かめる（間違いがあれば、場所と理由を出して止まる）
 //   node check.js cards    … 確かめたうえで、ぷにのカード（ステータスの計算結果）を表で出す
 //   node check.js skills   … 確かめたうえで、スキルのデータベース（部品、数値、説明の文、持っているぷに）を一覧で出す
+//   node check.js enemy-skills … 確かめたうえで、敵のスキル（攻撃の仕方）のデータベース（部品、数値、説明の文、使う敵）を一覧で出す
 // build.js も、この確かめを使う。部品の名前の一覧は、ページ（index.html）の BASES などと同じにしておく
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const CONTENT = path.join(__dirname, '..', '..', 'content');
-const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'lineups', 'stages'];
+const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'enemy_skills', 'lineups', 'stages'];
 const STATUS = { draft: '下書き', test: '試し中', final: '決定' };
 const ELS = ['ob', 'mm', 'tn'];
 const BASES = ['wander', 'patrol', 'wall', 'corner', 'open', 'zigzag', 'hide', 'chase', 'guard'];
@@ -25,6 +26,7 @@ const KNOBS = ['hpMul', 'atkMul', 'speed', 'moveStep'];              // ステ�
 const PARAM_TYPES = {
   sec: { rule: '0より大きく60までの数（秒）', test: (v) => isNum(v) && v > 0 && v <= 60 },
   len: { rule: '0より大きく1200までの数（盤面の目盛り。盤面の幅は600）', test: (v) => isNum(v) && v > 0 && v <= 1200 },
+  total: { rule: '0〜6000の数（長さの合計。盤面の目盛り。0 は上限なし）', test: (v) => isNum(v) && v >= 0 && v <= 6000 },
   mul: { rule: '0より大きく10までの数（倍率）', test: (v) => isNum(v) && v > 0 && v <= 10 },
   rate: { rule: '0〜1の数（割合。説明の文では百分率）', test: (v) => isNum(v) && v >= 0 && v <= 1 },
   count: { rule: '1〜99の整数（回数）', test: (v) => Number.isInteger(v) && v >= 1 && v <= 99 },
@@ -34,6 +36,8 @@ const PARAM_TYPES = {
 };
 // 試し遊びのページ（index.html の PART_DO）に、動きがある部品。部品の一覧に足したら、ページにも動きを足して、ここにも書く
 const PAGE_PARTS = ['heal', 'power', 'stop', 'wall', 'spike', 'burst', 'free', 'open', 'shield'];
+// 敵のスキル（攻撃の仕方。D-100）の部品（rules/enemy_skill_parts.json）のうち、試し遊びのページに動きがあるもの
+const ENEMY_PAGE_PARTS = ['aim', 'quake', 'beam', 'drop'];
 // スキルの使い方（D-68）。向きを選ぶ・場所を選ぶスキルは、作るときにこことページに足す
 const USES = { now: 'すぐ効く' };
 // ファイルの書き方の版。スキルは2（効果を部品の並び effects で書く形。2026-12-05）、ほかは1
@@ -96,10 +100,15 @@ function check(files) {
   }
   const get = (dir, id) => (by[dir].get(id) || {}).obj;
   const rule = (id) => get('rules', id);
-  for (const id of ['battle', 'stats', 'bodies', 'skill_parts']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
+  for (const id of ['battle', 'stats', 'bodies', 'skill_parts', 'enemy_skill_parts']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
   if (errors.length) return { errors, warns, by };
   const RS = rule('stats'), RB = rule('battle'), RD = rule('bodies');
   const need = (f, o, keys, test, what) => { for (const k of keys) if (!test(o && o[k])) E(f, k + ' が' + what + 'ではない'); };
+  // 敵が使うスキルの並び（敵のファイルの skills と、顔ぶれ・ステージの敵ごとの skills）
+  const checkEnemySkillList = (f, list, slot) => {
+    if (!Array.isArray(list) || !list.length || list.length > 4) { E(f, (slot ? '敵ごとの' : '') + 'スキル（skills）は、敵のスキル（enemy_skills/）の ID を1〜4つ並べたもの（順番に使う）'); return; }
+    for (const sid of list) if (!by.enemy_skills.has(sid)) E(f, '敵のスキルがない：' + sid + '（enemy_skills/ のファイルの ID を書く）');
+  };
   // きまり
   need('rules/stats.json', RS.damage, ['ref', 'lo', 'hi'], isNum, '数');
   need('rules/stats.json', RS, ['defStd', 'hp', 'fav', 'bareHp', 'emptyCapsuleAtk', 'restMax'], isNum, '数');
@@ -123,34 +132,10 @@ function check(files) {
   for (const k of ['normal', 'minion', 'boss']) if (!(RD.bodies || {})[k]) E('rules/bodies.json', '体 ' + k + ' がない');
   for (const [a, v] of Object.entries(RD.attacks || {})) need('rules/bodies.json', v, ['atk', 'every'], isNum, '数（攻撃の型 ' + a + '）');
   if (!(RD.attacks || {}).normal) E('rules/bodies.json', '攻撃の型 normal がない');
-  // スキルの効果の部品の一覧（rules/skill_parts.json。D-96）
-  const FP = 'rules/skill_parts.json', PARTS = (rule('skill_parts') || {}).parts;
-  if (!PARTS || typeof PARTS !== 'object' || Array.isArray(PARTS)) { E(FP, '部品の一覧（parts）は { "部品の ID": { … } } の形'); return { errors, warns, by }; }
-  for (const [pid, d] of Object.entries(PARTS)) {
-    const at = '部品 ' + pid + ' の';
-    if (!isId(pid)) E(FP, '部品の ID は半角英数字と _ だけ：' + pid);
-    if (!d || typeof d !== 'object') { E(FP, at + '中身が { } の形ではない'); continue; }
-    if (typeof d.name !== 'string' || !d.name) E(FP, at + '名前（name）がない');
-    if (typeof d.what !== 'string' || !d.what) E(FP, at + '何をするか（what）がない');
-    if (d.where !== undefined && d.where !== 'ball') E(FP, at + '使える場所（where）は、書かないか "ball"（玉のスキルだけ）');
-    if (!d.params || typeof d.params !== 'object' || Array.isArray(d.params)) { E(FP, at + '数値（params）は { "名前": { "name": …, "type": … } } の形'); continue; }
-    for (const [k, pd] of Object.entries(d.params)) {
-      if (!isId(k) || k === 'part') E(FP, at + '数値の名前は半角英数字と _ だけ（part は使えない）：' + k);
-      if (!pd || typeof pd.name !== 'string' || !pd.name) E(FP, at + '数値 ' + k + ' の名前（name）がない');
-      if (!pd || !Object.prototype.hasOwnProperty.call(PARAM_TYPES, pd.type)) { E(FP, at + '数値 ' + k + ' の種類（type）は ' + Object.keys(PARAM_TYPES).join('、') + ' のどれか'); continue; }
-      if (pd.default !== undefined && !PARAM_TYPES[pd.type].test(pd.default)) E(FP, at + '数値 ' + k + ' の初めの値（default）は ' + PARAM_TYPES[pd.type].rule);
-    }
-    const segs = Array.isArray(d.text) ? d.text : [d.text];
-    if (!segs.length) E(FP, at + '説明の文（text）がない');
-    for (const sg of segs) {
-      const strs = typeof sg === 'string' ? [sg] : sg && typeof sg === 'object' && typeof sg.if === 'string' ? [sg.then || '', sg.else || ''] : null;
-      if (!strs) { E(FP, at + '説明の文（text）は、文字か、文字と { "if": 数値の名前, "then": 文字, "else": 文字 } の並び'); continue; }
-      if (typeof sg === 'object' && !(sg.if in d.params)) E(FP, at + '説明の文の if にある数値がない：' + sg.if);
-      for (const t of strs) for (const m of String(t).matchAll(/\{(\w+)%?\}/g)) if (!(m[1] in d.params)) E(FP, at + '説明の文の {' + m[1] + '} が、数値にない');
-    }
-    if (!PAGE_PARTS.includes(pid)) warns.push(FP + '：部品 ' + pid + ' は、試し遊びのページにまだ動きがない（使うスキルは作れない）');
-  }
-  for (const pid of PAGE_PARTS) if (!PARTS[pid]) E(FP, '部品 ' + pid + ' がない（試し遊びのページが使う）');
+  // スキルの効果の部品の一覧（rules/skill_parts.json。D-96）と、敵のスキルの部品の一覧（rules/enemy_skill_parts.json。D-100）
+  const FP = 'rules/skill_parts.json', PARTS = checkParts(FP, (rule('skill_parts') || {}).parts, PAGE_PARTS, ['ball'], E, warns);
+  const EFP = 'rules/enemy_skill_parts.json', EPARTS = checkParts(EFP, (rule('enemy_skill_parts') || {}).parts, ENEMY_PAGE_PARTS, [], E, warns);
+  if (!PARTS || !EPARTS) return { errors, warns, by };
   // スキル（D-96）：効果の部品を並べる。コンボスキルは combo（組み合わせのぷにと、後の段の回数。D-56、D-59）を足す
   for (const [id, x] of by.skills) {
     const o = x.obj, f = x.file;
@@ -158,26 +143,7 @@ function check(files) {
     if (!KINDS.includes(o.kind)) E(f, '種類（kind）は ' + KINDS.join('、') + ' のどれか');
     if (!Object.prototype.hasOwnProperty.call(USES, o.use)) E(f, '使い方（use）は ' + Object.entries(USES).map(([k, v]) => k + '（' + v + '）').join('、') + '。向きや場所を選ぶスキル（D-68）は、作るときに足す');
     if (!Array.isArray(o.effects) || !o.effects.length) { E(f, '効果（effects）は、部品を1つ以上並べたもの（[{ "part": "heal", "rate": 0.12 }] など）'); continue; }
-    o.effects.forEach((fx, i) => {
-      const at = '効果の' + (i + 1) + 'つ目';
-      if (!fx || typeof fx !== 'object' || Array.isArray(fx)) { E(f, at + 'は { "part": 部品の ID, 数値の名前: 値 } の形'); return; }
-      const d = PARTS[fx.part];
-      if (!d) { E(f, at + 'の部品（part）がない：' + fx.part + '（部品の一覧は rules/skill_parts.json）'); return; }
-      const atp = at + '（' + fx.part + '）の';
-      if (!PAGE_PARTS.includes(fx.part)) E(f, atp + '部品は、試し遊びのページにまだ動きがない');
-      if (d.where === 'ball' && !o.combo) E(f, atp + '部品は、玉のスキル（コンボスキル）にだけ使える');
-      for (const [k, pd] of Object.entries(d.params || {})) {
-        if (!(k in fx)) { if (pd.default === undefined) E(f, atp + '数値 ' + k + '（' + pd.name + '）がない'); continue; }
-        const T = PARAM_TYPES[pd.type];
-        if (T && !T.test(fx[k])) E(f, atp + k + '（' + pd.name + '）は ' + T.rule);
-      }
-      for (const k of Object.keys(fx)) if (k !== 'part' && !(k in (d.params || {}))) E(f, atp + '部品にない数値：' + k);
-    });
-    if (o.desc !== undefined) {
-      if (typeof o.desc !== 'string' || !o.desc) E(f, '説明の文（desc）は文字。書かなければ、部品から自動で作る');
-      else for (const m of o.desc.matchAll(/\{(\w+)%?\}/g)) if (!o.effects.some((fx) => fx && PARTS[fx.part] && m[1] in PARTS[fx.part].params)) E(f, '説明の文の {' + m[1] + '} が、どの部品の数値にもない');
-    }
-    if (o.memo !== undefined && typeof o.memo !== 'string') E(f, 'メモ（memo）は文字');
+    checkEffects(f, o, PARTS, FP, PAGE_PARTS, E);
     if (o.combo) {
       if (!Array.isArray(o.combo.members) || o.combo.members.length < 2) E(f, 'コンボスキルの combo.members は、ぷに2体以上');
       else for (const m of o.combo.members) if (!by.punis.has(m)) E(f, 'combo.members のぷにがない：' + m);
@@ -251,6 +217,14 @@ function check(files) {
     if (!SLOT_SPEEDS.includes(o.speed)) E(f, '速さ（speed）は ' + SLOT_SPEEDS.join('、'));
     if (!(RD.attacks || {})[o.attack]) E(f, '攻撃の型（attack）がない：' + o.attack);
     if (typeof o.tempo !== 'boolean') E(f, '緩急（tempo）は true か false');
+    checkEnemySkillList(f, o.skills, false);
+  }
+  // 敵のスキル（攻撃の仕方。D-100）：敵のスキルの部品を並べる。敵は、ファイルの skills に書いた順に使う
+  for (const [id, x] of by.enemy_skills) {
+    const o = x.obj, f = x.file;
+    if (!/^es_/.test(id)) E(f, '敵のスキルの ID は es_ で始める（ぷにのスキル sk_ と分けるため）');
+    if (!Array.isArray(o.effects) || !o.effects.length) { E(f, '効果（effects）は、部品を1つ以上並べたもの（[{ "part": "quake", "r": 110, "warn": 1.2 }] など）'); continue; }
+    checkEffects(f, o, EPARTS, EFP, ENEMY_PAGE_PARTS, E);
   }
   // 顔ぶれとステージ：敵の並び
   const slotsOf = (f, list) => {
@@ -263,7 +237,8 @@ function check(files) {
       if (!Number.isInteger(c) || c < 1 || c > 3) E(f, '数（count）は1〜3');
       n += c;
       if ((RD.bodies[e.body] || {}).boss) boss = true;
-      for (const k of Object.keys(s)) if (!['enemy', 'count', 'el', 'route', 'speed', 'attack', 'tempo', 'hpTo'].includes(k)) E(f, '敵ごとに変えられない項目：' + k);
+      for (const k of Object.keys(s)) if (!['enemy', 'count', 'el', 'route', 'speed', 'attack', 'tempo', 'hpTo', 'skills'].includes(k)) E(f, '敵ごとに変えられない項目：' + k);
+      if ('skills' in s) checkEnemySkillList(f, s.skills, true);
       if ('el' in s && s.el !== null && !ELS.includes(s.el)) E(f, '属性（el）は ob、mm、tn か null');
       if ('route' in s && !ROUTES.includes(s.route)) E(f, '巡回の道（route）が違う');
       if ('speed' in s && !SLOT_SPEEDS.includes(s.speed)) E(f, '速さ（speed）は ' + SLOT_SPEEDS.join('、'));
@@ -294,6 +269,61 @@ function check(files) {
   if (!by.stages.size) E('stages/', 'ステージが1つもない');
   if (!by.teams.size) E('teams/', 'チームの形が1つもない');
   return { errors, warns, by };
+}
+
+// 部品の一覧（skill_parts.json と enemy_skill_parts.json）を確かめる。where：部品の使える場所に書けるもの（なければ where は書けない）。
+// 間違いがなければ部品の一覧を返す（形が違って、先へ進めないときは null）
+function checkParts(FP, PARTS, pageParts, whereOk, E, warns) {
+  if (!PARTS || typeof PARTS !== 'object' || Array.isArray(PARTS)) { E(FP, '部品の一覧（parts）は { "部品の ID": { … } } の形'); return null; }
+  for (const [pid, d] of Object.entries(PARTS)) {
+    const at = '部品 ' + pid + ' の';
+    if (!isId(pid)) E(FP, '部品の ID は半角英数字と _ だけ：' + pid);
+    if (!d || typeof d !== 'object') { E(FP, at + '中身が { } の形ではない'); continue; }
+    if (typeof d.name !== 'string' || !d.name) E(FP, at + '名前（name）がない');
+    if (typeof d.what !== 'string' || !d.what) E(FP, at + '何をするか（what）がない');
+    if (d.where !== undefined && !whereOk.includes(d.where)) E(FP, at + (whereOk.length ? '使える場所（where）は、書かないか ' + whereOk.map((w) => '"' + w + '"').join('、') + '（ball は玉のスキルだけ）' : '使える場所（where）は書けない'));
+    if (!d.params || typeof d.params !== 'object' || Array.isArray(d.params)) { E(FP, at + '数値（params）は { "名前": { "name": …, "type": … } } の形'); continue; }
+    for (const [k, pd] of Object.entries(d.params)) {
+      if (!isId(k) || k === 'part') E(FP, at + '数値の名前は半角英数字と _ だけ（part は使えない）：' + k);
+      if (!pd || typeof pd.name !== 'string' || !pd.name) E(FP, at + '数値 ' + k + ' の名前（name）がない');
+      if (!pd || !Object.prototype.hasOwnProperty.call(PARAM_TYPES, pd.type)) { E(FP, at + '数値 ' + k + ' の種類（type）は ' + Object.keys(PARAM_TYPES).join('、') + ' のどれか'); continue; }
+      if (pd.default !== undefined && !PARAM_TYPES[pd.type].test(pd.default)) E(FP, at + '数値 ' + k + ' の初めの値（default）は ' + PARAM_TYPES[pd.type].rule);
+    }
+    const segs = Array.isArray(d.text) ? d.text : [d.text];
+    if (!segs.length) E(FP, at + '説明の文（text）がない');
+    for (const sg of segs) {
+      const strs = typeof sg === 'string' ? [sg] : sg && typeof sg === 'object' && typeof sg.if === 'string' ? [sg.then || '', sg.else || ''] : null;
+      if (!strs) { E(FP, at + '説明の文（text）は、文字か、文字と { "if": 数値の名前, "then": 文字, "else": 文字 } の並び'); continue; }
+      if (typeof sg === 'object' && !(sg.if in d.params)) E(FP, at + '説明の文の if にある数値がない：' + sg.if);
+      for (const t of strs) for (const m of String(t).matchAll(/\{(\w+)%?\}/g)) if (!(m[1] in d.params)) E(FP, at + '説明の文の {' + m[1] + '} が、数値にない');
+    }
+    if (!pageParts.includes(pid)) warns.push(FP + '：部品 ' + pid + ' は、試し遊びのページにまだ動きがない（使うスキルは作れない）');
+  }
+  for (const pid of pageParts) if (!PARTS[pid]) E(FP, '部品 ' + pid + ' がない（試し遊びのページが使う）');
+  return PARTS;
+}
+// スキル（ぷにのスキルと、敵のスキル）の効果の並び（effects）と、説明の文（desc）、メモ（memo）を確かめる
+function checkEffects(f, o, PARTS, FP, pageParts, E) {
+  o.effects.forEach((fx, i) => {
+    const at = '効果の' + (i + 1) + 'つ目';
+    if (!fx || typeof fx !== 'object' || Array.isArray(fx)) { E(f, at + 'は { "part": 部品の ID, 数値の名前: 値 } の形'); return; }
+    const d = PARTS[fx.part];
+    if (!d) { E(f, at + 'の部品（part）がない：' + fx.part + '（部品の一覧は ' + FP + '）'); return; }
+    const atp = at + '（' + fx.part + '）の';
+    if (!pageParts.includes(fx.part)) E(f, atp + '部品は、試し遊びのページにまだ動きがない');
+    if (d.where === 'ball' && !o.combo) E(f, atp + '部品は、玉のスキル（コンボスキル）にだけ使える');
+    for (const [k, pd] of Object.entries(d.params || {})) {
+      if (!(k in fx)) { if (pd.default === undefined) E(f, atp + '数値 ' + k + '（' + pd.name + '）がない'); continue; }
+      const T = PARAM_TYPES[pd.type];
+      if (T && !T.test(fx[k])) E(f, atp + k + '（' + pd.name + '）は ' + T.rule);
+    }
+    for (const k of Object.keys(fx)) if (k !== 'part' && !(k in (d.params || {}))) E(f, atp + '部品にない数値：' + k);
+  });
+  if (o.desc !== undefined) {
+    if (typeof o.desc !== 'string' || !o.desc) E(f, '説明の文（desc）は文字。書かなければ、部品から自動で作る');
+    else for (const m of o.desc.matchAll(/\{(\w+)%?\}/g)) if (!o.effects.some((fx) => fx && PARTS[fx.part] && m[1] in PARTS[fx.part].params)) E(f, '説明の文の {' + m[1] + '} が、どの部品の数値にもない');
+  }
+  if (o.memo !== undefined && typeof o.memo !== 'string') E(f, 'メモ（memo）は文字');
 }
 
 // ぷに1体の基本のステータス（ページの baseStats と同じ計算。属性と得意な属性のバフを掛ける前）
@@ -347,14 +377,34 @@ function printSkills(by) {
   }
 }
 
+// 敵のスキルのデータベースを一覧で出す（node check.js enemy-skills）
+function printEnemySkills(by) {
+  const parts = by.rules.get('enemy_skill_parts').obj.parts;
+  const users = new Map();
+  for (const [eid, x] of by.enemies) for (const sid of x.obj.skills || []) { if (!users.has(sid)) users.set(sid, []); users.get(sid).push(eid); }
+  const val = (v, pd) => (pd.type === 'rate' ? pctText(v) : pd.type === 'bool' ? (v ? 'する' : 'しない') : fmtNum(v));
+  console.log('\n敵のスキルのデータベース（' + by.enemy_skills.size + ' 件。部品は rules/enemy_skill_parts.json の ' + Object.keys(parts).length + ' 種類）');
+  for (const [id, x] of by.enemy_skills) {
+    const s = normalizeSkill(x.obj, parts);
+    console.log('\n' + id + '　' + s.name + '　使う敵：' + ((users.get(id) || []).join('、') || 'なし（設定で試す）'));
+    for (const fx of s.effects) {
+      const d = parts[fx.part];
+      console.log('  部品 ' + fx.part + '（' + d.name + '）：' + Object.entries(d.params).map(([k, pd]) => pd.name.replace(/（.*$/, '') + (pd.type === 'bool' ? '：' : ' ') + val(fx[k], pd)).join('、'));
+    }
+    console.log('  説明：' + s.desc);
+    if (s.memo) console.log('  メモ：' + s.memo);
+  }
+}
+
 function main() {
   const files = readContent();
   const { errors, warns, by } = check(files);
   for (const w of warns) console.log('注意：' + w);
   if (errors.length) { for (const e of errors) console.log('間違い：' + e); console.log('間違い ' + errors.length + ' 件'); process.exit(1); }
   const n = Object.fromEntries(DIRS.map((d) => [d, by[d].size]));
-  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、素材 ' + n.materials + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
+  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、素材 ' + n.materials + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、敵のスキル ' + n.enemy_skills + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
   if (process.argv[2] === 'skills') printSkills(by);
+  if (process.argv[2] === 'enemy-skills') printEnemySkills(by);
   if (process.argv[2] === 'cards') {
     const RS = by.rules.get('stats').obj;
     const f = (v) => v.toLocaleString('en-US');
@@ -367,4 +417,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { readContent, check, format, baseStats, normalizeSkill, skillDesc, partText, DIRS, CONTENT, PAGE_PARTS, PARAM_TYPES };
+module.exports = { readContent, check, format, baseStats, normalizeSkill, skillDesc, partText, DIRS, CONTENT, PAGE_PARTS, ENEMY_PAGE_PARTS, PARAM_TYPES };

@@ -7,6 +7,6 @@
   "turn": 22,
   "use": "now",
   "effects": [
-    { "part": "wall", "time": 8, "life": 10, "ally": true }
+    { "part": "wall", "time": 8, "life": 10, "ally": true, "len": 600 }
   ]
 }

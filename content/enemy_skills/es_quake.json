@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "es_quake",
+  "status": "test",
+  "name": "振動",
+  "effects": [
+    { "part": "quake", "r": 110, "warn": 1.2 }
+  ],
+  "memo": "試しの数値（U-52）。敵に近づいて当てているユニットほど、よけるのに忙しくなる"
+}

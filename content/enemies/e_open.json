@@ -13,5 +13,6 @@
   "speed": 1,
   "attack": "normal",
   "tempo": false,
+  "skills": ["es_aim"],
   "look": { "art": null, "note": "" }
 }

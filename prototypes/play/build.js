@@ -13,20 +13,22 @@ const OPEN = '<script id="cuty-content" type="application/json">';
 const CLOSE = '</script>';
 
 // ページに入れる形：きまりは種類ごとに1つ、それ以外は一覧。顔ぶれは order の順、ほかは ID の順
-// スキルは、省いた数値を部品の初めの値で埋め、説明の文を部品から作って入れる（D-96。check.js の normalizeSkill）
+// スキルは、省いた数値を部品の初めの値で埋め、説明の文を部品から作って入れる（D-96。check.js の normalizeSkill）。
+// 敵のスキル（攻撃の仕方。D-100）も同じように、敵のスキルの部品（enemy_skill_parts.json）で埋めて入れる
 function bundle(by) {
   const list = (dir) => [...by[dir].values()].map((x) => x.obj).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const rule = (id) => by.rules.get(id).obj;
-  const parts = rule('skill_parts').parts;
+  const parts = rule('skill_parts').parts, eparts = rule('enemy_skill_parts').parts;
   const b = {
     format: 1,
-    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies'), skillParts: rule('skill_parts') },
+    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies'), skillParts: rule('skill_parts'), enemySkillParts: rule('enemy_skill_parts') },
     punis: list('punis'),
     skills: list('skills').map((x) => normalizeSkill(x, parts)),
     materials: list('materials'),
     capsules: list('capsules'),
     teams: list('teams'),
     enemies: list('enemies'),
+    enemySkills: list('enemy_skills').map((x) => normalizeSkill(x, eparts)),
     lineups: list('lineups').sort((a, b) => a.order - b.order),
     stages: list('stages'),
   };
@@ -74,7 +76,7 @@ function main() {
   const j = page.indexOf(CLOSE, i + OPEN.length);
   const next = page.slice(0, i + OPEN.length) + '\n' + text + '\n' + page.slice(j);
   const summary = '（データの版 ' + b.version + '。ぷに ' + b.punis.length + '、スキル ' + b.skills.length + '、素材 ' + b.materials.length + '、玉 ' + b.capsules.length + '、チームの形 ' + b.teams.length
-    + '、敵 ' + b.enemies.length + '、顔ぶれ ' + b.lineups.length + '、ステージ ' + b.stages.length + '）';
+    + '、敵 ' + b.enemies.length + '、敵のスキル ' + b.enemySkills.length + '、顔ぶれ ' + b.lineups.length + '、ステージ ' + b.stages.length + '）';
   if (process.argv.includes('--check')) {
     if (next !== page) { console.log('ページの中身が content/ と違います。node build.js を実行してください' + summary); process.exit(1); }
     console.log('ページの中身は content/ と同じです' + summary);

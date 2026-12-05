@@ -356,7 +356,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="app" id="app">
   <header class="hud">
     <div class="hud-top">
-      <h1 class="brand">cutyPanic<small>試し遊び 第5版</small></h1>
+      <h1 class="brand">cutyPanic<small>試し遊び 第6版</small></h1>
       <div class="hud-actions">
         <button type="button" class="pill-btn" id="btn-help">説明</button>
         <button type="button" class="pill-btn" id="btn-team">編成</button>
@@ -404,9 +404,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <h2 id="help-title">cutyPanic 試し遊び（V-9 第5版）</h2>
-    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第5版です。スキルを、効果の部品の組み合わせでデータに書く形（スキルのデータベース。D-96）にしました。U-18 の残りの回答をもとに、てっぺきの守る回数を5回から6回にし（D-93）、かべづくりの壁が、敵だけでなく味方も跳ね返すようにしました（D-95）。第4版で入れた、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）、大きく見やすいダメージの数字（D-90〜D-92）は、そのままです。本番には使わない試作です。</p>
-    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。スキルの数値と説明の文は、データ（content/skills/ と content/rules/skill_parts.json）から作っています。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
+    <h2 id="help-title">cutyPanic 試し遊び（V-9 第6版）</h2>
+    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第6版です。第5版の回答をもとに、かべづくりで作れる壁の長さに上限を付けました（合わせて600。盤面の横幅と同じ。D-97）。壁は、作ったぷにを含めて、味方も跳ね返す形に決めました（D-98）。新しく、敵のスキル（敵の攻撃の仕方）を、ぷにのスキルとは別のデータベースにしました（D-100）。今の敵は、第5版までと同じ「ねらい撃ち」（必ず当たる攻撃）なので、ステージの強さは変わりません。「設定」の「敵のスキル」で、当たる範囲を予告してから撃つ「振動」「ビーム」「落下」を試せます。スキルのデータベース（D-96）、元の玉に戻るまでを衝突カウントで数える形（D-85）、大きく見やすいダメージの数字（D-90〜D-92）は、そのままです。本番には使わない試作です。</p>
+    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。スキルの数値と説明の文は、データ（content/skills/ と content/rules/skill_parts.json）から作っています。敵のスキルは、content/enemy_skills/ と content/rules/enemy_skill_parts.json から作っています。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
     <h3>遊び方</h3>
     <ol class="checks">
       <li>「編成」の画面で、ステージとチームの形を選びます。「スキル」の欄で、玉ごとに、使うスキルの順番などを選べます。</li>
@@ -414,11 +414,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>ぶつかると、スキルのゲージが溜まります。溜まると、ユニットのまわりの金色の輪と、下のボタンが光ります。ボタンを押すと使えます。</li>
       <li>コンボスキルは、ボタンの4行目（青い字）と、玉のまわりの青い目盛りで、あとどれだけかが分かります。</li>
     </ol>
-    <h3>確かめてほしいこと（第5版）</h3>
+    <h3>確かめてほしいこと（第6版）</h3>
     <ol class="checks">
-      <li><b>かべづくり</b>：壁に、味方も当たるようになりました（味方も跳ね返る。D-95）。壁を作っているユニットは、作ったばかりの壁と重なっている間だけ通れます。離れたあとは、自分で作った壁にも当たります。強すぎないか、逆に使いづらすぎないか。「設定」の「かべづくりの壁と、味方」で、作ったぷには自分の壁を通れる形や、敵だけの形（第4版まで）に切り替えて比べられます。どれがよいか教えてください（U-50）。かべづくりを持つぷに4は、どのチームの形にもいます（形 a、b は鉄の玉の中、c、d は玉の外、e はガラス玉の中）</li>
-      <li><b>元の玉に戻るまで</b>（第4版から）：玉から飛び出したぷには、衝突カウントが素材ごとの回数だけ増えると、元の玉に戻ります（ゴム玉3回、ガラス玉4回、鉄の玉6回。緑の点線の輪と、輪の上の数字が残り）。待つだけでは戻りません。戻るまでの長さと、素材ごとの違いがちょうどよいか。割れたガラス玉も、衝突カウント8回で元に戻ります。「設定」で、第3版の「3秒で戻る」と比べられます（D-85、U-42）</li>
-      <li><b>戦闘の長さ</b>（第4版から）：第3版と同じくらいに感じられるか。戻るまでを長くした分、敵の HP を約0.92倍にしました（自動の操作では、ステージ1が第3版とほぼ同じ長さ。D-88）</li>
+      <li><b>かべづくりの壁の長さ</b>：作れる壁の長さを、合わせて600までにしました（盤面の横幅と同じ。D-97）。作っている間は、ユニットのまわりの茶色の輪と、下の札「かべ あと N」で、残りの長さが分かります。上限に届くと、作るのをやめます。強さがちょうどよくなったか。「設定」の「かべづくりの壁の長さ」で、短め（400）、長め（900）、上限なし（第5版）、上限なしで作る秒数を半分（8秒→4秒）と比べられます。かべづくりを持つぷに4は、どのチームの形にもいます</li>
+      <li><b>敵のスキル</b>（新しい試し）：「設定」の「敵のスキル」で、敵の攻撃を「振動」「ビーム」「落下」に入れ替えられます（D-100）。どれも、当たる範囲をピンク色で見せてから撃つので、ユニットを動かせば、よけられます（予告の間、敵はその場で止まり、攻撃までの数字は「!」になります。撃つまでの秒数は、敵の下に出ます）。分かりやすいか、よけられるか、遊んで楽しいか。範囲の広さ、予告の秒数、ダメージの大きさは、強すぎないか弱すぎないか。どの敵にどのスキルを持たせるかは、U-19（ステージの中身）で一緒に決めます（U-52）</li>
+      <li><b>元の玉に戻るまで</b>：第5版と同じです（ゴム玉3回、ガラス玉4回、鉄の玉6回）。「ちょうどいいか少し早め」とのことなので、変えずに要検討にしています（U-51）。気づいたことがあれば教えてください</li>
     </ol>
     <h3>スキル（仮）</h3>
     <ul class="sk-list" id="skill-rows"></ul>
@@ -508,6 +508,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     <p class="note">属性と、得意な属性のバフを掛ける前の、基本の値です。最初から玉の外にいるぷにの HP は、この1.4倍です（U-41）。</p>
     <h3>敵の種類（データ）</h3>
     <ul class="rules" id="enemy-rows"></ul>
+    <h3>敵のスキル（攻撃の仕方。データ。D-100）</h3>
+    <ul class="rules" id="enemy-skill-rows"></ul>
+    <p class="note">敵は、持っているスキルを順番に使います。今の敵は、みんな「ねらい撃ち」です。ほかのスキルは「設定」の「敵のスキル」で試せます。</p>
     <div class="sheet-actions"><button type="button" class="btn primary" id="btn-help-close">閉じる</button></div>
   </section>
 </div>
@@ -571,7 +574,29 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
           <label class="pill"><input type="radio" name="wallally" id="wa-others" value="others">作ったぷには通れる</label>
           <label class="pill"><input type="radio" name="wallally" id="wa-off" value="off">敵だけ（第4版）</label>
         </div>
-        <p class="note">「味方も跳ね返す」（初めの設定）では、壁を作っているユニットも、作ったばかりの壁から離れたあとは、自分の壁に当たります。「作ったぷには通れる」では、壁を作ったぷにのユニットだけは、自分の壁をいつでも通れます（ほかの味方は跳ね返る）。「敵だけ」は第4版までと同じで、味方はみんな通れます。</p>
+        <p class="note">「味方も跳ね返す」（初めの設定）では、壁を作っているユニットも、作ったばかりの壁から離れたあとは、自分の壁に当たります。「作ったぷには通れる」では、壁を作ったぷにのユニットだけは、自分の壁をいつでも通れます（ほかの味方は跳ね返る）。「敵だけ」は第4版までと同じで、味方はみんな通れます。第6版で「味方も跳ね返す」に決めました（D-98）。ほかの2つは、比べるために残しています。</p>
+      </fieldset>
+      <fieldset>
+        <legend>かべづくりの壁の長さ（D-97）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="wallcap" id="wc-data" value="data">ふつう</label>
+          <label class="pill"><input type="radio" name="wallcap" id="wc-short" value="short">短め</label>
+          <label class="pill"><input type="radio" name="wallcap" id="wc-long" value="long">長め</label>
+          <label class="pill"><input type="radio" name="wallcap" id="wc-none" value="none">上限なし（第5版）</label>
+          <label class="pill"><input type="radio" name="wallcap" id="wc-time" value="time">上限なしで、作る秒数を半分</label>
+        </div>
+        <p class="note" id="wallcap-note"></p>
+      </fieldset>
+      <fieldset>
+        <legend>敵のスキル（攻撃の仕方。試し。D-100）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="enemyatk" id="ea-data" value="data">データのまま</label>
+          <label class="pill"><input type="radio" name="enemyatk" id="ea-quake" value="quake">みんな振動</label>
+          <label class="pill"><input type="radio" name="enemyatk" id="ea-beam" value="beam">みんなビーム</label>
+          <label class="pill"><input type="radio" name="enemyatk" id="ea-drop" value="drop">みんな落下</label>
+          <label class="pill"><input type="radio" name="enemyatk" id="ea-mix" value="mix">3つを順番に</label>
+        </div>
+        <p class="note" id="enemyatk-note"></p>
       </fieldset>
       <fieldset>
         <legend>割れた玉が元に戻るまで</legend>
@@ -855,12 +880,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <script id="cuty-content" type="application/json">
 {
 "format": 1,
-"version": "f671283",
+"version": "0df22ba",
 "rules": {
 "battle": {"format":1,"id":"battle","status":"test","name":"戦闘のきまり","note":"戦闘の全体に効く数値。V-6 のおすすめの数値（U-41。D-88 で決定）を入れた。元の玉に戻るまでの長さは、素材ごと（materials/ の returnCount。D-85、U-42）","skillWait":{"combo":0.6,"single":0.4,"startInBall":0.4,"startBare":0.3},"affinity":{"adv":1.5,"dis":0.75},"moveSteps":{"low":900,"normal":600,"high":400},"money":{"cost":100,"reward":150,"start":1000}},
 "stats": {"format":1,"id":"stats","status":"test","name":"ステータスのきまり","note":"ぷにのステータスは「大きさ × 型」で決める（D-83）。数字の桁は D-80 と D-87（第3版の10倍）、式は docs/stats.md の3章（D-89）。重さ・速さ・跳ね返りやすさは、100 を基準にした目盛り","damage":{"ref":1000,"lo":0.1,"hi":1.5},"defStd":100000,"hp":1100000,"sizes":{"1":{"name":"小","r":17,"atk":275000,"mass":60},"2":{"name":"中","r":21,"atk":350000,"mass":100},"3":{"name":"大","r":25,"atk":425000,"mass":140}},"base":{"def":100000,"speed":100,"rest":55},"types":{"balance":{"name":"バランス","mul":{}},"attack":{"name":"こうげき","mul":{"atk":1.2,"def":0.75}},"guard":{"name":"まもり","mul":{"hp":1.15,"def":1.2,"atk":0.85}},"speed":{"name":"すばやさ","mul":{"speed":1.15,"atk":0.9,"hp":0.95}},"heavy":{"name":"どっしり","mul":{"mass":1.4,"hp":1.2,"speed":0.9}},"bouncy":{"name":"ぽよん","mul":{"rest":1.3,"mass":0.8}}},"attrUp":{"ob":["atk",1.1],"mm":["rest",1.1],"tn":["mass",1.1]},"attrDown":{"ob":["def",0.85],"mm":["speed",0.97],"tn":["rest",0.9]},"fav":1.1,"bareHp":1.4,"merged":{"atk":1.3,"rest":60},"emptyCapsuleAtk":75000,"speedByMass":{"base":1.32,"per":0.1,"min":0.85,"max":1.3},"restMax":98},
 "bodies": {"format":1,"id":"bodies","status":"test","name":"敵の体と攻撃の型","note":"敵の体（V-9 では3つ）。HP と攻撃力は、V-6 のおすすめ（U-41）を1万倍にした値（D-80、D-87）。HP は、第4版で元の玉に戻るまでを衝突カウントで数えるようにしたので、戦闘の長さが第3版と同じになるように、約0.92倍にした（D-88）。重さは、中の大きさのぷにを100とした目盛り","bodies":{"normal":{"name":"ふつう","r":42,"mass":700,"hp":6600000,"interval":24,"atk":300000,"vmin":60,"vmax":120,"boss":false},"minion":{"name":"小さい","r":34,"mass":500,"hp":4100000,"interval":20,"atk":210000,"vmin":70,"vmax":130,"boss":false},"boss":{"name":"ボス","r":64,"mass":1800,"hp":18000000,"interval":32,"atk":540000,"vmin":40,"vmax":80,"boss":true}},"attacks":{"normal":{"name":"ふつう","atk":1,"every":1},"heavy":{"name":"重い一撃","atk":1.4,"every":1.5},"rapid":{"name":"小刻み","atk":0.3,"every":0.25}}},
-"skillParts": {"format":1,"id":"skill_parts","status":"test","name":"スキルの効果の部品","note":"スキル（skills/）は、ここにある部品を並べて作る（D-69、D-96）。今ある部品なら、スキルのファイルを足すだけで新しいスキルを作れる。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る","parts":{"heal":{"name":"かいふく","what":"チームの HP を回復する","params":{"rate":{"name":"回復する量（最大の HP に対する割合）","type":"rate"}},"text":"チームの HP を、最大の{rate%}回復する"},"power":{"name":"パワーアップ","what":"しばらく、チーム全員の与えるダメージを上げる","params":{"time":{"name":"続く秒数","type":"sec"},"mul":{"name":"与えるダメージの倍率","type":"mul"}},"text":"{time}秒間、チーム全員の与えるダメージ（当てたときとスキル）が{mul}倍になる"},"stop":{"name":"ストップ","what":"まわりの敵の動きを止める","params":{"r":{"name":"届く半径","type":"len"},"time":{"name":"止める秒数","type":"sec"},"hold":{"name":"止まっている間は、敵の攻撃までの回数も減らない","type":"bool","default":false}},"text":["まわり（半径{r}）の敵の動きを、{time}秒止める",{"if":"hold","then":"。止まっている間は、敵の攻撃までの回数も減らない"}]},"wall":{"name":"かべ","what":"ユニットが通った道に、壁を作る","params":{"time":{"name":"壁を作り続ける秒数","type":"sec"},"life":{"name":"壁が残る秒数","type":"sec"},"ally":{"name":"味方にも当たる（味方も跳ね返る）","type":"bool","default":false}},"text":["{time}秒間、通った道に壁を作る。壁は{life}秒残る。",{"if":"ally","then":"敵も味方も通れない（壁を作っているユニットは、作ったばかりの壁から離れるまでは通れる）","else":"敵は通れず、味方は通れる"}]},"spike":{"name":"トゲ","what":"しばらく、触れた敵にダメージを与える","params":{"time":{"name":"続く秒数","type":"sec"},"every":{"name":"同じ敵に当たる間隔（秒）","type":"sec"},"mul":{"name":"ダメージ（攻撃力の何倍か）","type":"mul"}},"text":"{time}秒間、触れた敵にダメージ（攻撃力の{mul}倍。同じ敵には{every}秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"},"burst":{"name":"しょうげき波","what":"まわりの敵にダメージを与えて、はじき飛ばす","params":{"r":{"name":"届く半径（ユニットの縁から）","type":"len"},"base":{"name":"ダメージ","type":"dmg"},"per":{"name":"中のぷに1体ごとのダメージ（足すと、中のぷにが多いほど強い）","type":"dmg","default":0},"push":{"name":"はじき飛ばす強さ（0 なら、はじき飛ばさない）","type":"push","default":2200}},"text":["まわり（半径{r}）の敵に、",{"if":"per","then":"ダメージ（{base}＋{per}×中のぷにの数）","else":"{base}のダメージ"},{"if":"push","then":"を与えて、はじき飛ばす","else":"を与える"}]},"free":{"name":"連続操作","what":"しばらく、操作のあとの待ち時間をなくす","params":{"time":{"name":"続く秒数","type":"sec"}},"text":"{time}秒間、操作のあとの待ち時間がなくなる（続けて操作できる）"},"open":{"name":"玉を開く","what":"玉が開いて、中のぷにが飛び出す。決まった秒数で玉に戻る","where":"ball","params":{"time":{"name":"玉に戻るまでの秒数","type":"sec"}},"text":"玉が開いて、中のぷにが飛び出す。{time}秒で玉に戻る（飛び出している間は、属性が戻る）"},"shield":{"name":"守り","what":"次に受ける敵の攻撃を、決まった回数だけ弱める","params":{"hits":{"name":"守る回数","type":"count"},"mul":{"name":"受けるダメージの割合","type":"rate"}},"text":"次に受ける敵の攻撃{hits}回を、{mul%}のダメージにする"}}}
+"skillParts": {"format":1,"id":"skill_parts","status":"test","name":"スキルの効果の部品","note":"スキル（skills/）は、ここにある部品を並べて作る（D-69、D-96）。今ある部品なら、スキルのファイルを足すだけで新しいスキルを作れる。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る","parts":{"heal":{"name":"かいふく","what":"チームの HP を回復する","params":{"rate":{"name":"回復する量（最大の HP に対する割合）","type":"rate"}},"text":"チームの HP を、最大の{rate%}回復する"},"power":{"name":"パワーアップ","what":"しばらく、チーム全員の与えるダメージを上げる","params":{"time":{"name":"続く秒数","type":"sec"},"mul":{"name":"与えるダメージの倍率","type":"mul"}},"text":"{time}秒間、チーム全員の与えるダメージ（当てたときとスキル）が{mul}倍になる"},"stop":{"name":"ストップ","what":"まわりの敵の動きを止める","params":{"r":{"name":"届く半径","type":"len"},"time":{"name":"止める秒数","type":"sec"},"hold":{"name":"止まっている間は、敵の攻撃までの回数も減らない","type":"bool","default":false}},"text":["まわり（半径{r}）の敵の動きを、{time}秒止める",{"if":"hold","then":"。止まっている間は、敵の攻撃までの回数も減らない"}]},"wall":{"name":"かべ","what":"ユニットが通った道に、壁を作る","params":{"time":{"name":"壁を作り続ける秒数","type":"sec"},"life":{"name":"壁が残る秒数","type":"sec"},"ally":{"name":"味方にも当たる（味方も跳ね返る）","type":"bool","default":false},"len":{"name":"作れる壁の長さの合計（0 なら上限なし。盤面の横幅は600）","type":"total","default":0}},"text":["{time}秒間、通った道に壁を作る",{"if":"len","then":"（長さは、合わせて{len}まで）"},"。壁は{life}秒残る。",{"if":"ally","then":"敵も味方も通れない（壁を作っているユニットは、作ったばかりの壁から離れるまでは通れる）","else":"敵は通れず、味方は通れる"}]},"spike":{"name":"トゲ","what":"しばらく、触れた敵にダメージを与える","params":{"time":{"name":"続く秒数","type":"sec"},"every":{"name":"同じ敵に当たる間隔（秒）","type":"sec"},"mul":{"name":"ダメージ（攻撃力の何倍か）","type":"mul"}},"text":"{time}秒間、触れた敵にダメージ（攻撃力の{mul}倍。同じ敵には{every}秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"},"burst":{"name":"しょうげき波","what":"まわりの敵にダメージを与えて、はじき飛ばす","params":{"r":{"name":"届く半径（ユニットの縁から）","type":"len"},"base":{"name":"ダメージ","type":"dmg"},"per":{"name":"中のぷに1体ごとのダメージ（足すと、中のぷにが多いほど強い）","type":"dmg","default":0},"push":{"name":"はじき飛ばす強さ（0 なら、はじき飛ばさない）","type":"push","default":2200}},"text":["まわり（半径{r}）の敵に、",{"if":"per","then":"ダメージ（{base}＋{per}×中のぷにの数）","else":"{base}のダメージ"},{"if":"push","then":"を与えて、はじき飛ばす","else":"を与える"}]},"free":{"name":"連続操作","what":"しばらく、操作のあとの待ち時間をなくす","params":{"time":{"name":"続く秒数","type":"sec"}},"text":"{time}秒間、操作のあとの待ち時間がなくなる（続けて操作できる）"},"open":{"name":"玉を開く","what":"玉が開いて、中のぷにが飛び出す。決まった秒数で玉に戻る","where":"ball","params":{"time":{"name":"玉に戻るまでの秒数","type":"sec"}},"text":"玉が開いて、中のぷにが飛び出す。{time}秒で玉に戻る（飛び出している間は、属性が戻る）"},"shield":{"name":"守り","what":"次に受ける敵の攻撃を、決まった回数だけ弱める","params":{"hits":{"name":"守る回数","type":"count"},"mul":{"name":"受けるダメージの割合","type":"rate"}},"text":"次に受ける敵の攻撃{hits}回を、{mul%}のダメージにする"}}},
+"enemySkillParts": {"format":1,"id":"enemy_skill_parts","status":"test","name":"敵のスキルの部品","note":"敵のスキル（攻撃の仕方。enemy_skills/）は、ここにある部品を並べて作る（D-100）。ぷにのスキルの部品（skill_parts.json）とは別の一覧。今ある部品なら、敵のスキルのファイルを足すだけで新しい攻撃を作れる。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る。予告（warn）のある部品は、範囲を見せてから撃つので、ユニットを動かせばよけられる","parts":{"aim":{"name":"ねらい撃ち","what":"いちばん近いユニットに、必ず当たる攻撃（第5版までの敵の攻撃。D-44）","params":{"mul":{"name":"ダメージの倍率（敵の攻撃力に掛ける）","type":"mul","default":1}},"text":"いちばん近いユニットに、必ず当たる（よけられない）。ダメージ ×{mul}"},"quake":{"name":"振動","what":"敵のまわりの円の中にいるユニット全員に当たる。予告のあいだに円の外へ出れば、よけられる","params":{"r":{"name":"届く広さ（敵の体のふちからの長さ。盤面の横幅は600）","type":"len"},"warn":{"name":"予告の秒数（範囲を見せてから撃つまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、体のまわり（ふちから{r}）を揺らす。範囲にいるユニット全員に、ダメージ ×{mul}"},"beam":{"name":"ビーム","what":"予告を始めたときに、いちばん近いユニットのいる向きへ、まっすぐなビームを撃つ。触れたユニット全員に当たる","params":{"w":{"name":"ビームの太さ","type":"len"},"len":{"name":"ビームの長さ（敵の体のふちから。盤面の縦は約1000）","type":"len"},"warn":{"name":"予告の秒数（向きを決めてから撃つまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、いちばん近いユニットのいた向きへ、太さ{w}・長さ{len}のビームを撃つ。触れたユニット全員に、ダメージ ×{mul}"},"drop":{"name":"落下","what":"予告を始めたときに、いちばん近いユニットがいた場所へ、円の範囲で上から落とす","params":{"r":{"name":"落ちる範囲の半径","type":"len"},"warn":{"name":"予告の秒数（場所を決めてから落ちるまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、いちばん近いユニットがいた場所（半径{r}）に落とす。範囲にいるユニット全員に、ダメージ ×{mul}"}}}
 },
 "punis": [
 {"format":1,"id":"p001","status":"test","name":"ぷに1","fav":"mm","size":3,"type":"guard","skill":"sk_heal","traits":[],"memo":"回復役が倒れにくい","look":{"art":null,"note":"白いまるに、番号と得意な属性の色（仮。D-15、D-46）"},"profile":"","obtain":null},
@@ -880,7 +906,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":2,"id":"sk_shock","status":"test","name":"しょうげき","kind":"こうげき","turn":22,"use":"now","effects":[{"part":"burst","r":190,"base":600000,"per":250000,"push":2200}],"desc":"まわり（半径190）の敵に、ダメージ（600,000＋250,000×中のぷにの数）を与えて、はじき飛ばす"},
 {"format":2,"id":"sk_spike","status":"test","name":"トゲトゲ","kind":"こうげき","turn":20,"use":"now","effects":[{"part":"spike","time":8,"every":0.5,"mul":0.6}],"desc":"8秒間、触れた敵にダメージ（攻撃力の0.6倍。同じ敵には0.5秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"},
 {"format":2,"id":"sk_stop","status":"test","name":"ストップ","kind":"じゃま","turn":28,"use":"now","effects":[{"part":"stop","r":280,"time":4,"hold":true}],"desc":"まわり（半径280）の敵の動きを、4秒止める。止まっている間は、敵の攻撃までの回数も減らない"},
-{"format":2,"id":"sk_wall","status":"test","name":"かべづくり","kind":"じゃま","turn":22,"use":"now","effects":[{"part":"wall","time":8,"life":10,"ally":true}],"desc":"8秒間、通った道に壁を作る。壁は10秒残る。敵も味方も通れない（壁を作っているユニットは、作ったばかりの壁から離れるまでは通れる）"}
+{"format":2,"id":"sk_wall","status":"test","name":"かべづくり","kind":"じゃま","turn":22,"use":"now","effects":[{"part":"wall","time":8,"life":10,"ally":true,"len":600}],"desc":"8秒間、通った道に壁を作る（長さは、合わせて600まで）。壁は10秒残る。敵も味方も通れない（壁を作っているユニットは、作ったばかりの壁から離れるまでは通れる）"}
 ],
 "materials": [
 {"format":1,"id":"glass","status":"test","name":"ガラス","short":"ガ","note":"軽くて跳ね返りやすい。中身が変わりやすく、強くぶつかると割れる。入る大きさがいちばん大きい玉に使う","mass":50,"rest":86,"atkMul":1,"change":700,"break":1250,"returnCount":4,"restoreCount":8,"look":{"color":"#78BEB9","rim":"#FFFFFF","rimWidth":2.6}},
@@ -900,21 +926,27 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":1,"id":"e","status":"test","name":"玉2つ＋ぷに2体（コンボなし）","caps":{"G":["p001","p004","p006"],"I":["p002","p003"]},"bare":["p005","p007"]}
 ],
 "enemies": [
-{"format":1,"id":"e_boss","status":"test","name":"ボス","body":"boss","el":null,"bases":["wander"],"reactions":["hp"],"specials":["warp"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_flee","status":"test","name":"角へ逃げる","body":"normal","el":null,"bases":["corner"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_guard","status":"test","name":"護衛","body":"minion","el":null,"bases":["guard"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_hide","status":"test","name":"隠れる","body":"normal","el":null,"bases":["hide"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_minirush","status":"test","name":"小さい体当たり","body":"minion","el":null,"bases":["chase"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_open","status":"test","name":"広いところへ逃げる","body":"normal","el":null,"bases":["open"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_patrol","status":"test","name":"見張り","body":"normal","el":null,"bases":["patrol"],"reactions":["charge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_runboss","status":"test","name":"逃げるボス","body":"boss","el":null,"bases":["open"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_rush","status":"test","name":"体当たり","body":"normal","el":null,"bases":["chase"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_wall","status":"test","name":"壁ぞい","body":"normal","el":null,"bases":["wall"],"reactions":[],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_wander","status":"test","name":"うろうろ","body":"normal","el":null,"bases":["wander"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_whim1","status":"test","name":"気まぐれ（うろうろ・近づく・ジグザグ）","body":"normal","el":null,"bases":["wander","chase","zigzag"],"reactions":["dodge"],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":true,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_whim2","status":"test","name":"気まぐれ（広いところ・近づく・巡回）","body":"normal","el":null,"bases":["open","chase","patrol"],"reactions":[],"specials":["warp"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":true,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_whim3","status":"test","name":"気まぐれ（壁ぞい・隠れる・角へ）","body":"normal","el":null,"bases":["wall","hide","corner"],"reactions":["charge"],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}},
-{"format":1,"id":"e_zigzag","status":"test","name":"ジグザグ","body":"normal","el":null,"bases":["zigzag"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"look":{"art":null,"note":""}}
+{"format":1,"id":"e_boss","status":"test","name":"ボス","body":"boss","el":null,"bases":["wander"],"reactions":["hp"],"specials":["warp"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_flee","status":"test","name":"角へ逃げる","body":"normal","el":null,"bases":["corner"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_guard","status":"test","name":"護衛","body":"minion","el":null,"bases":["guard"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_hide","status":"test","name":"隠れる","body":"normal","el":null,"bases":["hide"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_minirush","status":"test","name":"小さい体当たり","body":"minion","el":null,"bases":["chase"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_open","status":"test","name":"広いところへ逃げる","body":"normal","el":null,"bases":["open"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_patrol","status":"test","name":"見張り","body":"normal","el":null,"bases":["patrol"],"reactions":["charge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_runboss","status":"test","name":"逃げるボス","body":"boss","el":null,"bases":["open"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_rush","status":"test","name":"体当たり","body":"normal","el":null,"bases":["chase"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_wall","status":"test","name":"壁ぞい","body":"normal","el":null,"bases":["wall"],"reactions":[],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_wander","status":"test","name":"うろうろ","body":"normal","el":null,"bases":["wander"],"reactions":[],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_whim1","status":"test","name":"気まぐれ（うろうろ・近づく・ジグザグ）","body":"normal","el":null,"bases":["wander","chase","zigzag"],"reactions":["dodge"],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":true,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_whim2","status":"test","name":"気まぐれ（広いところ・近づく・巡回）","body":"normal","el":null,"bases":["open","chase","patrol"],"reactions":[],"specials":["warp"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":true,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_whim3","status":"test","name":"気まぐれ（壁ぞい・隠れる・角へ）","body":"normal","el":null,"bases":["wall","hide","corner"],"reactions":["charge"],"specials":["dash"],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}},
+{"format":1,"id":"e_zigzag","status":"test","name":"ジグザグ","body":"normal","el":null,"bases":["zigzag"],"reactions":["dodge"],"specials":[],"route":"circle","hpTo":"chase","speed":1,"attack":"normal","tempo":false,"skills":["es_aim"],"look":{"art":null,"note":""}}
+],
+"enemySkills": [
+{"format":1,"id":"es_aim","status":"test","name":"ねらい撃ち","effects":[{"part":"aim","mul":1}],"memo":"第5版までの攻撃と同じ。今のステージと練習の敵は、みんなこれ（D-100）","desc":"いちばん近いユニットに、必ず当たる（よけられない）。ダメージ ×1"},
+{"format":1,"id":"es_beam","status":"test","name":"ビーム","effects":[{"part":"beam","w":56,"len":1100,"warn":1,"mul":1}],"memo":"試しの数値（U-52）。長さ1100は、盤面の端まで届く長さ。向きは予告の始めに決まるので、横へ動けばよけられる","desc":"1秒の予告のあと、いちばん近いユニットのいた向きへ、太さ56・長さ1,100のビームを撃つ。触れたユニット全員に、ダメージ ×1"},
+{"format":1,"id":"es_drop","status":"test","name":"落下","effects":[{"part":"drop","r":85,"warn":1.3,"mul":1}],"memo":"試しの数値（U-52）。場所は予告の始めに決まるので、その場から離れればよけられる","desc":"1.3秒の予告のあと、いちばん近いユニットがいた場所（半径85）に落とす。範囲にいるユニット全員に、ダメージ ×1"},
+{"format":1,"id":"es_quake","status":"test","name":"振動","effects":[{"part":"quake","r":110,"warn":1.2,"mul":1}],"memo":"試しの数値（U-52）。敵に近づいて当てているユニットほど、よけるのに忙しくなる","desc":"1.2秒の予告のあと、体のまわり（ふちから110）を揺らす。範囲にいるユニット全員に、ダメージ ×1"}
 ],
 "lineups": [
 {"format":1,"id":"wander","status":"test","name":"ふつうの敵","order":1,"win":"all","enemies":[{"enemy":"e_wander","count":3}]},
@@ -1024,6 +1056,42 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // かべ（ally の壁）と味方（D-95。設定）：all＝作ったユニットも、離れたら当たる（初め）。others＝作ったぷにのユニットは、いつでも通れる。off＝味方はみんな通れる（第4版まで）
   const WALL_ALLY_MODES = ['all', 'others', 'off'];
   const WALL_ALLY_LABEL = { all: '味方も跳ね返す', others: '作ったぷには通れる', off: '敵だけ' };
+  // かべの長さの上限（D-97。設定）：data＝データの len のまま（初め）。short・long＝データの len の3分の2・1.5倍。none＝上限なし（第5版）。
+  // time＝長さの上限なしで、作り続ける秒数を半分にする（秒数で抑える形と比べるため）
+  const WALL_CAP_MODES = ['data', 'short', 'long', 'none', 'time'];
+  const WALL_CAP_LABEL = { data: 'ふつう', short: '短め', long: '長め', none: '上限なし', time: '上限なしで秒数を半分' };
+  function wallCapOf(fx) {
+    const len = fx.len || 0, m = settings.wallCap;
+    if (m === 'none') return { time: fx.time, len: 0 };
+    if (m === 'time') return { time: fx.time / 2, len: 0 };
+    if (m === 'short') return { time: fx.time, len: Math.round((len * 2) / 3) };
+    if (m === 'long') return { time: fx.time, len: Math.round(len * 1.5) };
+    return { time: fx.time, len };
+  }
+  // 敵のスキル（攻撃の仕方。D-100）：データ（enemy_skills/）の攻撃。部品の一覧は rules/enemy_skill_parts.json。
+  // 予告（warn）のある部品（振動・ビーム・落下）は、当たる範囲を見せてから撃つので、ユニットを動かせばよけられる。
+  // ねらい撃ち（aim）は第5版までの攻撃と同じで、いちばん近いユニットに必ず当たる。敵は、持っているスキルを順番に使う
+  const ENEMY_SKILLS = Object.fromEntries(CONTENT.enemySkills.map((s) => [s.id, s]));
+  const ENEMY_SKILL_PARTS = CONTENT.rules.enemySkillParts.parts;
+  const ENEMY_PAGE_PARTS = ['aim', 'quake', 'beam', 'drop'];   // check.js の ENEMY_PAGE_PARTS と同じにしておく
+  // 敵のスキルの試し（設定）：data＝データのまま（今の敵は、みんな ねらい撃ち）。quake・beam・drop＝すべての敵が、そのスキルだけを使う。
+  // mix＝敵ごとに始めをずらして、振動 → ビーム → 落下 を順番に使う
+  const ENEMY_ATK_MODES = ['data', 'quake', 'beam', 'drop', 'mix'];
+  const ENEMY_ATK_LABEL = { data: 'データのまま', quake: 'みんな振動', beam: 'みんなビーム', drop: 'みんな落下', mix: '3つを順番に' };
+  const ENEMY_ATK_ONE = { quake: 'es_quake', beam: 'es_beam', drop: 'es_drop' };
+  const ENEMY_ATK_MIX = ['es_quake', 'es_beam', 'es_drop'];
+  function enemySkillsOf(s, i) {
+    const m = settings.enemyAtk;
+    let ids;
+    if (Object.prototype.hasOwnProperty.call(ENEMY_ATK_ONE, m)) ids = [ENEMY_ATK_ONE[m]];
+    else if (m === 'mix') ids = ENEMY_ATK_MIX.map((_, j) => ENEMY_ATK_MIX[(i + j) % ENEMY_ATK_MIX.length]);
+    else ids = Array.isArray(s.skills) && s.skills.length ? s.skills : ['es_aim'];
+    const list = ids.map((id) => ENEMY_SKILLS[id]).filter((x) => x && x.effects.every((fx) => ENEMY_PAGE_PARTS.includes(fx.part)));
+    return list.length ? list : [ENEMY_SKILLS.es_aim].filter(Boolean);
+  }
+  const warnOf = (sk) => Math.max(0, ...sk.effects.map((fx) => (fx.part === 'aim' ? 0 : fx.warn || 0)));   // 予告の秒数（部品のうち、いちばん長いもの）
+  const nextSkillOf = (e) => (e.skills && e.skills.length ? e.skills[e.skillIdx % e.skills.length] : null);
+  const isAimOnly = (sk) => !sk || sk.effects.every((fx) => fx.part === 'aim');
   // 中身の変化（U-42 の C。D-84、D-85）：玉から飛び出したぷには、元の玉に戻る（空きがあるとき）
   // 第4版の初めの設定は、素材ごとの衝突カウント（MATERIALS の ret）で数える。待つだけでは戻らない（U-42）。
   // 設定で、第3版の形（POP_RETURN 秒たつと戻る）と、戻らない形（第2版）にもできる
@@ -1107,7 +1175,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const SPECIAL_FIRST = [2.5, 5], SPECIAL_EVERY = [6, 10];   // 大技を使う間隔（秒）
   const own = (table, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
   const toNum = (v) => ((typeof v === 'number' || typeof v === 'string') && v !== '' ? Number(v) : NaN);
-  const slotDef = (body, bases, reactions, specials, extra) => ({ body, bases: [].concat(bases), reactions, specials, route: 'circle', hpTo: 'chase', speed: 1, attack: 'normal', tempo: false, el: null, ...extra });
+  const slotDef = (body, bases, reactions, specials, extra) => ({ body, bases: [].concat(bases), reactions, specials, route: 'circle', hpTo: 'chase', speed: 1, attack: 'normal', tempo: false, el: null, skills: ['es_aim'], ...extra });
   // データの敵の並び（[{ enemy, count, el, route, speed, attack, ... }]）を、敵1体ずつの部品の組み合わせにする。knobs：ステージのつまみ（D-73）
   const ENEMY_DATA = Object.fromEntries(CONTENT.enemies.map((e) => [e.id, e]));
   function slotsFrom(list, knobs) {
@@ -1115,8 +1183,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     for (const s of list) {
       const e = ENEMY_DATA[s.enemy];
       for (let i = 0; i < (s.count || 1); i++) {
-        const o = slotDef(e.body, e.bases.slice(), e.reactions.slice(), e.specials.slice(), { route: e.route, hpTo: e.hpTo, speed: e.speed, attack: e.attack, tempo: e.tempo, el: e.el });
+        const o = slotDef(e.body, e.bases.slice(), e.reactions.slice(), e.specials.slice(), { route: e.route, hpTo: e.hpTo, speed: e.speed, attack: e.attack, tempo: e.tempo, el: e.el, skills: (e.skills || ['es_aim']).slice() });
         for (const key of ['el', 'route', 'speed', 'attack', 'tempo', 'hpTo']) if (key in s) o[key] = s[key];
+        if (Array.isArray(s.skills)) o.skills = s.skills.slice();   // 敵のスキル（D-100）も、敵ごとに変えられる
         if (k.speed) o.speed *= k.speed;
         if (k.hpMul) o.hpMul = k.hpMul;
         if (k.atkMul) o.atkMul = k.atkMul;
@@ -1137,7 +1206,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const elMap = (m) => { const o = favs(); if (m && typeof m === 'object') for (const d of PUNI_DEFS) if (own(EL, m[d.no])) o[d.no] = m[d.no]; return o; };
   const NUM_SCALE = { small: 1, large: 1.6, xlarge: 2.2 };   // ダメージの数字の大きさ（設定。D-90）。第4版のはじめは small と同じ
   // lineup と win は、練習の盤面の敵（V-8）。attrs は確定した属性、pending は付け替えを試している属性（確定する前）
-  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', wallAlly: 'all', eventText: true, capNum: true, numSize: 'large', affNum: true, ver: 4,
+  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', wallAlly: 'all', wallCap: 'data', enemyAtk: 'data', eventText: true, capNum: true, numSize: 'large', affNum: true, ver: 4,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
     attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'mark', skillPlans: {}, moveRate: 'normal' };
   const STORE_KEY = 'cutypanic-play-v1';   // 第3版から、保存の名前を変えた（第2版の設定は引き継がない）
@@ -1244,6 +1313,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (SLOT_SPEEDS.includes(toNum(x.speed))) o.speed = toNum(x.speed);
     if (own(ATTACKS, x.attack)) o.attack = x.attack;
     if (typeof x.tempo === 'boolean') o.tempo = x.tempo;
+    if (Array.isArray(x.skills)) { const sk = x.skills.filter((id) => own(ENEMY_SKILLS, id)).slice(0, 4); if (sk.length) o.skills = sk; }
     o.el = own(EL, x.el) ? x.el : null;
     return o;
   }
@@ -1292,6 +1362,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
     if (typeof s.reenter === 'boolean') o.reenter = s.reenter;
     if (WALL_ALLY_MODES.includes(s.wallAlly)) o.wallAlly = s.wallAlly;
+    if (WALL_CAP_MODES.includes(s.wallCap)) o.wallCap = s.wallCap;
+    if (ENEMY_ATK_MODES.includes(s.enemyAtk)) o.enemyAtk = s.enemyAtk;
     if (typeof s.eventText === 'boolean') o.eventText = s.eventText;
     if (typeof s.capNum === 'boolean') o.capNum = s.capNum;
     if (own(NUM_SCALE, s.numSize)) o.numSize = s.numSize;
@@ -1422,7 +1494,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       mode: practice ? 'practice' : 'stage', stage, comp, attrs, lineName: practice ? practiceName() : stage.name,
       units, enemies, puni, slots: teamSlots(comp).map((s) => ({ ...s, lastNo: 0, comboLeft: {} })), broken: [],   // comboLeft：コンボスキルごとの、後の段の残り（D-59）
       plans: Object.fromEntries(Object.keys(comp.caps).map((id) => [id, planFor(comp, id)])),   // 使うスキルの指定は、戦闘を始めたときのもの
-      powerT: 0, powerMul: 1, powerName: '', freeT: 0, shield: 0, shieldMul: 1, shieldName: '', walls: [], spikeLast: new Map(), skillLog: [], skillUses: 0, healed: 0, blocked: 0, wallBlocks: 0, allyWallHits: 0,
+      powerT: 0, powerMul: 1, powerName: '', freeT: 0, shield: 0, shieldMul: 1, shieldName: '', walls: [], spikeLast: new Map(), skillLog: [], skillUses: 0, healed: 0, blocked: 0, wallBlocks: 0, allyWallHits: 0, wallLen: 0, wallLens: [], dodged: 0, attackHits: 0,
       moveAcc: 0, moveDist: 0, moveTurns: 0,   // 動いた距離（D-60）：次に1減るまでに動いた距離、動いた距離の合計、動いた距離で減らした回数（移動カウント）
       events: { pop: 0, fuse: 0, swap: 0, brk: 0, back: 0, enter: 0, home: 0, merge: 0, parade: 0, paradeBack: 0 }, lastEvent: '', lastEventT: -99,
       preset: practice ? presetOf(settings.lineup) : null,
@@ -1438,7 +1510,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   function makePuni(no, slot, bare, attrs) {
     const d = PUNI_DEFS.find((x) => x.no === no);
     const r = Math.round(SKILLS[no].turn * (bare ? START_BARE : START_IN_BALL));
-    return { ...d, slot, bare, el: own(EL, attrs[no]) ? attrs[no] : d.fav, r, r0: r, delayed: false, spikeT: 0, spikeEvery: 0.5, spikeMul: 0, wallT: 0, wallLife: 0, wallAlly: false, wallX: null, wallY: 0 };
+    return { ...d, slot, bare, el: own(EL, attrs[no]) ? attrs[no] : d.fav, r, r0: r, delayed: false, spikeT: 0, spikeEvery: 0.5, spikeMul: 0, wallT: 0, wallT0: 0, wallLife: 0, wallAlly: false, wallMax: 0, wallLen: 0, wallX: null, wallY: 0 };
   }
   // チームの HP：ぷに1体 110。最初から玉の外にいるぷにが得意な属性なら、1割増し（玉の中では属性が効かない。D-41、D-42）
   function teamHpOf(comp, attrs) {
@@ -1456,6 +1528,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       speedMul: s.speed, tempo: s.tempo, tempoPhase: 'cruise', tempoT: rand(0.6, 2),
       switchT: s.bases.length > 1 ? rand(SWITCH_EVERY[0], SWITCH_EVERY[1]) : Infinity, nextBase: null,
       goalPt: null, shield: null, hidePt: null, zzSide: Math.random() < 0.5 ? 1 : -1, zzT: 0, switches: 0, attacksDone: 0, dmgDone: 0,
+      skills: enemySkillsOf(s, i), skillIdx: 0, warn: null, missed: 0,   // 敵のスキル（D-100）：順番に使う。warn：予告している攻撃。missed：だれにも当たらなかった攻撃
       x: 0, y: 0, vx: 0, vy: 0, tvx: 0, tvy: 0, wvx: 0, wvy: 0, wt: rand(0.2, 0.9), spot: [0.5, 0.3],
       act: null, actT: 0, actLen: 1, dashX: 0, dashY: 0, warpX: 0, warpY: 0,
       dodgeRest: 0, backoff: 0, backFrom: null, decideT: 0, specialT: rand(SPECIAL_FIRST[0], SPECIAL_FIRST[1]),
@@ -1573,7 +1646,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       if (u.mode === 'path') followPath(u, dt);
       else if (u.mode === 'return') steerTo(u, u.retX, u.retY, 520, 8, dt);
     }
-    for (const e of state.enemies) { if (!e.alive) continue; if (e.stopT > 0) holdStill(e, dt); else think(e, dt); }   // ストップの間は、自分では動かない（V-9）
+    for (const e of state.enemies) {   // ストップの間は、自分では動かない（V-9）。攻撃を予告している間は、その場で止まる（D-100）
+      if (!e.alive) { e.warn = null; continue; }
+      if (e.stopT > 0) holdStill(e, dt); else if (e.warn && !e.act) brake(e, dt); else think(e, dt);
+      if (e.warn && e.stopT <= 0) tickWarn(e, dt);   // ストップの間は、予告も進まない
+    }
     let moved = 0;
     for (const u of units) {
       if (u.mode === null) {
@@ -1612,9 +1689,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       for (const e of state.enemies) {
         if (!e.alive) continue;
         if (e.stopHold && e.stopT > 0) continue;   // ストップ（hold あり）で止まっている敵は、攻撃までの回数も減らない（U-41）
+        if (e.warn) continue;                       // 攻撃を予告している間も、減らない（D-100）
         e.countdown -= 1;
         e.movePulse = 0.5;
-        while (e.countdown <= 0 && state.phase === 'play') { enemyAttack(e); e.countdown += e.interval; }
+        while (e.countdown <= 0 && state.phase === 'play' && !e.warn) { enemyAttack(e); e.countdown += e.interval; }
       }
     }
   }
@@ -1630,7 +1708,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     for (const u of state.units) {
       for (const p of u.punis) {
         if (p.spikeT > 0) p.spikeT = Math.max(0, p.spikeT - dt);
-        if (p.wallT > 0) { p.wallT = Math.max(0, p.wallT - dt); buildWall(p, u); }
+        if (p.wallT > 0) { p.wallT = Math.max(0, p.wallT - dt); buildWall(p, u); if (p.wallT <= 0) state.wallLens.push(Math.round(p.wallLen)); }
       }
     }
   }
@@ -1640,7 +1718,17 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     const d = p.wallX === null ? Infinity : Math.hypot(u.x - p.wallX, u.y - p.wallY);
     if (d > 90) { p.wallX = u.x; p.wallY = u.y; return; }   // 始めと、中身が変わってユニットが離れたとき
     if (d >= WALL_GAP || p.wallT <= 0) {
-      if (d > 2) state.walls.push({ x0: p.wallX, y0: p.wallY, x1: u.x, y1: u.y, t: 0, life: p.wallLife, ally: p.wallAlly, by: p, open: p.wallAlly });
+      if (d > 2) {
+        let x1 = u.x, y1 = u.y, len = d;
+        if (p.wallMax > 0 && p.wallLen + len >= p.wallMax) {   // 長さの上限（部品 wall の len。D-97）：上限で止めて、作るのをやめる
+          const k = Math.max(0, p.wallMax - p.wallLen) / len;
+          x1 = p.wallX + (u.x - p.wallX) * k; y1 = p.wallY + (u.y - p.wallY) * k; len *= k;
+          p.wallT = 0;
+          floatText(u.x, u.y - u.r - 30, 'かべ 長さの上限', 'info', 1);
+        }
+        if (len > 0.5) state.walls.push({ x0: p.wallX, y0: p.wallY, x1, y1, t: 0, life: p.wallLife, ally: p.wallAlly, by: p, open: p.wallAlly });
+        p.wallLen += len; state.wallLen += len;
+      }
       if (state.walls.length > WALL_MAX) state.walls.shift();
       p.wallX = u.x; p.wallY = u.y;
     }
@@ -1691,6 +1779,15 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     e.stopT = Math.max(0, e.stopT - dt);
     const f = Math.exp(-8 * dt);
     e.vx *= f; e.vy *= f; e.tvx = 0; e.tvy = 0;
+  }
+  // 攻撃の予告の間（D-100）：その場で止まり、予告の秒数がたったら撃つ
+  function brake(e, dt) {
+    const f = Math.exp(-8 * dt);
+    e.vx *= f; e.vy *= f; e.tvx = 0; e.tvy = 0;
+  }
+  function tickWarn(e, dt) {
+    e.warn.t += dt;
+    if (e.warn.t >= e.warn.T && state.phase === 'play') { const w = e.warn; e.warn = null; fireEnemySkill(e, w.sk, w); }
   }
   // トゲ（部品 spike）：触れている敵に、同じ敵には every 秒に1回ダメージ（ゆっくりでも、敵のほうから当たってきても効く）
   function spikeTouches() {
@@ -2331,8 +2428,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       for (const e of state.enemies) {
         if (!e.alive) continue;
         if (e.stopHold && e.stopT > 0) continue;
+        if (e.warn) continue;   // 攻撃を予告している間は、攻撃までの回数が減らない（D-100）
         e.countdown -= added;
-        while (e.countdown <= 0 && state.phase === 'play') { enemyAttack(e); e.countdown += e.interval; }
+        while (e.countdown <= 0 && state.phase === 'play' && !e.warn) { enemyAttack(e); e.countdown += e.interval; }
       }
     }
     contentEvents(valid);
@@ -2358,10 +2456,74 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     return best;
   }
   // 受けるダメージ ＝ 敵の攻撃力 × 相性（敵の属性 → 当たったユニットの属性）× 10,000 ÷ 防御力（D-39、D-44、D-81。式は案）
+  // 敵の攻撃（D-100）：敵のスキルの並びから、順番に1つ使う。予告のある部品（振動・ビーム・落下）を含むスキルは、
+  // 予告を始めて、予告の秒数のあとに撃つ（tickWarn）。ねらい撃ちだけのスキルは、すぐに撃つ（第5版までと同じ）
   function enemyAttack(e) {
+    if (e.warn) return;
+    const sk = nextSkillOf(e);
+    e.skillIdx += 1;
+    if (!sk) { aimAttack(e, 1); return; }
+    const T = warnOf(sk);
+    if (T > 0) { e.warn = Object.assign({ sk, t: 0, T }, aimInfo(e)); return; }
+    fireEnemySkill(e, sk, null);
+  }
+  // ビームの向きと、落とす場所：予告を始めたときの、いちばん近いユニットのいるところ
+  function aimInfo(e) {
+    const u = attackTarget(e);
+    return { ang: u ? Math.atan2(u.y - e.y, u.x - e.x) : Math.PI / 2, tx: u ? u.x : e.x, ty: u ? u.y : e.y };
+  }
+  function fireEnemySkill(e, sk, w) {
+    for (const fx of sk.effects) {
+      if (fx.part === 'aim') aimAttack(e, fx.mul);
+      else areaAttack(e, fx, w || aimInfo(e));
+    }
+  }
+  // 範囲の形：振動は敵のまわりの円（体のふちから r）、落下は決めた場所の円、ビームは敵の体のふちから伸びる太さ w・長さ len の帯
+  function areaOf(e, fx, w) {
+    if (fx.part === 'quake') return { kind: 'circle', x: e.x, y: e.y, r: e.r + fx.r, lx: e.x, ly: e.y - e.r - 30 };
+    if (fx.part === 'drop') return { kind: 'circle', x: w.tx, y: w.ty, r: fx.r, lx: w.tx, ly: w.ty };
+    const cx = Math.cos(w.ang), cy = Math.sin(w.ang), x0 = e.x + cx * e.r, y0 = e.y + cy * e.r;
+    return { kind: 'beam', x0, y0, x1: x0 + cx * fx.len, y1: y0 + cy * fx.len, ang: w.ang, len: fx.len, hw: fx.w / 2, lx: x0 + cx * 110, ly: y0 + cy * 110 };
+  }
+  function segDist(px, py, x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy;
+    const t = L > 0 ? clamp(((px - x0) * dx + (py - y0) * dy) / L, 0, 1) : 0;
+    return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
+  }
+  const inArea = (g, u) => (g.kind === 'circle' ? Math.hypot(u.x - g.x, u.y - g.y) <= g.r + u.r : segDist(u.x, u.y, g.x0, g.y0, g.x1, g.y1) <= g.hw + u.r);   // ユニットが範囲に少しでも入っていれば当たる
+  // 範囲の攻撃（振動・ビーム・落下）：範囲にいるユニット全員に当たる。1つごとのダメージは、ねらい撃ちと同じ式に倍率を掛けたもの。
+  // 守り（てっぺき）は、この攻撃1回で1回分を使い、当たったユニット全員のダメージを減らす。だれにも当たらなければ「よけた」
+  function areaAttack(e, fx, w) {
+    const g = areaOf(e, fx, w);
+    if (g.kind === 'circle') { state.fx.push({ type: 'disc', x: g.x, y: g.y, r: g.r, t: 0, life: 0.4 }); addRing(g.x, g.y, fx.part === 'quake' ? e.r : g.r * 0.3, g.r, 0.45, COL.accent, 12); }
+    else state.fx.push({ type: 'beam', x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, w: g.hw * 2, t: 0, life: 0.5 });
+    const hit = state.units.filter((u) => !u.dead && inArea(g, u));
+    if (!hit.length) { state.dodged += 1; e.missed += 1; floatText(g.lx, g.ly, 'よけた！', 'info', 1); return; }
+    const shield = state.shield > 0;
+    if (shield) state.shield -= 1;
+    for (const u of hit) {
+      const m = AFF(e.el, u.el);
+      let dmg = Math.max(1, Math.round((e.atk * fx.mul * m * DEF_STD) / u.def));
+      let sub = m > 1 ? '不利 ×' + ADV : m < 1 ? '有利 ×' + DIS : '';
+      if (shield) {
+        const full = dmg;
+        dmg = Math.max(1, Math.round(dmg * state.shieldMul));
+        state.blocked += full - dmg;
+        sub = state.shieldName + ' ' + mulText(state.shieldMul) + (sub ? ' ・ ' + sub : '');
+      }
+      state.teamHp -= dmg; state.attackHits += 1; e.dmgDone += dmg;
+      noteAff('take', m, dmg);
+      addRing(u.x, u.y, u.r + 4, u.r + 44, 0.5, COL.accent, 7);
+      floatNum(u.x, u.y - u.r - 28, '攻撃 -' + fmt(dmg), 'attack', 0, sub, 'team');
+    }
+    state.attacks += 1; e.attacksDone += 1;
+    state.shake = reduceMotion ? 0 : 0.28; state.flash = 0.35;
+  }
+  // ねらい撃ち（部品 aim）：いちばん近いユニットに必ず当たる（第5版までの攻撃。mul はダメージの倍率）
+  function aimAttack(e, mul) {
     const u = attackTarget(e);
     const m = u ? AFF(e.el, u.el) : 1;
-    let dmg = Math.max(1, Math.round((e.atk * m * DEF_STD) / (u ? u.def : DEF_STD)));
+    let dmg = Math.max(1, Math.round((e.atk * mul * m * DEF_STD) / (u ? u.def : DEF_STD)));
     let sub = m > 1 ? '不利 ×' + ADV : m < 1 ? '有利 ×' + DIS : '';
     if (state.shield > 0) {   // 守り（部品 shield。てっぺき）：受けるダメージを、決まった割合にする
       const full = dmg;
@@ -2370,7 +2532,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       sub = state.shieldName + ' ' + mulText(state.shieldMul) + (sub ? ' ・ ' + sub : '');
     }
     state.teamHp -= dmg;
-    state.attacks += 1;
+    state.attacks += 1; if (u) state.attackHits += 1;
     e.attacksDone += 1; e.dmgDone += dmg;
     noteAff('take', m, dmg);
     addRing(e.x, e.y, e.r, e.r + 150, 0.6, COL.accent, 10);
@@ -2871,8 +3033,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     wall(fx, u, p) {
       const q = p || u.punis[0];   // コンボスキルのときは、玉の中の初めのぷにが作る
       if (!q) return '';
-      q.wallT = fx.time; q.wallLife = fx.life; q.wallAlly = !!fx.ally; q.wallX = null;
-      return fx.time + '秒、通った道に壁を作る';
+      const cap = wallCapOf(fx);
+      q.wallT = cap.time; q.wallT0 = cap.time; q.wallMax = cap.len; q.wallLen = 0; q.wallLife = fx.life; q.wallAlly = !!fx.ally; q.wallX = null;
+      return cap.time + '秒、通った道に壁を作る' + (cap.len ? '（長さは' + cap.len + 'まで）' : '');
     },
     spike(fx, u, p) {
       const q = p || u.punis[0];
@@ -3163,6 +3326,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
     drawEnemyMarks();
     drawWalls();
+    drawWarnings();
     drawGatherMarker();
     for (const u of state.units) if (u.mode === 'path' && u.path) drawPathLine(u, u.path.slice(u.pathIdx), 0.3, 5);
     drawBroken();
@@ -3177,6 +3341,32 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     drawPending();
     drawFx();
     if (state.flash > 0) { ctx.fillStyle = 'rgba(255,111,145,' + (state.flash * 0.45).toFixed(3) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
+  }
+  // 敵の攻撃の予告（D-100）：当たる範囲を薄く塗り、撃つまでの残りを、濃い色が広がる形で見せる（盤面の外には描かない）
+  function drawWarnings() {
+    if (state.phase !== 'play') return;
+    for (const e of state.enemies) {
+      if (!e.alive || !e.warn) continue;
+      const w = e.warn, k = clamp(w.t / w.T, 0, 1);
+      for (const fx of w.sk.effects) {
+        if (fx.part === 'aim') continue;
+        const g = areaOf(e, fx, w);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(RIM, RIM, W - RIM * 2, H - RIM * 2); ctx.clip();
+        ctx.fillStyle = 'rgba(255,111,145,0.14)'; ctx.strokeStyle = COL.accent; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+        if (g.kind === 'circle') {
+          ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,111,145,0.3)';
+          ctx.beginPath(); ctx.arc(g.x, g.y, Math.max(1, g.r * k), 0, TAU); ctx.fill();
+        } else {
+          ctx.translate(g.x0, g.y0); ctx.rotate(g.ang);
+          ctx.fillRect(0, -g.hw, g.len, g.hw * 2); ctx.strokeRect(0, -g.hw, g.len, g.hw * 2);
+          ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,111,145,0.3)';
+          ctx.fillRect(0, -g.hw, g.len * k, g.hw * 2);
+        }
+        ctx.restore();
+      }
+    }
   }
   // かべ（部品 wall）の壁（V-9）。消える前の1.5秒で薄くなる
   function drawWalls() {
@@ -3280,6 +3470,18 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
           ctx.fillStyle = COL.go; ctx.fillText(txt, 0, ty + 0.5); ctx.restore();
         }
       }
+    }
+    // かべづくり（D-97）：壁を作っている間は、茶色の輪が減っていく（長さの上限があるときは残りの長さ、ないときは残りの秒数）。下に、残りの長さ
+    const wp = u.punis.find((p) => p.wallT > 0);
+    if (wp) {
+      const fr = wp.wallMax > 0 ? 1 - wp.wallLen / wp.wallMax : wp.wallT / (wp.wallT0 || 1);
+      ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = '#8A6A4F'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, r + 19, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(fr, 0, 1)); ctx.stroke(); ctx.restore();
+      const txt = 'かべ ' + (wp.wallMax > 0 ? 'あと' + Math.max(0, Math.round(wp.wallMax - wp.wallLen)) : wp.wallT.toFixed(1) + '秒'), ty = r + 16;
+      ctx.save(); ctx.font = '800 11px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = ctx.measureText(txt).width + 12;
+      roundRectPath(ctx, -w / 2, ty - 8, w, 16, 8); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#8A6A4F'; ctx.stroke();
+      ctx.fillStyle = '#6B4F38'; ctx.fillText(txt, 0, ty + 0.5); ctx.restore();
     }
     // スキルのゲージ（V-9：今押すと使うスキルの溜まり具合）
     // 第2版：待つ回数が増えている間（デバフ。D-63）は、残りを紫の点線で回し、左下に砂時計。コンボスキルのある玉は、外側に後の段の青い目盛り（D-59）
@@ -3500,7 +3702,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (e.boss) { ctx.fillStyle = COL.ink; ctx.font = '800 13px ' + FONT; ctx.fillText('BOSS', e.x, by - 10); }
     // 攻撃まであと何回か。まわりの線は、次に移動カウントが増える（攻撃までの回数が1減る）までに動く距離（第2版。D-60）
-    const cx = e.x + r * 0.8, cy = e.y - r * 0.62, near = e.countdown <= 3;
+    const cx = e.x + r * 0.8, cy = e.y - r * 0.62, near = e.countdown <= 3 || !!e.warn;
     const per = moveStep();
     if (isFinite(per)) {
       ctx.lineCap = 'round';
@@ -3514,8 +3716,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.fillStyle = near ? COL.accent : '#FFFFFF'; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = near ? COL.accent : COL.ink; ctx.stroke();
     ctx.fillStyle = near ? '#FFFFFF' : COL.ink; ctx.font = '800 15px ' + FONT;
-    ctx.fillText(String(Math.max(0, e.countdown)), cx, cy + 0.5);
+    ctx.fillText(e.warn ? '!' : String(Math.max(0, e.countdown)), cx, cy + 0.5);   // 攻撃を予告している間は「!」（D-100）
     if (e.stopT > 0) smallNote(e.x, e.y + r + 20, 'ストップ ' + e.stopT.toFixed(1) + '秒');
+    // 敵のスキル（D-100）：予告の間は、名前と撃つまでの秒数。攻撃が近いとき（あと3回以下）は、次に使うスキルの名前（ねらい撃ちは、ユニットの印で見せる）
+    const nx = nextSkillOf(e);
+    if (e.warn && state.phase === 'play') smallNote(e.x, e.y + r + (e.stopT > 0 ? 42 : 20), e.warn.sk.name + ' あと' + Math.max(0, e.warn.T - e.warn.t).toFixed(1) + '秒');
+    else if (!e.warn && e.countdown <= 3 && !isAimOnly(nx) && e.stopT <= 0) smallNote(e.x, e.y + r + 20, '次は ' + nx.name);
   }
   // 部品の名前（設定で消せる）。敵が並ぶと名前が重なるので、重なる名前は下へずらす
   function drawEnemyLabels() {
@@ -3650,7 +3856,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   function drawAttackMarks() {
     const marks = new Map();
     for (const e of state.enemies) {
-      if (!e.alive || e.countdown > 3 || e.act === 'warp') continue;
+      if (!e.alive || e.countdown > 3 || e.act === 'warp' || e.warn || !isAimOnly(nextSkillOf(e))) continue;   // 範囲の攻撃は、予告で見せる（D-100）
       const u = attackTarget(e);
       if (!u) continue;
       const dx = u.x - e.x, dy = u.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -3774,10 +3980,23 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         if (k > 0.45) { ctx.globalAlpha = (1 - k) * 0.9; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r + 4, 0, TAU); ctx.stroke(); }
         ctx.restore();
         ctx.globalAlpha = 1;
+      } else if (f.type === 'beam' && f.w) {      // 敵のスキル「ビーム」（D-100）：太い帯。盤面の外には描かない
+        ctx.save();
+        ctx.beginPath(); ctx.rect(RIM, RIM, W - RIM * 2, H - RIM * 2); ctx.clip();
+        ctx.globalAlpha = 1 - k; ctx.lineCap = 'butt';
+        ctx.lineWidth = Math.max(2, f.w * (1 - k * 0.5)); ctx.strokeStyle = COL.accent;
+        ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x1, f.y1); ctx.stroke();
+        ctx.lineWidth = Math.max(1, f.w * 0.3 * (1 - k)); ctx.strokeStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x1, f.y1); ctx.stroke();
+        ctx.restore();
       } else if (f.type === 'beam') {             // 敵の攻撃が、いちばん近いユニットに当たった（D-44）
         ctx.globalAlpha = 1 - k;
         ctx.lineWidth = Math.max(1, 9 * (1 - k * 0.6)); ctx.lineCap = 'round'; ctx.strokeStyle = COL.accent;
         ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x1, f.y1); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (f.type === 'disc') {             // 敵のスキル「振動」「落下」（D-100）：当たった範囲が一瞬光る
+        ctx.globalAlpha = 0.4 * (1 - k); ctx.fillStyle = COL.accent;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
       } else {
         const b = textBox(f);   // 端で切れず、ほかの文字と重ならない場所（V-9）
@@ -3954,7 +4173,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   }
   function syncForm() {
     const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
-    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn); check('wallally', settings.wallAlly);
+    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn); check('wallally', settings.wallAlly); check('wallcap', settings.wallCap); check('enemyatk', settings.enemyAtk);
     check('cooldown', String(settings.cooldown)); check('scatter', settings.scatter);
     $('opt-reenter').checked = settings.reenter;
     $('opt-eventtext').checked = settings.eventText;
@@ -3978,13 +4197,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     for (const r of st.skillLog) per[r.name] = (per[r.name] || 0) + r.n;
     const where = st.mode === 'stage' ? st.stage.name + '「' + st.stage.title + '」' : '練習（' + st.lineName + '）';
     return [
-      'cutyPanic 試し遊び（V-9 第5版）の結果',
+      'cutyPanic 試し遊び（V-9 第6版）の結果',
       where + '：' + (st.phase === 'clear' ? 'クリア' : 'ゲームオーバー') + ' ・ チームの形：' + st.comp.name,
       'かかった時間 ' + st.t.toFixed(1) + '秒 ・ 操作した回数 ' + st.ops + '回 ・ 衝突カウント ' + st.count + ' ・ 移動カウント ' + st.moveTurns,
-      '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
+      '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.dodged ? '（よけた攻撃 ' + st.dodged + '回）' : '') + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
       'スキル ' + st.skillUses + '回' + (st.skillLog.length ? '（' + Object.entries(per).map(([k, n]) => k + ' ' + n).join('、') + '）' : ''),
       '中身の変化：飛び出し ' + ev.pop + '、元の玉に戻った ' + ev.home + '、融合 ' + ev.fuse + '、入れ替え ' + ev.swap + '、割れた ' + ev.brk + '、合体 ' + ev.merge + '、ぷにパレード ' + ev.parade,
-      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ かべと味方 ' + WALL_ALLY_LABEL[settings.wallAlly] + ' ・ 数字 ' + ({ small: '小さめ', large: '大きい', xlarge: 'とても大きい' }[settings.numSize] || '') + (settings.affNum ? '（相性で見せ方を変える）' : '') + ' ・ データの版 ' + (CONTENT.version || '—'),
+      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ かべと味方 ' + WALL_ALLY_LABEL[settings.wallAlly] + ' ・ かべの長さ ' + WALL_CAP_LABEL[settings.wallCap] + ' ・ 敵のスキル ' + ENEMY_ATK_LABEL[settings.enemyAtk] + ' ・ 数字 ' + ({ small: '小さめ', large: '大きい', xlarge: 'とても大きい' }[settings.numSize] || '') + (settings.affNum ? '（相性で見せ方を変える）' : '') + ' ・ データの版 ' + (CONTENT.version || '—'),
     ].join('\n');
   }
   function showResult() {
@@ -4005,7 +4224,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       ['操作した回数', state.ops + ' 回'],
       ['衝突カウント', String(state.count)],
       ['移動カウント', isFinite(moveStep()) ? state.moveTurns + '（動いた距離 ' + Math.round(state.moveDist) + '）' : '数えない（設定）'],
-      ['敵から受けた攻撃', state.attacks + ' 回'],
+      ['敵から受けた攻撃', state.attacks + ' 回' + (state.dodged ? '（よけた攻撃 ' + state.dodged + ' 回）' : '')],
       ['残りのチームHP', fmt(Math.max(0, state.teamHp)) + ' / ' + fmt(state.teamMax)],
       ['受けたダメージ', fmt(takenOf()) + '（チームの HP の ' + pct(takenOf() / state.teamMax) + '）'],
       ['スキルを使った回数', state.skillUses + ' 回'],
@@ -4216,7 +4435,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       + cols.map((d) => { const m = AFF(a, d); return '<td>' + (m > 1 ? '<b>' + m + '倍</b>' : m + '倍') + '</td>'; }).join('') + '</tr>').join('');
     $('stage-rows').innerHTML = STAGES.map((g) => '<li><b>' + g.name + '「' + g.title + '」</b>：' + g.slots.map((s, i) => '敵' + (i + 1) + ' ' + elName(s.el) + '（' + BODY_LABEL[s.body] + '：' + partsLabel(s) + '）').join('、')
       + '。' + (g.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア') + '</li>').join('');
-    $('enemy-rows').innerHTML = CONTENT.enemies.map((e) => '<li><b>' + e.name + '</b>（' + e.id + '）：' + BODY_LABEL[e.body] + '・' + partsLabel(slotsFrom([{ enemy: e.id }])[0]) + '</li>').join('');
+    $('enemy-rows').innerHTML = CONTENT.enemies.map((e) => '<li><b>' + e.name + '</b>（' + e.id + '）：' + BODY_LABEL[e.body] + '・' + partsLabel(slotsFrom([{ enemy: e.id }])[0]) + '・スキル ' + (e.skills || ['es_aim']).map((id) => (ENEMY_SKILLS[id] || { name: id }).name).join('→') + '</li>').join('');
+    $('enemy-skill-rows').innerHTML = CONTENT.enemySkills.map((x) => '<li><b>' + x.name + '</b>（' + x.id + '）：' + x.desc + '。部品：' + x.effects.map((fx) => (ENEMY_SKILL_PARTS[fx.part] || { name: fx.part }).name).join('＋') + '</li>').join('');
+    const esName = (id) => (ENEMY_SKILLS[id] || { name: id }).name;
+    $('enemyatk-note').textContent = '敵のスキルは、敵の攻撃の仕方です（D-100）。今の敵は、みんな「' + esName('es_aim') + '」（必ず当たる）です。ほかの3つは、当たる範囲を先にピンク色で見せてから撃つので、ユニットを動かせば、よけられます（'
+      + esName('es_quake') + 'は敵のまわり、' + esName('es_beam') + 'はまっすぐな帯、' + esName('es_drop') + 'はユニットがいた場所）。「3つを順番に」では、敵ごとに始めをずらして、順番に使います。戦闘の途中で変えると、次の攻撃から変わります。試しの設定なので、ステージの強さはまだ合わせていません（U-52）。くわしい数値は「説明」の「敵のスキル」にあります。';
     $('stat-rules').innerHTML = [
       '与えるダメージ ＝ 攻撃力 × 当たりの強さ × 相性 × パワーアップ。当たりの強さは、当たった速さ ÷ ' + fmt(DMG_REF) + '（' + DMG_LO + '〜' + DMG_HI + '倍）です。ふつうに強くはじくと約1倍なので、攻撃力の数字が、ふつうに当てたときのダメージの目安です（D-80）。',
       '受けるダメージ ＝ 敵の攻撃力 × 相性 × ' + fmt(DEF_STD) + ' ÷ 防御力です（D-81）。',
@@ -4227,10 +4450,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ].map((x) => '<li>' + x + '</li>').join('');
     $('popreturn-sec').textContent = String(POP_RETURN);
     // 元に戻るまでの回数は、素材のデータから（素材を足すと、ここにも出る）
+    const wl = Object.values(SKILL_DATA).flatMap((x) => x.effects.filter((fx) => fx.part === 'wall')).map((fx) => fx.len || 0).find((x) => x > 0) || 0;
+    $('wallcap-note').textContent = wl
+      ? 'かべづくりで作れる壁の長さの合計です（盤面の横幅は' + W + '）。ふつう ' + wl + '、短め ' + Math.round((wl * 2) / 3) + '、長め ' + Math.round(wl * 1.5) + '。上限に届くと、作るのをやめます。壁を作っている間は、ユニットのまわりの茶色の輪と、下の札で、残りの長さが分かります。「上限なしで、作る秒数を半分」は、長さではなく秒数で抑える形です（比べるため）'
+      : 'データに長さの上限がありません';
     $('popreturn-note').textContent = '衝突カウントで数えると、待つだけでは戻りません（第4版。U-42）。素材ごとの回数：' + CONTENT.materials.map((m) => m.name + ' ' + cntLabel(MATERIALS[m.id].ret)).join('、') + '。緑の点線の輪と、輪の上の数字が、戻るまでの残りです。秒で数える形は、第3版と比べるためのものです。';
     $('restore-note').textContent = '衝突カウントで数えるときの回数：' + CONTENT.materials.filter((m) => m.break !== null).map((m) => m.name + ' ' + cntLabel(MATERIALS[m.id].restore)).join('、') + '（割れるのは、この素材だけ）。';
     for (const el of document.querySelectorAll('[data-defstd]')) el.textContent = fmt(DEF_STD);
-    $('data-version').textContent = 'データの版：' + (CONTENT.version || '—') + '（ぷに' + CONTENT.punis.length + '、スキル' + CONTENT.skills.length + '、敵' + CONTENT.enemies.length + '、顔ぶれ' + CONTENT.lineups.length + '、ステージ' + CONTENT.stages.length + '）。';
+    $('data-version').textContent = 'データの版：' + (CONTENT.version || '—') + '（ぷに' + CONTENT.punis.length + '、スキル' + CONTENT.skills.length + '、敵' + CONTENT.enemies.length + '、敵のスキル' + CONTENT.enemySkills.length + '、顔ぶれ' + CONTENT.lineups.length + '、ステージ' + CONTENT.stages.length + '）。';
     buildElemRows();
     // スキルの一覧
     $('skill-rows').innerHTML = PUNI_DEFS.map((d) => { const s = SKILLS[d.no]; return '<li><span class="kind">' + s.kind + '</span><b>' + s.name + '</b>（ぷに' + d.no + '・スキルターン' + s.turn + '）<small>' + s.desc + '</small><small class="parts">部品：' + partNames(s) + '</small></li>'; }).join('')
@@ -4283,6 +4510,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       else if (t.name === 'restore') settings.restore = t.value === 'count' ? 'count' : Number(t.value);
       else if (t.name === 'popreturn') settings.popReturn = ['count', 'time', 'off'].includes(t.value) ? t.value : 'count';
       else if (t.name === 'wallally') settings.wallAlly = WALL_ALLY_MODES.includes(t.value) ? t.value : 'all';
+      else if (t.name === 'wallcap') settings.wallCap = WALL_CAP_MODES.includes(t.value) ? t.value : 'data';
+      else if (t.name === 'enemyatk') {   // 戦闘の途中でも、次の攻撃から変わる（予告している攻撃は、そのまま撃つ）
+        settings.enemyAtk = ENEMY_ATK_MODES.includes(t.value) ? t.value : 'data';
+        if (state) for (const e of state.enemies) { e.skills = enemySkillsOf(e.slot, e.no - 1); e.skillIdx = 0; }
+      }
       else if (t.name === 'input') settings.input = t.value;
       else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
       else if (t.name === 'scatter') settings.scatter = t.value;
@@ -4923,9 +5155,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     } finally {
       settings.freq = prevFreq;
     }
-    return { t: +state.t.toFixed(1), count: state.count, moveTurns: state.moveTurns, moveDist: Math.round(state.moveDist), attacks: state.attacks, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp, aff: copy(state.aff),
-      skills: state.skillLog.map((r) => ({ name: r.name, how: r.how, n: r.n })), skillUses: state.skillUses, healed: state.healed, blocked: state.blocked, wallBlocks: state.wallBlocks, allyWallHits: state.allyWallHits,
-      enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, el: e.el, hp: Math.round(e.hp), base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, switches: e.switches, enraged: e.enraged, atk: e.atk, interval: e.interval, attacks: e.attacksDone, dmg: e.dmgDone, shotsAt: e.shotsAt, shotHits: e.shotHits })) };
+    return { t: +state.t.toFixed(1), count: state.count, moveTurns: state.moveTurns, moveDist: Math.round(state.moveDist), attacks: state.attacks, dodged: state.dodged, attackHits: state.attackHits, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp, aff: copy(state.aff),
+      skills: state.skillLog.map((r) => ({ name: r.name, how: r.how, n: r.n })), skillUses: state.skillUses, healed: state.healed, blocked: state.blocked, wallBlocks: state.wallBlocks, allyWallHits: state.allyWallHits, wallLen: state.wallLen, wallLens: state.wallLens,
+      enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, el: e.el, hp: Math.round(e.hp), base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, switches: e.switches, enraged: e.enraged, atk: e.atk, interval: e.interval, attacks: e.attacksDone, missed: e.missed, dmg: e.dmgDone, shotsAt: e.shotsAt, shotHits: e.shotHits })) };
   }
   function applyPreset(id) {
     const p = presetById(id);
@@ -4940,7 +5172,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const SKILL_CONSTS = {
     HEAL_RATE: ['sk_heal', 'heal', 'rate'], POWER_TIME: ['sk_power', 'power', 'time'], POWER_MUL: ['sk_power', 'power', 'mul'],
     STOP_R: ['sk_stop', 'stop', 'r'], STOP_TIME: ['sk_stop', 'stop', 'time'], STOP_HOLD: ['sk_stop', 'stop', 'hold'],
-    WALL_TIME: ['sk_wall', 'wall', 'time'], WALL_LIFE: ['sk_wall', 'wall', 'life'], WALL_ALLY: ['sk_wall', 'wall', 'ally'],
+    WALL_TIME: ['sk_wall', 'wall', 'time'], WALL_LIFE: ['sk_wall', 'wall', 'life'], WALL_ALLY: ['sk_wall', 'wall', 'ally'], WALL_LEN: ['sk_wall', 'wall', 'len'],
     SPIKE_TIME: ['sk_spike', 'spike', 'time'], SPIKE_EVERY: ['sk_spike', 'spike', 'every'], SPIKE_MUL: ['sk_spike', 'spike', 'mul'],
     SHOCK_R: ['sk_shock', 'burst', 'r'], SHOCK_BASE: ['sk_shock', 'burst', 'base'], SHOCK_PER: ['sk_shock', 'burst', 'per'], FREE_TIME: ['sk_again', 'free', 'time'],
     PARADE_R: ['cb_parade', 'burst', 'r'], PARADE_DMG: ['cb_parade', 'burst', 'base'], PARADE_TIME: ['cb_parade', 'open', 'time'],
@@ -4954,7 +5186,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     skillConsts: Object.keys(SKILL_CONSTS),
     set(k, v) { if (own(SKILL_CONSTS, k)) return setSkillConst(k, v); switch (k) { case 'COMBO_WAIT': COMBO_WAIT = v; return true; case 'SINGLE_WAIT': SINGLE_WAIT = v; return true; case 'START_IN_BALL': START_IN_BALL = v; return true; case 'START_BARE': START_BARE = v; return true; case 'POP_RETURN': POP_RETURN = v; return true; case 'ADV': ADV = v; return true; case 'DIS': DIS = v; return true; case 'FAV_MUL': FAV_MUL = v; return true; case 'PUNI_HP': PUNI_HP = v; return true; case 'BARE_HP': BARE_HP = v; return true; case 'DEF_STD': DEF_STD = v; return true; case 'EMPTY_ATK': EMPTY_ATK = v; return true; case 'DMG_REF': DMG_REF = v; return true; case 'DMG_LO': DMG_LO = v; return true; case 'DMG_HI': DMG_HI = v; return true; } return false; },
     get(k) { if (own(SKILL_CONSTS, k)) return getSkillConst(k); switch (k) { case 'COMBO_WAIT': return COMBO_WAIT; case 'SINGLE_WAIT': return SINGLE_WAIT; case 'START_IN_BALL': return START_IN_BALL; case 'START_BARE': return START_BARE; case 'POP_RETURN': return POP_RETURN; case 'ADV': return ADV; case 'DIS': return DIS; case 'FAV_MUL': return FAV_MUL; case 'PUNI_HP': return PUNI_HP; case 'BARE_HP': return BARE_HP; case 'DEF_STD': return DEF_STD; case 'EMPTY_ATK': return EMPTY_ATK; case 'DMG_REF': return DMG_REF; case 'DMG_LO': return DMG_LO; case 'DMG_HI': return DMG_HI; } return undefined; },
-    objs: { SKILLS, COMBOS, SKILL_PARTS, MOVE_STEPS, STAGES, COMPS, ENEMY_TYPES, ATTACKS, MATERIALS, PUNI_SIZES, PUNI_DEFS, FREQ_SCALE, TYPES, ATTR_UP, ATTR_DOWN, PRESETS },
+    objs: { SKILLS, COMBOS, SKILL_PARTS, MOVE_STEPS, STAGES, COMPS, ENEMY_TYPES, ATTACKS, MATERIALS, PUNI_SIZES, PUNI_DEFS, FREQ_SCALE, TYPES, ATTR_UP, ATTR_DOWN, PRESETS, ENEMY_SKILLS },
   };
   window.__cutyProto = { get state() { return state; }, get settings() { return settings; }, get H() { return H; }, simulate, reset: (mode) => resetGame(mode),
     presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf, shieldFor, openSpot,

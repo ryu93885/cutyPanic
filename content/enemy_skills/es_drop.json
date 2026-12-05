@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "es_drop",
+  "status": "test",
+  "name": "落下",
+  "effects": [
+    { "part": "drop", "r": 85, "warn": 1.3 }
+  ],
+  "memo": "試しの数値（U-52）。場所は予告の始めに決まるので、その場から離れればよけられる"
+}

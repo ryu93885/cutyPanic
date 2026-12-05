@@ -9,6 +9,9 @@
 //   node play4.js teppeki  … てっぺき（鉄の玉のコンボスキル）の数値を比べる（目標②が30.3%と、わずかに超えたため。U-18 の残り。約1万戦）
 //   node play4.js tepuse   … 鉄の玉（てっぺきの2体が入る。チームの形 a、b）で「コンボスキルを待つ」を選んだとき、てっぺきが使われる回数（約1千2百戦）
 //   node play4.js wall     … かべづくりの壁と味方の3つの形（設定の「かべづくりの壁と、味方」。D-95）と、壁ができないときを比べる（6千戦）
+//   node play4.js wallcap  … かべづくりの壁の長さの上限（D-97）を比べる（操作の間隔1.5秒、3千戦）。1回で作った壁の長さも数える
+//   node play4.js enemyatk … 敵のスキル（攻撃の仕方。D-100）の設定ごとに比べる（データのまま・みんな振動・ビーム・落下・3つを順番に。9百戦）。
+//                           自動の操作は、敵の攻撃をよけようとはしない（よけた分は、ユニットがたまたま範囲の外にいたもの）
 // goals の now は、今のデータ（第5版：てっぺき6回、かべは味方も跳ね返す）。teppeki は、第4版のデータ（てっぺき5回）で測ったときのもの（D-93 を決めるため）
 //   N=20 node play4.js …   … 対戦の数を減らして早く回す（ためし用）
 // 結果は results/play4_<名前>.json に書く
@@ -266,7 +269,63 @@ async function wall() {
   save('wall', { n: N, variants: W, names: NAMES, out });
 }
 
+// ---- wallcap：かべづくりの壁の長さの上限（D-97。設定の「かべづくりの壁の長さ」）を比べる ----
+// 1回のかべづくりで作った長さ（上限がなければ、8秒で作れるだけ）と、戦闘の長さ、受けたダメージ、目標①
+async function wallcap() {
+  const N = +(process.env.N || 40), every = +(process.env.EVERY || 1.5);
+  const W = ['none', 'long', 'data', 'short', 'time'];
+  const NAMES = { none: '上限なし（第5版）', long: '長め（900）', data: 'ふつう（600。第6版）', short: '短め（400）', time: '上限なしで8秒→4秒' };
+  const specs = [];
+  for (const v of W) for (const stage of STAGES) for (const comp of COMPS) for (const seed of seeds(N))
+    specs.push(deep({ ...BASE, params: {}, settings: { wallCap: v }, every, stage, comp, seed }, { _k: 'forms|' + v + '|' + stage + '|' + comp }));
+  console.log('かべづくりの壁の長さの上限を比べる（ステージ1〜3、チームの形 a〜e、操作の間隔 ' + every + '秒）');
+  const g = await runAll(specs);
+  const out = {};
+  const q = (a, p) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p * b.length))]; };
+  for (const v of W) {
+    const o = forms(g, 'forms|' + v, STAGES);
+    const rows = STAGES.flatMap((st) => COMPS.flatMap((c) => g.get('forms|' + v + '|' + st + '|' + c)));
+    const lens = rows.flatMap((r) => r.wallLens);
+    o.uses = mean(rows.map((r) => r.per['かべづくり'] || 0));
+    o.lenMean = mean(lens); o.len50 = q(lens, 0.5); o.len90 = q(lens, 0.9); o.lenMax = Math.max(0, ...lens);
+    o.over600 = lens.length ? lens.filter((x) => x >= 599).length / lens.length : 0;
+    o.tAll = mean(rows.map((r) => r.t)); o.lossPct = mean(rows.map((r) => (100 * r.lossRaw) / r.teamMax));
+    o.enemyBlocks = mean(rows.map((r) => r.wallBlocks)); o.allyHits = mean(rows.map((r) => r.allyWallHits));
+    out[v] = o;
+    console.log(NAMES[v].padEnd(16) + '　1回のかべの長さ 平均 ' + Math.round(o.lenMean) + '（真ん中 ' + Math.round(o.len50) + '、上から1割 ' + Math.round(o.len90) + '、いちばん長い ' + Math.round(o.lenMax) + '。600以上 ' + f1(100 * o.over600) + '%）'
+      + '　壁で止めた敵 ' + o.enemyBlocks.toFixed(2) + '回　味方 ' + o.allyHits.toFixed(2) + '回　時間 ' + f1(o.tAll) + '秒　ダメージ ' + f1(o.lossPct) + '%　① ' + f1(o.maxT) + '%・' + f1(o.maxL) + '%');
+  }
+  save('wallcap', { n: N, every, names: NAMES, out });
+}
+
+// ---- enemyatk：敵のスキル（D-100。設定の「敵のスキル」）を比べる ----
+// 撃った回数（だれかに当たった攻撃＋よけた攻撃）、当たった割合、当たった攻撃1回で当たったユニットの数、戦闘の長さ、受けたダメージ、目標①
+async function enemyatk() {
+  const N = +(process.env.N || 12);
+  const M = ['data', 'quake', 'beam', 'drop', 'mix'];
+  const NAMES = { data: 'データのまま（ねらい撃ち）', quake: 'みんな振動', beam: 'みんなビーム', drop: 'みんな落下', mix: '3つを順番に' };
+  const specs = [];
+  for (const v of M) for (const stage of STAGES) for (const comp of COMPS) for (const seed of seeds(N))
+    specs.push(deep({ ...BASE, params: {}, settings: { enemyAtk: v }, stage, comp, seed }, { _k: 'forms|' + v + '|' + stage + '|' + comp }));
+  console.log('敵のスキルの設定を比べる（ステージ1〜3、チームの形 a〜e、' + N + '戦ずつ。操作の間隔 1.2秒）');
+  const g = await runAll(specs);
+  const out = {};
+  for (const v of M) {
+    const o = forms(g, 'forms|' + v, STAGES);
+    o.stages = {};
+    for (const st of STAGES) {
+      const rows = COMPS.flatMap((c) => g.get('forms|' + v + '|' + st + '|' + c));
+      const fired = mean(rows.map((r) => r.attacks + r.dodged)), hit = mean(rows.map((r) => r.attacks));
+      o.stages[st] = { t: mean(rows.map((r) => r.t)), lossPct: mean(rows.map((r) => (100 * r.lossRaw) / r.teamMax)), fired, hitRate: fired ? hit / fired : 0, perHit: hit ? mean(rows.map((r) => r.attackHits)) / hit : 0 };
+    }
+    out[v] = o;
+    console.log(NAMES[v] + '　① ' + f1(o.maxT) + '%・' + f1(o.maxL) + '%');
+    for (const st of STAGES) { const x = o.stages[st]; console.log('  ' + st + '　時間 ' + f1(x.t) + '秒　ダメージ ' + f1(x.lossPct) + '%　撃った ' + f1(x.fired) + '回　当たった ' + f1(100 * x.hitRate) + '%　1回で ' + x.perHit.toFixed(2) + '体'); }
+  }
+  save('enemyatk', { n: N, names: NAMES, out });
+}
+
 const what = process.argv[2];
-const run = { choose, hp, goals, teppeki, tepuse, wall }[what];
-if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall'); process.exit(1); }
+const run = { choose, hp, goals, teppeki, tepuse, wall, wallcap, enemyatk }[what];
+if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall | wallcap | enemyatk'); process.exit(1); }
 run().catch((e) => { console.error(e); process.exit(1); });

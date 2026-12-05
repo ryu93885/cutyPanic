@@ -276,6 +276,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 .fbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .fbtns .btn { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; font-size: 0.82rem; }
 .fbtns .btn:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fthumb img, .fnone { display: inline-flex; width: 44px; height: 44px; border-radius: 8px; }
+.fthumb img { object-fit: contain; background: repeating-conic-gradient(#E9ECF2 0 25%, #FFFFFF 0 50%) 0 0 / 12px 12px; }
+.fnone { align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: var(--ink-soft); border: 1.5px dashed #C9CFDA; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Skills (V-9) */
@@ -533,6 +536,27 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
           <div class="files" id="files"></div>
           <p class="note" id="fmsg" role="status" aria-live="polite"></p>
         </details>
+      </fieldset>
+      <fieldset>
+        <legend>描いた絵を試す（敵とぷに。U-37）</legend>
+        <p class="note">型紙（リポジトリの <code>art/templates/</code>。決まりは <code>docs/art_format.md</code>）のとおりに描いた絵を読み込むと、盤面の敵とぷにが、その絵になります。1024×1024 の PNG で、背景は透明にしてください。真ん中の「体の円」（直径800）が、当たりの円になります。「すべての敵」「すべてのぷに」の絵は、1つずつ読み込んでいない敵とぷにに使います。読み込んだ絵は、このブラウザの中だけに保存し、どこにも送りません。</p>
+        <details class="box">
+          <summary>敵の絵を読み込む</summary>
+          <div class="files" id="files-enemy"></div>
+        </details>
+        <details class="box">
+          <summary>ぷにの絵を読み込む</summary>
+          <div class="files" id="files-puni"></div>
+        </details>
+        <p class="note" id="fmsg2" role="status" aria-live="polite"></p>
+        <p class="note">玉の外にいるぷにの属性の見せ方（絵のとき）</p>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="artel" id="artel-tint" value="tint">うっすら染める</label>
+          <label class="pill"><input type="radio" name="artel" id="artel-ring" value="ring">色の輪</label>
+          <label class="pill"><input type="radio" name="artel" id="artel-mark" value="mark">印だけ</label>
+        </div>
+        <p class="note">白いまるのぷには、体を属性の色でうっすら染めています（D-46）。絵でも分かりやすい見せ方を選んでください（U-37）。どれでも、右上に属性の印が付きます。玉の中のぷには、属性がないので、絵をそのまま小さく出します。</p>
+        <label class="check"><input type="checkbox" id="opt-arthit">当たりの円を出す（絵と当たりの円のずれを確かめる）</label>
       </fieldset>
       <fieldset>
         <legend>得意な属性（D-52）</legend>
@@ -1206,9 +1230,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const elMap = (m) => { const o = favs(); if (m && typeof m === 'object') for (const d of PUNI_DEFS) if (own(EL, m[d.no])) o[d.no] = m[d.no]; return o; };
   const NUM_SCALE = { small: 1, large: 1.6, xlarge: 2.2 };   // ダメージの数字の大きさ（設定。D-90）。第4版のはじめは small と同じ
   // lineup と win は、練習の盤面の敵（V-8）。attrs は確定した属性、pending は付け替えを試している属性（確定する前）
+  const ART_EL_MODES = ['tint', 'ring', 'mark'];   // 絵のぷにの属性の見せ方（U-37）
   const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', wallAlly: 'all', wallCap: 'data', enemyAtk: 'data', eventText: true, capNum: true, numSize: 'large', affNum: true, ver: 4,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
-    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'mark', skillPlans: {}, moveRate: 'normal' };
+    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'mark', artEl: 'tint', artHit: false, skillPlans: {}, moveRate: 'normal' };
   const STORE_KEY = 'cutypanic-play-v1';   // 第3版から、保存の名前を変えた（第2版の設定は引き継がない）
   // 玉ごとの、使うスキルの指定（V-9。D-55、D-64）。キーは「チームの形:玉」（例 'e:G'）。order：使う順番、off：使わないぷに、
   // wait：コンボスキルが使えるようになるまで1体のスキルを使わない（第2版では、はじめはオフ。D-59）、mode：'ready' 溜まったものから（上ほど先）／'turn' 上から順番に1つずつ
@@ -1315,6 +1340,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (typeof x.tempo === 'boolean') o.tempo = x.tempo;
     if (Array.isArray(x.skills)) { const sk = x.skills.filter((id) => own(ENEMY_SKILLS, id)).slice(0, 4); if (sk.length) o.skills = sk; }
     o.el = own(EL, x.el) ? x.el : null;
+    if (own(ENEMY_DATA, x.eid)) o.eid = x.eid;   // どの敵のデータから作ったか（描いた絵を、敵ごとに出すため）
     return o;
   }
   const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
@@ -1385,6 +1411,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (STAGES.some((g) => g.id === s.stage)) o.stage = s.stage;
     if (typeof s.showFav === 'boolean') o.showFav = s.showFav;
     if (s.markMode === 'mark' || s.markMode === 'art') o.markMode = s.markMode;
+    if (ART_EL_MODES.includes(s.artEl)) o.artEl = s.artEl;
+    if (typeof s.artHit === 'boolean') o.artHit = s.artHit;
     o.skillPlans = sanitizePlans(s.skillPlans);
     if (own(MOVE_STEPS, s.moveRate)) o.moveRate = s.moveRate;
     if (!hasBoss(o.lineup)) o.win = 'all';
@@ -3391,7 +3419,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.beginPath(); ctx.ellipse(cx, cy, b.r * 1.08, b.r * 0.96, 0, 0, TAU); ctx.fill();
   }
   function applySquash(ang, s) { if (!s) return; ctx.rotate(ang); ctx.scale(1 - s, 1 + s * 0.7); ctx.rotate(-ang); }
-  function drawPuni(x, y, r, bare, tint, label) {
+  function drawPuni(x, y, r, bare, tint, label, p, el) {
+    const art = p ? puniArtOf(p) : null;
+    if (art) { drawPuniArt(x, y, r, bare, art, el); return; }
     const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.12, x, y, r);
     g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.62, tint.light); g.addColorStop(1, tint.mid);
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
@@ -3420,7 +3450,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         ctx.save();
         ctx.translate(px * r + jx * (1 + i * 0.3), py * r + jy * (1 + i * 0.3));
         applySquash(u.sqA, u.sq * 1.1);
-        drawPuni(0, 0, PUNI_SIZES[p.size].r * 0.78, false, ELTINT.w, String(p.no));   // 玉の中では属性がないので白（D-41、D-46）
+        drawPuni(0, 0, PUNI_SIZES[p.size].r * 0.78, false, ELTINT.w, String(p.no), p, null);   // 玉の中では属性がないので白（D-41、D-46）
         innerGauge(p, PUNI_SIZES[p.size].r * 0.78);
         ctx.restore();
       });
@@ -3533,7 +3563,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.save();
     applySquash(u.sqA, u.cap ? u.sq * 0.45 : u.sq);
     if (u.cap) drawCapsule(u);
-    else drawPuni(0, 0, r, true, ELTINT[u.el || 'w'], u.punis.map((p) => p.no).join('+'));
+    else drawPuni(0, 0, r, true, ELTINT[u.el || 'w'], u.punis.map((p) => p.no).join('+'), u.punis[0], u.el);
     ctx.restore();
     if (!u.cap && u.el) drawElBadge(u.el, r * 0.72, -r * 0.72, Math.max(12, r * 0.6));   // 属性の印（右上。D-46）
     if (u.cap) {
@@ -3660,21 +3690,25 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       if (e.tempoPhase === 'crouch') { ctx.translate(0, r * 0.1); ctx.scale(1.16, 0.84); }
       else if (e.tempoPhase === 'burst') { const a = Math.atan2(e.vy, e.vx); ctx.rotate(a); ctx.scale(1.12, 0.9); ctx.rotate(-a); }
     }
-    ctx.beginPath();
-    const N = 26;
-    for (let i = 0; i <= N; i++) {
-      const a = (i / N) * TAU;
-      const wob = 1 + 0.045 * Math.sin(a * 3 + state.t * 3.2 + e.seed) + (e.boss ? 0.06 * Math.sin(a * 7 - state.t * 2) : 0);
-      const px = Math.cos(a) * r * wob, py = Math.sin(a) * r * wob;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const art = enemyArtOf(e);   // 描いた絵（docs/art_format.md）
+    if (art) drawEnemyArt(e, art);
+    else {
+      ctx.beginPath();
+      const N = 26;
+      for (let i = 0; i <= N; i++) {
+        const a = (i / N) * TAU;
+        const wob = 1 + 0.045 * Math.sin(a * 3 + state.t * 3.2 + e.seed) + (e.boss ? 0.06 * Math.sin(a * 7 - state.t * 2) : 0);
+        const px = Math.cos(a) * r * wob, py = Math.sin(a) * r * wob;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.05);
+      if (e.hitFlash > 0) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#B9B0E0'); }
+      else if (e.enraged) { g.addColorStop(0, '#C45C9C'); g.addColorStop(1, '#5A2260'); }
+      else if (e.boss) { g.addColorStop(0, '#6E5BB4'); g.addColorStop(1, '#2C2257'); }
+      else { g.addColorStop(0, '#7C6CC0'); g.addColorStop(1, '#3E3474'); }
+      ctx.fillStyle = g; ctx.fill();
     }
-    ctx.closePath();
-    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.05);
-    if (e.hitFlash > 0) { g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#B9B0E0'); }
-    else if (e.enraged) { g.addColorStop(0, '#C45C9C'); g.addColorStop(1, '#5A2260'); }
-    else if (e.boss) { g.addColorStop(0, '#6E5BB4'); g.addColorStop(1, '#2C2257'); }
-    else { g.addColorStop(0, '#7C6CC0'); g.addColorStop(1, '#3E3474'); }
-    ctx.fillStyle = g; ctx.fill();
     if (e.el) { ctx.lineWidth = 5; ctx.strokeStyle = EL[e.el].color; ctx.beginPath(); ctx.arc(0, 0, r * 1.06 + 6, 0, TAU); ctx.stroke(); }   // 属性の輪（体の色はそのまま。D-46）
     if (e.stopT > 0) {   // ストップ（V-9）：水色に包まれ、点線の輪
       ctx.beginPath(); ctx.arc(0, 0, r * 1.04, 0, TAU); ctx.fillStyle = 'rgba(150,215,255,0.5)'; ctx.fill();
@@ -3683,13 +3717,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
     const sp = Math.hypot(e.vx, e.vy) || 1;
     const lx = (e.vx / sp) * r * 0.07, ly = (e.vy / sp) * r * 0.07;
-    for (const s of [-1, 1]) {
+    if (!art) for (const s of [-1, 1]) {   // 目（描いた絵のときは、絵の目のまま）
       const ex = s * r * 0.3, ey = -r * 0.1;
       ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.17, r * 0.2, 0, 0, TAU); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.beginPath(); ctx.arc(ex + lx, ey + ly + r * 0.03, r * 0.085, 0, TAU); ctx.fillStyle = '#1B1533'; ctx.fill();
       ctx.beginPath(); ctx.moveTo(ex + s * r * 0.18, ey - r * 0.32); ctx.lineTo(ex - s * r * 0.16, ey - r * 0.2);
       ctx.lineWidth = r * 0.07; ctx.lineCap = 'round'; ctx.strokeStyle = '#1B1533'; ctx.stroke();
     }
+    if (settings.artHit) hitCircle(0, 0, r);
     ctx.restore();
     if (e.act === 'warp') return;   // 消えていく間は、HP などを出さない
     if (e.el) drawElBadge(e.el, e.x - r * 0.8, e.y - r * 0.62, clamp(r * 0.42, 16, 26));   // 属性の印（左上。右上は攻撃までの回数）
@@ -4184,6 +4219,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     $('opt-slowmo').checked = settings.slowmo;
     check('mark', settings.markMode);
     $('opt-showfav').checked = settings.showFav;
+    check('artel', settings.artEl);
+    $('opt-arthit').checked = settings.artHit;
     updateFiles();
   }
   const takenOf = () => state.enemies.reduce((x, e) => x + e.dmgDone, 0);   // 敵の攻撃で受けたダメージの合計
@@ -4505,6 +4542,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       const t = ev.target;
       if (t.type === 'file') return;   // 絵の読み込みは、files で扱う
       if (t.name === 'mark') { settings.markMode = t.value === 'art' ? 'art' : 'mark'; saveSettings(); refreshElemUI(); return; }
+      if (t.name === 'artel') { settings.artEl = ART_EL_MODES.includes(t.value) ? t.value : 'tint'; saveSettings(); return; }
+      if (t.id === 'opt-arthit') { settings.artHit = t.checked; saveSettings(); return; }
       if (t.name === 'freq') settings.freq = t.value;
       else if (t.name === 'move') settings.moveRate = own(MOVE_STEPS, t.value) ? t.value : 'normal';
       else if (t.name === 'restore') settings.restore = t.value === 'count' ? 'count' : Number(t.value);
@@ -4571,11 +4610,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (started) return;
     started = true;
     loadArt();
+    loadBodyArt();
     refreshBadges();
     buildTables();
     buildEnemyForm();
     buildTeamForm();
     buildFiles();
+    buildBodyFiles('enemy');
+    buildBodyFiles('puni');
     wireEvents();
     selectOp(currentOp);
     applySettings();
@@ -4776,6 +4818,140 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         say(EL[k].name + 'の絵を読み込みました。盤面の印も、この絵になります。' + (kept ? '' : 'このブラウザには保存できなかったので、ページを開き直すと消えます。'));
       };
       img.src = src;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  // ---- 描いた絵（敵とぷに）を読み込んで試す（docs/art_format.md。U-37）。このブラウザの中だけに保存する ----
+  // 型紙は 1024×1024 で、真ん中の直径800の円が、当たりの円（ゲームの半径 r）になる。なので、絵は一辺 2.56r の正方形に描く
+  const ART_SCALE = 1024 / 400;
+  const BODY_ART_SIDE = 320;   // 保存する大きさ（ボスを大きな画面で出しても足りる大きさ）
+  const BODY_ART_KEY = { enemy: 'cutypanic-proto-v9-art-enemy', puni: 'cutypanic-proto-v9-art-puni' };
+  const bodyArt = { enemy: {}, puni: {} };   // 種類ごとに { ID または '*'（すべて）: 絵 }
+  const bodyImg = new Map();                 // 絵 → { img, ok, tint }
+  function artImage(url) {
+    if (!url) return null;
+    let rec = bodyImg.get(url);
+    if (!rec) {
+      rec = { img: new Image(), ok: false, tint: {} };
+      rec.img.onload = () => { rec.ok = true; };
+      rec.img.src = url;
+      bodyImg.set(url, rec);
+    }
+    return rec.ok ? rec : null;
+  }
+  const enemyArtOf = (e) => artImage(bodyArt.enemy[e.slot && e.slot.eid] || bodyArt.enemy['*']);
+  const puniArtOf = (p) => { const d = PUNI_DEFS.find((x) => x.no === p.no); return artImage((d && bodyArt.puni[d.pid]) || bodyArt.puni['*']); };
+  // 属性の色をうっすら重ねた絵（白い所が、属性の色のうすい色になる。線の色はほとんど変わらない）。属性ごとに1回だけ作る
+  function tintedArt(rec, el) {
+    if (rec.tint[el]) return rec.tint[el];
+    let out = rec.img;
+    try {
+      const S = BODY_ART_SIDE, c = document.createElement('canvas');
+      c.width = S; c.height = S;
+      const g = c.getContext('2d');
+      g.drawImage(rec.img, 0, 0, S, S);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = ELTINT[el].light; g.fillRect(0, 0, S, S);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(rec.img, 0, 0, S, S);   // 絵の形で切り抜く
+      out = c;
+    } catch (_) { /* 作れないときは、そのままの絵 */ }
+    rec.tint[el] = out;
+    return out;
+  }
+  function hitCircle(x, y, r) {   // 当たりの円（設定の「当たりの円を出す」）
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#2F80ED';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  function drawPuniArt(x, y, r, bare, art, el) {
+    const S = r * ART_SCALE, mode = bare && own(EL, el) ? settings.artEl : 'none';
+    ctx.drawImage(mode === 'tint' ? tintedArt(art, el) : art.img, x - S / 2, y - S / 2, S, S);
+    if (mode === 'ring') { ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, TAU); ctx.lineWidth = 5; ctx.strokeStyle = EL[el].color; ctx.stroke(); }
+    if (settings.artHit) hitCircle(x, y, r);
+  }
+  function drawEnemyArt(e, art) {
+    const r = e.r, S = r * ART_SCALE;
+    const w = reduceMotion ? 0 : 0.022 * Math.sin(state.t * 3.2 + e.seed) + (e.boss ? 0.015 * Math.sin(state.t * 2 + e.seed) : 0);
+    if (e.enraged) { ctx.beginPath(); ctx.arc(0, 0, r * 1.14, 0, TAU); ctx.fillStyle = 'rgba(196,92,156,0.38)'; ctx.fill(); }   // 怒っている間は、赤紫に光る
+    ctx.save();
+    ctx.scale(1 + w, 1 - w);   // ぷるぷる揺れる
+    ctx.drawImage(art.img, -S / 2, -S / 2, S, S);
+    if (e.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(art.img, -S / 2, -S / 2, S, S); }   // 当たったときは、白っぽく光る
+    ctx.restore();
+  }
+  const artIds = (kind) => (kind === 'enemy' ? CONTENT.enemies.map((e) => e.id) : PUNI_DEFS.map((d) => d.pid));
+  function loadBodyArt() {
+    for (const kind of ['enemy', 'puni']) {
+      try {
+        const d = JSON.parse(localStorage.getItem(BODY_ART_KEY[kind]) || 'null');
+        if (d && typeof d === 'object') for (const id of ['*'].concat(artIds(kind))) if (typeof d[id] === 'string' && DATA_URL.test(d[id])) bodyArt[kind][id] = d[id];
+      } catch (_) { /* 保存がない、または使えない */ }
+    }
+  }
+  function storeBodyArt(kind) { try { localStorage.setItem(BODY_ART_KEY[kind], JSON.stringify(bodyArt[kind])); return true; } catch (_) { return false; } }
+  const say2 = (t) => { $('fmsg2').textContent = t; };
+  const artRows = (kind) => [{ id: '*', name: kind === 'enemy' ? 'すべての敵' : 'すべてのぷに', sub: '1つずつ読み込んでいないもの' }].concat(kind === 'enemy'
+    ? CONTENT.enemies.map((e) => ({ id: e.id, name: e.name, sub: e.id + '・' + BODY_LABEL[e.body] }))
+    : PUNI_DEFS.map((d) => ({ id: d.pid, name: d.name, sub: d.pid + '・大きさ ' + PUNI_SIZES[d.size].label })));
+  function buildBodyFiles(kind) {
+    const box = $('files-' + kind), rows = artRows(kind);
+    box.innerHTML = rows.map((x, i) => '<div class="frow"><span class="fthumb" data-bpic="' + i + '"></span><div><p class="fname">' + x.name + '<small>' + x.sub + '</small><small data-bs="' + i + '"></small></p><div class="fbtns">'
+      + '<label class="btn">絵を読み込む<input class="vh" type="file" accept="image/png,image/webp,image/svg+xml,image/gif,image/jpeg" data-bi="' + i + '" aria-label="' + x.name + 'の絵を読み込む"></label>'
+      + '<button type="button" class="btn" data-breset="' + i + '" aria-label="' + x.name + 'の絵を消す">消す</button></div></div></div>').join('');
+    box.addEventListener('change', (ev) => {
+      const inp = ev.target;
+      if (!inp.matches('input[type=file]')) return;
+      const file = inp.files && inp.files[0], x = rows[+inp.dataset.bi];
+      inp.value = '';
+      if (x) loadBodyFile(kind, x, file);
+    });
+    box.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-breset]'), x = b && rows[+b.dataset.breset];
+      if (!x || !bodyArt[kind][x.id]) return;
+      delete bodyArt[kind][x.id];
+      storeBodyArt(kind);
+      updateBodyFiles(kind);
+      say2(x.name + 'の絵を消しました。');
+      const inp = box.querySelector('input[data-bi="' + b.dataset.breset + '"]');
+      if (inp) inp.focus();
+    });
+    updateBodyFiles(kind);
+  }
+  function updateBodyFiles(kind) {
+    const box = $('files-' + kind);
+    if (!box || !box.firstChild) return;
+    artRows(kind).forEach((x, i) => {
+      const url = bodyArt[kind][x.id];
+      box.querySelector('[data-bpic="' + i + '"]').innerHTML = url ? '<img alt="" src="' + url + '">' : '<span class="fnone">なし</span>';
+      box.querySelector('[data-bs="' + i + '"]').textContent = url ? '読み込んだ絵' : '';
+      box.querySelector('[data-breset="' + i + '"]').hidden = !url;
+    });
+  }
+  function loadBodyFile(kind, x, file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)) { say2('絵のファイル（PNG、JPEG、WebP、GIF、SVG）を選んでください。'); return; }
+    if (file.size > MAX_BYTES) { say2('ファイルが大きすぎます。5MB までの絵にしてください。'); return; }
+    const rd = new FileReader();
+    rd.onerror = () => say2('絵を読み込めませんでした。');
+    rd.onload = () => {
+      const img = new Image();
+      img.onerror = () => say2('絵を読み込めませんでした。ファイルが壊れていないか確かめてください。');
+      img.onload = () => {
+        let url = '';
+        try {   // 正方形（BODY_ART_SIDE）にそろえる。正方形でない絵は、真ん中に置いて、まわりを透明にする
+          const S = BODY_ART_SIDE, c = document.createElement('canvas');
+          c.width = S; c.height = S;
+          const w = img.naturalWidth || S, h = img.naturalHeight || S, k = S / Math.max(w, h);
+          c.getContext('2d').drawImage(img, (S - w * k) / 2, (S - h * k) / 2, w * k, h * k);
+          url = c.toDataURL('image/png');
+        } catch (_) { url = ''; }
+        if (!DATA_URL.test(url)) { say2('絵を読み込めませんでした。'); return; }
+        bodyArt[kind][x.id] = url;
+        const kept = storeBodyArt(kind);
+        updateBodyFiles(kind);
+        const sq = img.naturalWidth && img.naturalHeight && img.naturalWidth !== img.naturalHeight ? '正方形ではなかったので、真ん中に置きました。' : '';
+        say2(x.name + 'の絵を読み込みました。盤面で確かめてください。' + sq + (kept ? '' : 'このブラウザには保存できなかったので、ページを開き直すと消えます。'));
+      };
+      img.src = String(rd.result);
     };
     rd.readAsDataURL(file);
   }

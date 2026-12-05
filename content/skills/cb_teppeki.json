@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "cb_teppeki",
   "status": "test",
   "name": "てっぺき",
   "kind": "まもり",
   "combo": { "members": ["p004", "p005"], "count": 2 },
   "use": "now",
-  "effect": "teppeki",
-  "params": { "hits": 5, "mul": 0.25 },
-  "desc": "次に受ける敵の攻撃{hits}回を、{mul%}のダメージにする"
+  "effects": [
+    { "part": "shield", "hits": 6, "mul": 0.25 }
+  ]
 }

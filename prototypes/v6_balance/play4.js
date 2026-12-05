@@ -8,12 +8,14 @@
 //   node play4.js goals    … 第4版のデータのままと、第3版の形とで、4つの目標を測る（約2万戦）
 //   node play4.js teppeki  … てっぺき（鉄の玉のコンボスキル）の数値を比べる（目標②が30.3%と、わずかに超えたため。U-18 の残り。約1万戦）
 //   node play4.js tepuse   … 鉄の玉（てっぺきの2体が入る。チームの形 a、b）で「コンボスキルを待つ」を選んだとき、てっぺきが使われる回数（約1千2百戦）
+//   node play4.js wall     … かべづくりの壁と味方の3つの形（設定の「かべづくりの壁と、味方」。D-95）と、壁ができないときを比べる（6千戦）
+// goals の now は、今のデータ（第5版：てっぺき6回、かべは味方も跳ね返す）。teppeki は、第4版のデータ（てっぺき5回）で測ったときのもの（D-93 を決めるため）
 //   N=20 node play4.js …   … 対戦の数を減らして早く回す（ためし用）
 // 結果は results/play4_<名前>.json に書く
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { openBench, PLAY } = require('./bench');
+const { openBench, contentSkills, PLAY } = require('./bench');
 const { summarize, mean } = require('./stats');
 
 const STAGES = ['s001', 's002', 's003'];
@@ -121,14 +123,13 @@ async function hp() {
 }
 
 // ---- goals：4つの目標（測り方は play3.js と同じ） ----
-const ORIG = { 1: { id: 'heal', name: 'かいふく', kind: 'まもり', turn: 30 }, 2: { id: 'power', name: 'パワーアップ', kind: 'こうげき', turn: 25 }, 3: { id: 'stop', name: 'ストップ', kind: 'じゃま', turn: 28 },
-  5: { id: 'spike', name: 'トゲトゲ', kind: 'こうげき', turn: 20 }, 6: { id: 'shock', name: 'しょうげき', kind: 'こうげき', turn: 22 } };
+const ORIG = contentSkills();   // ぷにの番号ごとの、データのスキル（ぷに1のスキルを入れ替えて、ほかのスキルの効き目を測る）
 const PLAN = (order, off, wait) => ({ order, off, wait, mode: 'ready', v: 2 });
 const TT = { id: 't', name: 'てっぺき用（ガラス玉に3,4,5）', caps: { G: [3, 4, 5] }, bare: [1, 2, 7] };   // ぷにの番号（play3.js と同じ）
 const SK = [['heal', 'ball-1', 'none-c'], ['power', 'ball-2', 'none-c'], ['stop', 'ball-3', 'none-c'], ['spike', 'ball-5', 'none-c'], ['shock', 'ball-6', 'none-c'], ['parade', 'parade', 'none-c'], ['teppeki', 'teppeki', 'none-t']];
 async function goals() {
   const N = +(process.env.N || 100);
-  const V = { v4: { settings: {}, params: {} }, T3, 'v4@2': { settings: {}, params: {}, every: 2 }, 'T3@2': { ...T3, every: 2 } };
+  const V = { now: { settings: {}, params: {} }, T3, 'now@2': { settings: {}, params: {}, every: 2 }, 'T3@2': { ...T3, every: 2 } };
   const specs = [];
   for (const [v, x] of Object.entries(V)) {
     const base = { ...BASE, params: x.params, settings: x.settings, every: x.every || 1.2 };
@@ -144,7 +145,7 @@ async function goals() {
     for (const stage of STAGES) for (const comp of ['c', 'd']) for (const a of ['fav', 'ob', 'mm', 'tn']) for (const seed of seeds(N))
       specs.push(deep({ ...base, stage, comp, seed, attrs: a === 'fav' ? undefined : all(a) }, { _k: 'aff|' + v + '|' + stage + '|' + comp + '|' + a }));
   }
-  console.log('第4版と第3版の形で、4つの目標を測る');
+  console.log('今のデータ（now）と、第3版の形（T3）で、4つの目標を測る');
   const g = await runAll(specs);
   const data = Object.fromEntries([...g].map(([k, rs]) => [k, summarize(rs)]));
   const out = {};
@@ -181,7 +182,7 @@ async function goals() {
 // ---- teppeki：てっぺきの数値を比べる（目標②。ほかの6つのスキルの効き目は、goals の結果を使う） ----
 async function teppeki() {
   const N = +(process.env.N || 100);
-  const goal = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'play4_goals.json'), 'utf8')).out.v4.goal2.score;
+  const gl = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'play4_goals.json'), 'utf8')).out, goal = (gl.now || gl.v4).goal2.score;
   const V = { now: {}, hits6: { consts: { SHIELD_HITS: 6 } }, hits7: { consts: { SHIELD_HITS: 7 } }, mul20: { consts: { SHIELD_MUL: 0.2 } }, combo1: { objs: { COMBOS: [{}, { count: 1 }] } } };
   const NAMES = { now: '今（次の5回を4分の1、後の段2回）', hits6: '守る回数 5 → 6回', hits7: '守る回数 5 → 7回', mul20: '受けるダメージ 4分の1 → 5分の1', combo1: '後の段 2 → 1回' };
   const specs = [];
@@ -233,7 +234,39 @@ async function tepuse() {
   save('tepuse', { n: N, names: NAMES, out });
 }
 
+// ---- wall：かべづくりの壁と味方の3つの形を比べる（設定の「かべづくりの壁と、味方」。D-95） ----
+// all：味方も跳ね返す（作ったユニットも、離れたら当たる。第5版の初め）。others：作ったぷにのユニットは、自分の壁をいつでも通れる。off：敵だけ（第4版まで）
+// かべづくりを持つぷに4は、どのチームの形にもいる（形 a、b は鉄の玉、c、d は玉の外、e はガラス玉）。自動の操作は、溜まったらすぐ使う
+async function wall() {
+  const N = +(process.env.N || 100);
+  // none は、かべづくりを使っても壁ができないようにしたもの（壁を作る秒数を0にする）。かべづくりが、どれだけ役に立っているかを見るため
+  const W = { none: { settings: {}, params: { consts: { WALL_TIME: 0 } } }, off: { settings: { wallAlly: 'off' } }, others: { settings: { wallAlly: 'others' } }, all: { settings: { wallAlly: 'all' } } };
+  const NAMES = { none: '壁ができない（比べるため）', off: '敵だけ（第4版まで）', others: '作ったぷには通れる', all: '味方も跳ね返す（第5版。D-95）' };
+  const specs = [];
+  for (const [v, x] of Object.entries(W)) for (const stage of STAGES) for (const comp of COMPS) for (const seed of seeds(N))
+    specs.push(deep({ ...BASE, params: x.params || {}, settings: x.settings, every: 1.2, stage, comp, seed }, { _k: 'forms|' + v + '|' + stage + '|' + comp }));
+  console.log('かべづくりの壁と味方の3つの形と、壁ができないときを比べる（ステージ1〜3、チームの形 a〜e）');
+  const g = await runAll(specs);
+  const out = {};
+  for (const v of Object.keys(W)) {
+    const o = forms(g, 'forms|' + v, STAGES);
+    const rows = STAGES.flatMap((st) => COMPS.flatMap((c) => g.get('forms|' + v + '|' + st + '|' + c)));
+    const per = (f) => mean(rows.map(f));
+    o.walls = per((r) => r.per['かべづくり'] || 0);
+    o.enemyBlocks = per((r) => r.wallBlocks);
+    o.allyHits = per((r) => r.allyWallHits);
+    o.tAll = per((r) => r.t);
+    o.lossPct = per((r) => (100 * r.lossRaw) / r.teamMax);
+    o.byComp = Object.fromEntries(COMPS.map((c) => { const rs = STAGES.flatMap((st) => g.get('forms|' + v + '|' + st + '|' + c)); return [c, { t: mean(rs.map((r) => r.t)), allyHits: mean(rs.map((r) => r.allyWallHits)), walls: mean(rs.map((r) => r.per['かべづくり'] || 0)) }]; }));
+    out[v] = o;
+    console.log(NAMES[v].padEnd(18) + '　1回の戦闘で　かべづくり ' + o.walls.toFixed(2) + '回　壁で止めた敵 ' + o.enemyBlocks.toFixed(2) + '回　壁に当たった味方 ' + o.allyHits.toFixed(2) + '回'
+      + '　時間 ' + f1(o.tAll) + '秒　受けたダメージ ' + f1(o.lossPct) + '%　① ' + f1(o.maxT) + '%・' + f1(o.maxL) + '%');
+    console.log('  ' + COMPS.map((c) => c + ' ' + f1(o.byComp[c].t) + '秒・味方 ' + o.byComp[c].allyHits.toFixed(2) + '回').join('　'));
+  }
+  save('wall', { n: N, variants: W, names: NAMES, out });
+}
+
 const what = process.argv[2];
-const run = { choose, hp, goals, teppeki, tepuse }[what];
-if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse'); process.exit(1); }
+const run = { choose, hp, goals, teppeki, tepuse, wall }[what];
+if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall'); process.exit(1); }
 run().catch((e) => { console.error(e); process.exit(1); });

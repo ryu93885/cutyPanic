@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sk_shock",
   "status": "test",
   "name": "しょうげき",
   "kind": "こうげき",
   "turn": 22,
   "use": "now",
-  "effect": "shock",
-  "params": { "r": 190, "base": 600000, "per": 250000 },
-  "desc": "まわり（半径{r}）の敵に、ダメージ（{base}＋{per}×中のぷにの数）を与えて、はじき飛ばす"
+  "effects": [
+    { "part": "burst", "r": 190, "base": 600000, "per": 250000 }
+  ]
 }

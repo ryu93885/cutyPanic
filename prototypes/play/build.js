@@ -6,21 +6,23 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { readContent, check } = require('./check.js');
+const { readContent, check, normalizeSkill } = require('./check.js');
 
 const PAGE = path.join(__dirname, 'index.html');
 const OPEN = '<script id="cuty-content" type="application/json">';
 const CLOSE = '</script>';
 
 // ページに入れる形：きまりは種類ごとに1つ、それ以外は一覧。顔ぶれは order の順、ほかは ID の順
+// スキルは、省いた数値を部品の初めの値で埋め、説明の文を部品から作って入れる（D-96。check.js の normalizeSkill）
 function bundle(by) {
   const list = (dir) => [...by[dir].values()].map((x) => x.obj).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const rule = (id) => by.rules.get(id).obj;
+  const parts = rule('skill_parts').parts;
   const b = {
     format: 1,
-    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies') },
+    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies'), skillParts: rule('skill_parts') },
     punis: list('punis'),
-    skills: list('skills'),
+    skills: list('skills').map((x) => normalizeSkill(x, parts)),
     materials: list('materials'),
     capsules: list('capsules'),
     teams: list('teams'),

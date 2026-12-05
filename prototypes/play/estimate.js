@@ -3,7 +3,7 @@
 //   node estimate.js s001 s003   … 選んだステージだけ
 //   N=100 node estimate.js       … 1つの条件あたりの対戦の数（多いほど正確で、時間がかかる）
 //   PARAMS='{"objs":{"MATERIALS":{"glass":{"ret":6}}}}' node estimate.js   … 数値を一時的に変えて見積もる（この例は、ガラス玉から飛び出したぷにが戻るまでを6回に。データは変えない。書き方は bench.js の params）
-//   SETTINGS='{"popReturn":"time"}' node estimate.js   … 「設定」を変えて見積もる（この例は、第3版と同じく3秒で戻る形。popReturn：count、time、off。restore：count、3、6、0）
+//   SETTINGS='{"popReturn":"time"}' node estimate.js   … 「設定」を変えて見積もる（この例は、第3版と同じく3秒で戻る形。popReturn：count、time、off。restore：count、3、6、0。wallAlly（かべづくりの壁と、味方）：all、others、off）
 //   FREQ=off node estimate.js    … 中身の変化を変えて見積もる（off、low、normal、high。ふつうは、ページの初めの設定のまま）
 // 先に node build.js で、データをページに入れておく。自動の対戦は ../v6_balance/bench.js を使う（Playwright が要る。v6_balance で npm install）
 'use strict';

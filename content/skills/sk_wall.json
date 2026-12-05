@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sk_wall",
   "status": "test",
   "name": "かべづくり",
   "kind": "じゃま",
   "turn": 22,
   "use": "now",
-  "effect": "wall",
-  "params": { "time": 8, "life": 10 },
-  "desc": "{time}秒間、通った道に壁を作る。壁は{life}秒残る。敵は通れず、味方は通れる"
+  "effects": [
+    { "part": "wall", "time": 8, "life": 10, "ally": true }
+  ]
 }

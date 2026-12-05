@@ -142,19 +142,31 @@ function installRunner() {
   }
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   // スキルの使い方（use）。only：このボタン（slot の id。'G'、'P4' など）だけ使う。
-  // smart：人に近い使い方。まわりに効くスキル（ストップ、しょうげき、ぷにパレード）は、届く敵がいるときに使う（6秒待っても届かなければ使う）。
-  //   かいふくは、HP が最大の75%以下のときに使う。てっぺきは、どれかの敵の攻撃まであと6回以下のときに使う。ほかは、溜まったらすぐ使う
+  // smart：人に近い使い方。スキルの効果の部品で決める（D-96）。まわりに効く部品（ストップ、しょうげき波）は、届く敵がいるときに使う
+  //   （6秒待っても届かなければ使う）。かいふくは、HP が最大の75%以下のときに使う。守り（てっぺき）は、どれかの敵の攻撃まであと6回以下の
+  //   ときに使う。ほかは、溜まったらすぐ使う。部品をいくつか持つスキルは、heal → stop → burst → shield の順で、初めに見つかった部品で決める
+  const WHEN = ['heal', 'stop', 'burst', 'shield'];
   function skillPolicy(use) {
     const since = new Map();
     return (st, a, slot) => {
       if (use.only && slot.id !== use.only) return false;
       if (!use.smart || a.off || !a.ready) return true;
-      const id = a.kind === 'combo' ? a.combo.id : V.objs.SKILLS[a.p.no].id, u = a.u;
+      const sk = a.kind === 'combo' ? a.combo : V.objs.SKILLS[a.p.no], u = a.u;
+      const id = sk.sid || sk.id;
       if (!since.has(slot.id) || since.get(slot.id).id !== id) since.set(slot.id, { id, t: st.t });
       const waited = st.t - since.get(slot.id).t;
       const near = (R) => st.enemies.some((e) => e.alive && Math.hypot(e.x - u.x, e.y - u.y) - e.r <= R);
       let ok = true;
-      if (id === 'heal') ok = st.teamHp <= st.teamMax * 0.75;
+      if (sk.effects) {   // スキルのデータベース（D-96。試し遊びのページの第5版から）
+        const fx = WHEN.map((w) => sk.effects.find((x) => x.part === w)).find(Boolean);
+        if (!fx) ok = true;
+        else if (fx.part === 'heal') ok = st.teamHp <= st.teamMax * 0.75;
+        else if (fx.part === 'stop') ok = near(fx.r) || waited > 6;
+        else if (fx.part === 'burst') ok = near(fx.r + u.r) || waited > 6;
+        else if (fx.part === 'shield') ok = st.enemies.some((e) => e.alive && e.countdown <= 6);
+      }
+      // 前の書き方（V-9 第2版。スキルの id が効果の名前）
+      else if (id === 'heal') ok = st.teamHp <= st.teamMax * 0.75;
       else if (id === 'stop') ok = near(V.get('STOP_R')) || waited > 6;
       else if (id === 'shock') ok = near(V.get('SHOCK_R') + u.r) || waited > 6;
       else if (id === 'parade') ok = near(V.get('PARADE_R') + u.r) || waited > 6;
@@ -210,7 +222,7 @@ function installRunner() {
       downAt: downAt === null ? null : +downAt.toFixed(1),
       count: r.count, moveTurns: r.moveTurns, attacks: r.attacks, ops: r.ops, uses: r.skillUses, per,
       firstUse: firstUse === null ? null : +firstUse.toFixed(1), firstReady: firstReady === null ? null : +firstReady.toFixed(1),
-      healed: r.healed, blocked: r.blocked, wallBlocks: r.wallBlocks, events: r.events,
+      healed: r.healed, blocked: r.blocked, wallBlocks: r.wallBlocks, allyWallHits: r.allyWallHits || 0, events: r.events,
       give: { up: r.aff.give.up, even: r.aff.give.even, down: r.aff.give.down }, take: { up: r.aff.take.up, even: r.aff.take.even, down: r.aff.take.down },
       enemyHp: sum(st.enemies.map((e) => Math.max(0, e.hp))), enemyHpMax: sum(st.enemies.map((e) => e.hpMax)), H: P.H,
       diag: st.diag,   // 調べもの用（o.patch で state.diag に書いたもの。ふつうはない）
@@ -268,4 +280,20 @@ async function openBench(opts) {
   return { run, close, workers };
 }
 
-module.exports = { openBench, patchSource, prepare, wrapPage, TUNABLE, ADDED, OBJS, FIELD_H, SRC, PLAY };
+// データ（content/）のスキルを、試し遊びのページの SKILLS と同じ形で、ぷにの番号ごとに返す（D-96）。
+// ぷにのスキルを別のスキルに入れ替えて測るときに使う（例 params.objs = { SKILLS: { 1: contentSkills()[2] } } で、ぷに1がパワーアップを持つ）
+function contentSkills() {
+  const { readContent, normalizeSkill } = require('../play/check.js');
+  const files = readContent();
+  const get = (dir) => files.filter((f) => f.dir === dir && f.obj).map((f) => f.obj);
+  const parts = get('rules').find((r) => r.id === 'skill_parts').parts;
+  const byId = Object.fromEntries(get('skills').map((x) => [x.id, normalizeSkill(x, parts)]));
+  const out = {};
+  for (const d of get('punis')) {
+    const x = byId[d.skill];
+    out[Number(String(d.id).slice(1))] = { id: x.id, sid: x.id, name: x.name, kind: x.kind, use: x.use, effects: x.effects, desc: x.desc, turn: x.turn };
+  }
+  return out;
+}
+
+module.exports = { openBench, patchSource, prepare, wrapPage, contentSkills, TUNABLE, ADDED, OBJS, FIELD_H, SRC, PLAY };

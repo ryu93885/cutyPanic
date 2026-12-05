@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sk_stop",
   "status": "test",
   "name": "ストップ",
   "kind": "じゃま",
   "turn": 28,
   "use": "now",
-  "effect": "stop",
-  "params": { "r": 280, "time": 4, "hold": true },
-  "desc": "まわり（半径{r}）の敵の動きを、{time}秒止める。止まっている間は、敵の攻撃までの回数も減らない"
+  "effects": [
+    { "part": "stop", "r": 280, "time": 4, "hold": true }
+  ]
 }

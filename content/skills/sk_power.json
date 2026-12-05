@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sk_power",
   "status": "test",
   "name": "パワーアップ",
   "kind": "こうげき",
   "turn": 25,
   "use": "now",
-  "effect": "power",
-  "params": { "time": 10, "mul": 1.6 },
-  "desc": "{time}秒間、チーム全員の与えるダメージ（当てたときとスキル）が{mul}倍になる"
+  "effects": [
+    { "part": "power", "time": 10, "mul": 1.6 }
+  ]
 }

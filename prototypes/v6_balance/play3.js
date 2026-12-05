@@ -8,7 +8,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { openBench, PLAY } = require('./bench');
+const { openBench, contentSkills, PLAY } = require('./bench');
 const { summarize, mean } = require('./stats');
 
 const N = +(process.env.N || 100);
@@ -24,8 +24,7 @@ function deep(a, b) {
   return o;
 }
 // もとの7つのスキル（ぷに1〜7）。目標②では、形 c のガラス玉のぷに1に、1つずつ持たせて測る（run.js の skills と同じ）
-const ORIG = { 1: { id: 'heal', name: 'かいふく', kind: 'まもり', turn: 30 }, 2: { id: 'power', name: 'パワーアップ', kind: 'こうげき', turn: 25 }, 3: { id: 'stop', name: 'ストップ', kind: 'じゃま', turn: 28 },
-  4: { id: 'wall', name: 'かべづくり', kind: 'じゃま', turn: 22 }, 5: { id: 'spike', name: 'トゲトゲ', kind: 'こうげき', turn: 20 }, 6: { id: 'shock', name: 'しょうげき', kind: 'こうげき', turn: 22 }, 7: { id: 'again', name: 'もういちど', kind: 'うごき', turn: 18 } };
+const ORIG = contentSkills();   // ぷにの番号ごとの、データのスキル（ぷに1のスキルを入れ替えて、ほかのスキルの効き目を測る）
 const PLAN = (order, off, wait) => ({ order, off, wait, mode: 'ready', v: 2 });
 const T = { id: 't', name: 'てっぺき用（ガラス玉に3,4,5）', caps: { G: [3, 4, 5] }, bare: [1, 2, 7] };
 // 目標②で比べる7つ（かべづくりと、もういちどは、この測り方では効き目が出にくいので外す。report.js と同じ）

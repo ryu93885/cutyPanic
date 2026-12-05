@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sk_again",
   "status": "test",
   "name": "もういちど",
   "kind": "うごき",
   "turn": 18,
   "use": "now",
-  "effect": "again",
-  "params": { "time": 8 },
-  "desc": "{time}秒間、操作のあとの待ち時間がなくなる（続けて操作できる）"
+  "effects": [
+    { "part": "free", "time": 8 }
+  ]
 }

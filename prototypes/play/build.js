@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { readContent, check, normalizeSkill } = require('./check.js');
 
 const PAGE = path.join(__dirname, 'index.html');
+const ART = path.join(__dirname, '..', '..', 'art');
 const OPEN = '<script id="cuty-content" type="application/json">';
 const CLOSE = '</script>';
 
@@ -21,7 +22,7 @@ function bundle(by) {
   const parts = rule('skill_parts').parts, eparts = rule('enemy_skill_parts').parts;
   const b = {
     format: 1,
-    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies'), skillParts: rule('skill_parts'), enemySkillParts: rule('enemy_skill_parts') },
+    rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies'), skillParts: rule('skill_parts'), enemySkillParts: rule('enemy_skill_parts'), looks: rule('looks') },
     punis: list('punis'),
     skills: list('skills').map((x) => normalizeSkill(x, parts)),
     materials: list('materials'),
@@ -32,6 +33,10 @@ function bundle(by) {
     lineups: list('lineups').sort((a, b) => a.order - b.order),
     stages: list('stages'),
   };
+  // 絵（D-109）：データに書いた絵の、ページ用の小さい版（art/web/ の .webp）を、場所ごとに data URL にして入れる
+  const L = b.rules.looks, paths = new Set();
+  for (const p of [...Object.values(L.elements || {}), ...Object.values(L.defaultArt || {}), ...[...b.enemies, ...b.punis].map((x) => (x.look || {}).art)]) if (typeof p === 'string') paths.add(p);
+  b.art = Object.fromEntries([...paths].sort().map((p) => [p, 'data:image/webp;base64,' + fs.readFileSync(path.join(ART, 'web', p.replace(/\.png$/, '.webp'))).toString('base64')]));
   // データの版：中身から作る7文字（中身が同じなら同じ版。結果をコピーしたときに、どのデータで遊んだかがわかる）
   const version = crypto.createHash('sha1').update(JSON.stringify(b)).digest('hex').slice(0, 7);
   return Object.assign({ format: 1, version }, b);

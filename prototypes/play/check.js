@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CONTENT = path.join(__dirname, '..', '..', 'content');
+const ART = path.join(__dirname, '..', '..', 'art');   // 絵（docs/art_format.md。D-101）
 const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'enemy_skills', 'lineups', 'stages'];
 const STATUS = { draft: '下書き', test: '試し中', final: '決定' };
 const ELS = ['ob', 'mm', 'tn'];
@@ -100,7 +101,7 @@ function check(files) {
   }
   const get = (dir, id) => (by[dir].get(id) || {}).obj;
   const rule = (id) => get('rules', id);
-  for (const id of ['battle', 'stats', 'bodies', 'skill_parts', 'enemy_skill_parts']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
+  for (const id of ['battle', 'stats', 'bodies', 'skill_parts', 'enemy_skill_parts', 'looks']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
   if (errors.length) return { errors, warns, by };
   const RS = rule('stats'), RB = rule('battle'), RD = rule('bodies');
   const need = (f, o, keys, test, what) => { for (const k of keys) if (!test(o && o[k])) E(f, k + ' が' + what + 'ではない'); };
@@ -219,6 +220,17 @@ function check(files) {
     if (typeof o.tempo !== 'boolean') E(f, '緩急（tempo）は true か false');
     checkEnemySkillList(f, o.skills, false);
   }
+  // 絵（D-109）：art/ からの場所を書く。ファイルと、ページに入れる小さい版（art/web/ の .webp。python3 art/prepare.py で作る）があるかを確かめる
+  const checkArt = (f, what, p) => {
+    if (p === null) return;
+    if (typeof p !== 'string' || !/^[a-z0-9_]+(\/[a-z0-9_]+)*\.png$/.test(p)) { E(f, what + 'は、art/ からの PNG の場所（"enemies/enemy01.png" など）か null'); return; }
+    if (!fs.existsSync(path.join(ART, p))) E(f, what + 'のファイルがない：art/' + p);
+    else if (!fs.existsSync(path.join(ART, 'web', p.replace(/\.png$/, '.webp')))) E(f, what + 'の、ページに入れる小さい版がない：art/web/' + p.replace(/\.png$/, '.webp') + '（python3 art/prepare.py で作る）');
+  };
+  const RL = rule('looks'), LF = 'rules/looks.json';
+  for (const k of ELS) checkArt(LF, '属性の印の絵（elements.' + k + '）', ((RL && RL.elements) || {})[k] === undefined ? '' : RL.elements[k]);
+  for (const k of ['enemy', 'puni']) checkArt(LF, '絵のないときの絵（defaultArt.' + k + '）', ((RL && RL.defaultArt) || {})[k] === undefined ? '' : RL.defaultArt[k]);
+  for (const dir of ['enemies', 'punis']) for (const [, x] of by[dir]) checkArt(x.file, '絵（look.art）', ((x.obj.look || {}).art === undefined) ? null : x.obj.look.art);
   // 敵のスキル（攻撃の仕方。D-100）：敵のスキルの部品を並べる。敵は、ファイルの skills に書いた順に使う
   for (const [id, x] of by.enemy_skills) {
     const o = x.obj, f = x.file;

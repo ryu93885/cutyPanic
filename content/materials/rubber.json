@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "rubber",
+  "status": "test",
+  "name": "ゴム",
+  "short": "ゴ",
+  "note": "よく跳ね返る。割れない。攻撃の倍率は低め",
+  "mass": 60,
+  "rest": 95,
+  "atkMul": 0.9,
+  "change": 800,
+  "break": null,
+  "returnCount": 3,
+  "restoreCount": null,
+  "look": { "color": "#EC8C70", "rim": "#EE8F74", "rimWidth": 4.5 }
+}

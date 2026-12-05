@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CONTENT = path.join(__dirname, '..', '..', 'content');
-const DIRS = ['rules', 'punis', 'skills', 'capsules', 'teams', 'enemies', 'lineups', 'stages'];
+const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'lineups', 'stages'];
 const STATUS = { draft: '下書き', test: '試し中', final: '決定' };
 const ELS = ['ob', 'mm', 'tn'];
 const BASES = ['wander', 'patrol', 'wall', 'corner', 'open', 'zigzag', 'hide', 'chase', 'guard'];
@@ -61,6 +61,8 @@ function readContent(root) {
 
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const isId = (x) => typeof x === 'string' && /^[A-Za-z0-9_]+$/.test(x);
+const isColor = (x) => typeof x === 'string' && /^#[0-9A-Fa-f]{6}$/.test(x);
+const isCount = (x) => Number.isInteger(x) && x >= 1 && x <= 99;
 
 function check(files) {
   const errors = [], warns = [];
@@ -103,7 +105,6 @@ function check(files) {
   need('rules/battle.json', RB.affinity, ['adv', 'dis'], isNum, '数');
   need('rules/battle.json', RB.moveSteps, ['low', 'normal', 'high'], isNum, '数');
   need('rules/battle.json', RB.money, ['cost', 'reward', 'start'], isNum, '数');
-  if (!isNum(RB.popReturn) || RB.popReturn < 0) E('rules/battle.json', 'popReturn は0以上の数（0 は戻らない）');
   for (const [b, v] of Object.entries(RD.bodies || {})) need('rules/bodies.json', v, ['r', 'mass', 'hp', 'interval', 'atk', 'vmin', 'vmax'], isNum, '数（体 ' + b + '）');
   for (const k of ['normal', 'minion', 'boss']) if (!(RD.bodies || {})[k]) E('rules/bodies.json', '体 ' + k + ' がない');
   for (const [a, v] of Object.entries(RD.attacks || {})) need('rules/bodies.json', v, ['atk', 'every'], isNum, '数（攻撃の型 ' + a + '）');
@@ -142,12 +143,24 @@ function check(files) {
     if (!s) E(f, 'スキル（skill）がない：' + o.skill); else if (s.combo) E(f, 'ぷにのスキルに、コンボスキルは付けられない：' + o.skill);
     if (!Array.isArray(o.traits) || o.traits.some((t) => !TRAITS.includes(t))) E(f, '特性（traits）は ' + TRAITS.join('、') + ' の並び');
   }
+  // 玉の素材（D-86）。ファイルを足すだけで、新しい素材の玉を作れる
+  for (const [id, x] of by.materials) {
+    const o = x.obj, f = x.file;
+    if (typeof o.short !== 'string' || !o.short || [...o.short].length > 2) E(f, '印の文字（short）は1〜2文字');
+    need(f, o, ['mass', 'rest', 'atkMul', 'change'], (v) => isNum(v) && v > 0, '0より大きい数');
+    if (isNum(o.rest) && o.rest > 100) E(f, '跳ね返りやすさ（rest）は100まで');
+    if (o.break !== null && !(isNum(o.break) && o.break > 0)) E(f, '割れるのに要る衝撃（break）は、0より大きい数か null（割れない）');
+    if (o.returnCount !== null && !isCount(o.returnCount)) E(f, '元の玉に戻るまでの衝突カウント（returnCount）は1〜99か null（戻らない）');
+    if (o.break === null) { if (o.restoreCount !== null) E(f, '割れない素材（break が null）は、restoreCount を null にする'); }
+    else if (!isCount(o.restoreCount)) E(f, '割れた玉が元に戻るまでの衝突カウント（restoreCount）は1〜99');
+    const l = o.look || {};
+    if (!isColor(l.color) || !isColor(l.rim)) E(f, '見た目（look）の color と rim は、#RRGGBB の形の色');
+    if (!isNum(l.rimWidth) || l.rimWidth < 1 || l.rimWidth > 8) E(f, '見た目（look）の rimWidth（ふちの太さ）は1〜8');
+  }
   // 玉
   for (const [id, x] of by.capsules) {
-    const o = x.obj, f = x.file, m = o.material || {};
-    if (!isId(m.id)) E(f, 'material.id がない');
-    need(f, m, ['mass', 'rest', 'atkMul', 'change'], isNum, '数（material）');
-    if (m.break !== null && !isNum(m.break)) E(f, 'material.break は数か null（割れない）');
+    const o = x.obj, f = x.file;
+    if (!by.materials.has(o.material)) E(f, '素材（material）がない：' + o.material + '（materials/ のファイルの ID を書く）');
     if (!Number.isInteger(o.capCount) || o.capCount < 1 || o.capCount > 3) E(f, '入る数（capCount）は1〜3（ぷにの並べ方が3体まで）');
     if (!Number.isInteger(o.capSize) || o.capSize < 1) E(f, '入る大きさ（capSize）は1以上');
     if (!isNum(o.r) || o.r < 20 || o.r > 60) E(f, '半径（r）は20〜60');
@@ -233,8 +246,8 @@ function check(files) {
 // ぷに1体の基本のステータス（ページの baseStats と同じ計算。属性と得意な属性のバフを掛ける前）
 function baseStats(RS, p) {
   const z = RS.sizes[p.size], t = (RS.types[p.type] || {}).mul || {}, m = (k) => (t[k] === undefined ? 1 : t[k]);
-  const r100 = (v) => Math.round(v / 100) * 100;
-  return { hp: r100(RS.hp * m('hp')), atk: r100(z.atk * m('atk')), def: r100(RS.base.def * m('def')), mass: Math.round(z.mass * m('mass')), speed: Math.round(RS.base.speed * m('speed')), rest: Math.round(RS.base.rest * m('rest')) };
+  const r1000 = (v) => Math.round(v / 1000) * 1000;   // HP、攻撃力、防御力は1000の位で丸める（D-87）
+  return { hp: r1000(RS.hp * m('hp')), atk: r1000(z.atk * m('atk')), def: r1000(RS.base.def * m('def')), mass: Math.round(z.mass * m('mass')), speed: Math.round(RS.base.speed * m('speed')), rest: Math.round(RS.base.rest * m('rest')) };
 }
 
 function main() {
@@ -243,7 +256,7 @@ function main() {
   for (const w of warns) console.log('注意：' + w);
   if (errors.length) { for (const e of errors) console.log('間違い：' + e); console.log('間違い ' + errors.length + ' 件'); process.exit(1); }
   const n = Object.fromEntries(DIRS.map((d) => [d, by[d].size]));
-  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
+  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、素材 ' + n.materials + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
   if (process.argv[2] === 'cards') {
     const RS = by.rules.get('stats').obj;
     const f = (v) => v.toLocaleString('en-US');

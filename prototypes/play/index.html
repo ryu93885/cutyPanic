@@ -354,7 +354,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="app" id="app">
   <header class="hud">
     <div class="hud-top">
-      <h1 class="brand">cutyPanic<small>試し遊び 第3版</small></h1>
+      <h1 class="brand">cutyPanic<small>試し遊び 第4版</small></h1>
       <div class="hud-actions">
         <button type="button" class="pill-btn" id="btn-help">説明</button>
         <button type="button" class="pill-btn" id="btn-team">編成</button>
@@ -402,9 +402,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <h2 id="help-title">cutyPanic 試し遊び（V-9 第3版）</h2>
-    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第3版として、桁を大きくしたステータスとダメージ（D-80〜D-83）、V-6 のおすすめの数値（U-41）、飛び出したぷにが元の玉に戻る形（U-42 の C。D-84）を入れました。本番には使わない試作です。</p>
-    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版と同じです。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
+    <h2 id="help-title">cutyPanic 試し遊び（V-9 第4版）</h2>
+    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第4版です。第3版を遊んだ回答をもとに、元の玉に戻るまでを衝突カウントで数える形（素材ごとの回数。D-85、U-42）、データで管理する玉の素材（D-86）、もう1桁大きい数字（第3版の10倍。D-87）を入れました。本番には使わない試作です。</p>
+    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
     <h3>遊び方</h3>
     <ol class="checks">
       <li>「編成」の画面で、ステージとチームの形を選びます。「スキル」の欄で、玉ごとに、使うスキルの順番などを選べます。</li>
@@ -412,12 +412,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>ぶつかると、スキルのゲージが溜まります。溜まると、ユニットのまわりの金色の輪と、下のボタンが光ります。ボタンを押すと使えます。</li>
       <li>コンボスキルは、ボタンの4行目（青い字）と、玉のまわりの青い目盛りで、あとどれだけかが分かります。</li>
     </ol>
-    <h3>確かめてほしいこと（第3版）</h3>
+    <h3>確かめてほしいこと（第4版）</h3>
     <ol class="checks">
-      <li><b>数字の大きさ</b>：ダメージ（ふつうに当てて、玉の外のぷにで約3万、3体入りの玉で約10万）、HP（チームで約70万〜100万）、攻撃力の大きさは、ちょうどよく感じられるか（D-80、U-44）</li>
-      <li><b>ぷにの個性（型）</b>：編成の画面のステータスや、遊んだときの手ざわりで、ぷにごとの違い（こうげき、まもり、すばやさ、どっしり、ぽよん）が分かるか（D-83）</li>
-      <li><b>元の玉に戻る</b>：玉から飛び出したぷには、3秒たつと元の玉に戻ります（緑の点線の輪が、戻るまでの時間）。コンボスキル（ぷにパレードの後の段は2回）が、ちょうどよく使えるか。中身の変化の楽しさが減っていないか。「設定」の「飛び出したぷに」で外すと、第2版と同じく戻りません。比べてみてください（U-42 の C。D-84）</li>
-      <li><b>戦闘の長さ</b>：自動の操作では、ステージ1は約50秒でした（元の玉に戻らない設定では約65秒。戻ると、玉の攻撃力が下がりにくいため）。クリアしたら、結果の画面の「結果をコピー」で、結果を相談に貼ってください。敵の HP の倍率を、人の操作の速さに合わせて決め直します（U-41）</li>
+      <li><b>元の玉に戻るまで</b>：玉から飛び出したぷには、衝突カウントが素材ごとの回数だけ増えると、元の玉に戻ります（ゴム玉3回、ガラス玉4回、鉄の玉6回。緑の点線の輪と、輪の上の数字が残り）。待つだけでは戻りません。戻るまでの長さと、素材ごとの違いがちょうどよいか。割れたガラス玉も、衝突カウント8回で元に戻ります。「設定」で、第3版の「3秒で戻る」と比べられます（D-85、U-42）</li>
+      <li><b>数字の大きさ</b>：第3版の10倍にしました。ふつうに当てて、玉の外のぷにで約30万、3体入りの玉で約100万。チームの HP は約700万〜1000万です（D-87）</li>
+      <li><b>戦闘の長さ</b>：第3版と同じくらいに感じられるか。戻るまでを長くした分、敵の HP を約0.92倍にしました（自動の操作では、ステージ1が第3版とほぼ同じ長さ。D-88）</li>
     </ol>
     <h3>スキル（仮）</h3>
     <ul class="sk-list" id="skill-rows"></ul>
@@ -451,7 +450,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     </div>
     <ul class="rules">
       <li>相性は、こちらが当てたとき（与えるダメージ）と、敵の攻撃を受けたとき（受けるダメージ）の両方に効きます（D-39）。</li>
-      <li>敵の攻撃は、そのときいちばん近いユニットに当たります。受けるダメージは、敵の攻撃力 × 相性 × 10,000 ÷ 防御力です（防御力の標準は10,000。ぷにの型と属性で変わり、玉は中のぷにの平均。D-44、D-81）。</li>
+      <li>敵の攻撃は、そのときいちばん近いユニットに当たります。受けるダメージは、敵の攻撃力 × 相性 × <span data-defstd>100,000</span> ÷ 防御力です（防御力の標準は<span data-defstd>100,000</span>。ぷにの型と属性で変わり、玉は中のぷにの平均。D-44、D-81）。</li>
       <li>玉（中のぷにも）と、合体したぷには、属性がなくなります。どの敵とも1倍で、属性で上がるステータスと、得意な属性のバフも効きません。飛び出したり、玉が割れて散ったりすると、属性が戻ります（D-41）。</li>
       <li>属性ごとに、1つのステータスが上がり、1つのステータスが下がります（上の表。D-47、D-82）。</li>
       <li>ぷにごとに「得意な属性」があり、付けると HP、攻撃力、防御力が1割増しになります。画面に出すかどうかは「設定」で選べます（D-52。オンにすると、盤面の右上と、編成の画面の★）。オフのときは、付け替えたときのステータスの変化から気づける形です（D-42）。ぷには、得意な属性が付いた状態で手に入ります。</li>
@@ -475,7 +474,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <div><dt>はじく</dt><dd>ユニットから指を引いて離すと、引いたのと反対向きに飛びます。</dd></div>
       <div><dt>引っ張る</dt><dd>ユニットから道をなぞると、その道に沿って進みます。強くぶつかると道から外れます。</dd></div>
     </dl>
-    <h3>ステータスとダメージ（案。D-80〜D-83、U-44）</h3>
+    <h3>ステータスとダメージ（D-80〜D-83、D-87、D-89）</h3>
     <ul class="rules" id="stat-rules"></ul>
     <h3>ルール（仮）</h3>
     <ul class="rules">
@@ -487,12 +486,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>移動カウントは、ユニットが動いた距離の合計が、盤面の横幅の分になるたびに1増えます（D-60。仮。「設定」で変えられます）。ぶつからずに盤面を整えている間も、敵の攻撃は近づきます。上の「移動カウント」の下の線と、敵の数字のまわりの線が、次に1増えるまでの距離です。</li>
       <li>ユニットのまわりの金色の輪は、スキルのゲージです（玉と、玉の外で始めたぷに）。溜まると光り、下のボタンで使えます。</li>
       <li>強くぶつかると、玉の中身が変わります（飛び出し、融合、入れ替え、割れる、合体。V-4 で確かめた仕組み）。最初から玉の外にいるぷには、玉に入りません。</li>
-      <li>玉から飛び出したぷには、決まった秒数がたつと、元の玉に戻ります（空きがあるとき。緑の点線の輪が、戻るまでの時間。U-42 の C。D-84）。設定の「飛び出したぷに」で外すと、V-9 第2版と同じく戻りません。</li>
+      <li>玉から飛び出したぷには、衝突カウントが素材ごとの回数だけ増えると、元の玉に戻ります（空きがあるとき。緑の点線の輪と、輪の上の数字が、戻るまでの残り。D-84、D-85）。待つだけでは戻りません。割れた玉も、同じく衝突カウントで元に戻ります（第4版。U-42）。「設定」で、第3版の秒で戻る形や、戻らない形にもできます。</li>
     </ul>
     <h3>玉</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col" class="l">名前</th><th scope="col" class="l">素材</th><th scope="col">入る数</th><th scope="col">入る大きさ</th><th scope="col">重さ</th><th scope="col">跳ね返り</th><th scope="col">攻撃の倍率</th></tr></thead>
+        <thead><tr><th scope="col" class="l">名前</th><th scope="col" class="l">素材</th><th scope="col">入る数</th><th scope="col">入る大きさ</th><th scope="col">重さ</th><th scope="col">跳ね返り</th><th scope="col">攻撃の倍率</th><th scope="col">飛び出したぷにが戻るまで</th><th scope="col">割れたとき</th></tr></thead>
         <tbody id="capsule-rows"></tbody>
       </table>
     </div>
@@ -554,17 +553,27 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         </div>
       </fieldset>
       <fieldset>
+        <legend>飛び出したぷにが、元の玉に戻るまで（U-42）</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="popreturn" id="pr-count" value="count">衝突カウント（素材ごと）</label>
+          <label class="pill"><input type="radio" name="popreturn" id="pr-time" value="time"><span><span id="popreturn-sec">3</span>秒（第3版）</span></label>
+          <label class="pill"><input type="radio" name="popreturn" id="pr-off" value="off">戻らない</label>
+        </div>
+        <p class="note" id="popreturn-note"></p>
+      </fieldset>
+      <fieldset>
         <legend>割れた玉が元に戻るまで</legend>
         <div class="pills">
+          <label class="pill"><input type="radio" name="restore" id="rs-count" value="count">衝突カウント（素材ごと）</label>
           <label class="pill"><input type="radio" name="restore" id="rs-3" value="3">3秒</label>
           <label class="pill"><input type="radio" name="restore" id="rs-6" value="6">6秒</label>
           <label class="pill"><input type="radio" name="restore" id="rs-0" value="0">戻らない</label>
         </div>
+        <p class="note" id="restore-note"></p>
       </fieldset>
       <fieldset>
         <legend>飛び出したぷに</legend>
         <label class="check"><input type="checkbox" id="opt-reenter">空きのある玉にぶつかったら入り直す</label>
-        <label class="check"><input type="checkbox" id="opt-popreturn"><span><span id="popreturn-sec">3</span>秒たつと元の玉に戻る（U-42）</span></label>
       </fieldset>
       <fieldset>
         <legend>知らせ方と表示</legend>
@@ -823,11 +832,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <script id="cuty-content" type="application/json">
 {
 "format": 1,
-"version": "c943282",
+"version": "91b180c",
 "rules": {
-"battle": {"format":1,"id":"battle","status":"test","name":"戦闘のきまり","note":"戦闘の全体に効く数値。V-6 のおすすめの数値（U-41）と、中身の変化の扱い（U-42 の C。D-84）を入れた","skillWait":{"combo":0.6,"single":0.4,"startInBall":0.4,"startBare":0.3},"popReturn":3,"affinity":{"adv":1.5,"dis":0.75},"moveSteps":{"low":900,"normal":600,"high":400},"money":{"cost":100,"reward":150,"start":1000}},
-"stats": {"format":1,"id":"stats","status":"test","name":"ステータスのきまり","note":"ぷにのステータスは「大きさ × 型」で決める（D-83）。数字の桁は D-80、式は docs/stats.md の3章（U-44）。重さ・速さ・跳ね返りやすさは、100 を基準にした目盛り","damage":{"ref":1000,"lo":0.1,"hi":1.5},"defStd":10000,"hp":110000,"sizes":{"1":{"name":"小","r":17,"atk":27500,"mass":60},"2":{"name":"中","r":21,"atk":35000,"mass":100},"3":{"name":"大","r":25,"atk":42500,"mass":140}},"base":{"def":10000,"speed":100,"rest":55},"types":{"balance":{"name":"バランス","mul":{}},"attack":{"name":"こうげき","mul":{"atk":1.2,"def":0.75}},"guard":{"name":"まもり","mul":{"hp":1.15,"def":1.2,"atk":0.85}},"speed":{"name":"すばやさ","mul":{"speed":1.15,"atk":0.9,"hp":0.95}},"heavy":{"name":"どっしり","mul":{"mass":1.4,"hp":1.2,"speed":0.9}},"bouncy":{"name":"ぽよん","mul":{"rest":1.3,"mass":0.8}}},"attrUp":{"ob":["atk",1.1],"mm":["rest",1.1],"tn":["mass",1.1]},"attrDown":{"ob":["def",0.85],"mm":["speed",0.97],"tn":["rest",0.9]},"fav":1.1,"bareHp":1.4,"merged":{"atk":1.3,"rest":60},"emptyCapsuleAtk":7500,"speedByMass":{"base":1.32,"per":0.1,"min":0.85,"max":1.3},"restMax":98},
-"bodies": {"format":1,"id":"bodies","status":"test","name":"敵の体と攻撃の型","note":"敵の体（V-9 では3つ）。HP と攻撃力は、V-6 のおすすめ（U-41）を1000倍にした値（D-80）。重さは、中の大きさのぷにを100とした目盛り","bodies":{"normal":{"name":"ふつう","r":42,"mass":700,"hp":720000,"interval":24,"atk":30000,"vmin":60,"vmax":120,"boss":false},"minion":{"name":"小さい","r":34,"mass":500,"hp":450000,"interval":20,"atk":21000,"vmin":70,"vmax":130,"boss":false},"boss":{"name":"ボス","r":64,"mass":1800,"hp":1950000,"interval":32,"atk":54000,"vmin":40,"vmax":80,"boss":true}},"attacks":{"normal":{"name":"ふつう","atk":1,"every":1},"heavy":{"name":"重い一撃","atk":1.4,"every":1.5},"rapid":{"name":"小刻み","atk":0.3,"every":0.25}}}
+"battle": {"format":1,"id":"battle","status":"test","name":"戦闘のきまり","note":"戦闘の全体に効く数値。V-6 のおすすめの数値（U-41。D-88 で決定）を入れた。元の玉に戻るまでの長さは、素材ごと（materials/ の returnCount。D-85、U-42）","skillWait":{"combo":0.6,"single":0.4,"startInBall":0.4,"startBare":0.3},"affinity":{"adv":1.5,"dis":0.75},"moveSteps":{"low":900,"normal":600,"high":400},"money":{"cost":100,"reward":150,"start":1000}},
+"stats": {"format":1,"id":"stats","status":"test","name":"ステータスのきまり","note":"ぷにのステータスは「大きさ × 型」で決める（D-83）。数字の桁は D-80 と D-87（第3版の10倍）、式は docs/stats.md の3章（D-89）。重さ・速さ・跳ね返りやすさは、100 を基準にした目盛り","damage":{"ref":1000,"lo":0.1,"hi":1.5},"defStd":100000,"hp":1100000,"sizes":{"1":{"name":"小","r":17,"atk":275000,"mass":60},"2":{"name":"中","r":21,"atk":350000,"mass":100},"3":{"name":"大","r":25,"atk":425000,"mass":140}},"base":{"def":100000,"speed":100,"rest":55},"types":{"balance":{"name":"バランス","mul":{}},"attack":{"name":"こうげき","mul":{"atk":1.2,"def":0.75}},"guard":{"name":"まもり","mul":{"hp":1.15,"def":1.2,"atk":0.85}},"speed":{"name":"すばやさ","mul":{"speed":1.15,"atk":0.9,"hp":0.95}},"heavy":{"name":"どっしり","mul":{"mass":1.4,"hp":1.2,"speed":0.9}},"bouncy":{"name":"ぽよん","mul":{"rest":1.3,"mass":0.8}}},"attrUp":{"ob":["atk",1.1],"mm":["rest",1.1],"tn":["mass",1.1]},"attrDown":{"ob":["def",0.85],"mm":["speed",0.97],"tn":["rest",0.9]},"fav":1.1,"bareHp":1.4,"merged":{"atk":1.3,"rest":60},"emptyCapsuleAtk":75000,"speedByMass":{"base":1.32,"per":0.1,"min":0.85,"max":1.3},"restMax":98},
+"bodies": {"format":1,"id":"bodies","status":"test","name":"敵の体と攻撃の型","note":"敵の体（V-9 では3つ）。HP と攻撃力は、V-6 のおすすめ（U-41）を1万倍にした値（D-80、D-87）。HP は、第4版で元の玉に戻るまでを衝突カウントで数えるようにしたので、戦闘の長さが第3版と同じになるように、約0.92倍にした（D-88）。重さは、中の大きさのぷにを100とした目盛り","bodies":{"normal":{"name":"ふつう","r":42,"mass":700,"hp":6600000,"interval":24,"atk":300000,"vmin":60,"vmax":120,"boss":false},"minion":{"name":"小さい","r":34,"mass":500,"hp":4100000,"interval":20,"atk":210000,"vmin":70,"vmax":130,"boss":false},"boss":{"name":"ボス","r":64,"mass":1800,"hp":18000000,"interval":32,"atk":540000,"vmin":40,"vmax":80,"boss":true}},"attacks":{"normal":{"name":"ふつう","atk":1,"every":1},"heavy":{"name":"重い一撃","atk":1.4,"every":1.5},"rapid":{"name":"小刻み","atk":0.3,"every":0.25}}}
 },
 "punis": [
 {"format":1,"id":"p001","status":"test","name":"ぷに1","fav":"mm","size":3,"type":"guard","skill":"sk_heal","traits":[],"memo":"回復役が倒れにくい","look":{"art":null,"note":"白いまるに、番号と得意な属性の色（仮。D-15、D-46）"},"profile":"","obtain":null},
@@ -839,20 +848,25 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":1,"id":"p007","status":"test","name":"ぷに7","fav":"ob","size":2,"type":"speed","skill":"sk_again","traits":["merge"],"memo":"続けて操作して、走り回る","look":{"art":null,"note":"白いまるに、番号と得意な属性の色（仮。D-15、D-46）"},"profile":"","obtain":null}
 ],
 "skills": [
-{"format":1,"id":"cb_parade","status":"test","name":"ぷにパレード","kind":"へんか","combo":{"members":["p001","p002","p003"],"count":2},"use":"now","effect":"parade","params":{"r":220,"dmg":400000,"time":6},"desc":"玉が開いて、中のぷにが飛び出し、まわり（半径{r}）の敵に{dmg}のダメージ。{time}秒で玉に戻る（飛び出している間は、属性が戻る）"},
+{"format":1,"id":"cb_parade","status":"test","name":"ぷにパレード","kind":"へんか","combo":{"members":["p001","p002","p003"],"count":2},"use":"now","effect":"parade","params":{"r":220,"dmg":4000000,"time":6},"desc":"玉が開いて、中のぷにが飛び出し、まわり（半径{r}）の敵に{dmg}のダメージ。{time}秒で玉に戻る（飛び出している間は、属性が戻る）"},
 {"format":1,"id":"cb_teppeki","status":"test","name":"てっぺき","kind":"まもり","combo":{"members":["p004","p005"],"count":2},"use":"now","effect":"teppeki","params":{"hits":5,"mul":0.25},"desc":"次に受ける敵の攻撃{hits}回を、{mul%}のダメージにする"},
 {"format":1,"id":"sk_again","status":"test","name":"もういちど","kind":"うごき","turn":18,"use":"now","effect":"again","params":{"time":8},"desc":"{time}秒間、操作のあとの待ち時間がなくなる（続けて操作できる）"},
 {"format":1,"id":"sk_heal","status":"test","name":"かいふく","kind":"まもり","turn":30,"use":"now","effect":"heal","params":{"rate":0.12},"desc":"チームの HP を、最大の{rate%}回復する"},
 {"format":1,"id":"sk_power","status":"test","name":"パワーアップ","kind":"こうげき","turn":25,"use":"now","effect":"power","params":{"time":10,"mul":1.6},"desc":"{time}秒間、チーム全員の与えるダメージ（当てたときとスキル）が{mul}倍になる"},
-{"format":1,"id":"sk_shock","status":"test","name":"しょうげき","kind":"こうげき","turn":22,"use":"now","effect":"shock","params":{"r":190,"base":60000,"per":25000},"desc":"まわり（半径{r}）の敵に、ダメージ（{base}＋{per}×中のぷにの数）を与えて、はじき飛ばす"},
+{"format":1,"id":"sk_shock","status":"test","name":"しょうげき","kind":"こうげき","turn":22,"use":"now","effect":"shock","params":{"r":190,"base":600000,"per":250000},"desc":"まわり（半径{r}）の敵に、ダメージ（{base}＋{per}×中のぷにの数）を与えて、はじき飛ばす"},
 {"format":1,"id":"sk_spike","status":"test","name":"トゲトゲ","kind":"こうげき","turn":20,"use":"now","effect":"spike","params":{"time":8,"every":0.5,"mul":0.6},"desc":"{time}秒間、触れた敵にダメージ（攻撃力の{mul}倍。同じ敵には{every}秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"},
 {"format":1,"id":"sk_stop","status":"test","name":"ストップ","kind":"じゃま","turn":28,"use":"now","effect":"stop","params":{"r":280,"time":4,"hold":true},"desc":"まわり（半径{r}）の敵の動きを、{time}秒止める。止まっている間は、敵の攻撃までの回数も減らない"},
 {"format":1,"id":"sk_wall","status":"test","name":"かべづくり","kind":"じゃま","turn":22,"use":"now","effect":"wall","params":{"time":8,"life":10},"desc":"{time}秒間、通った道に壁を作る。壁は{life}秒残る。敵は通れず、味方は通れる"}
 ],
+"materials": [
+{"format":1,"id":"glass","status":"test","name":"ガラス","short":"ガ","note":"軽くて跳ね返りやすい。中身が変わりやすく、強くぶつかると割れる。入る大きさがいちばん大きい玉に使う","mass":50,"rest":86,"atkMul":1,"change":700,"break":1250,"returnCount":4,"restoreCount":8,"look":{"color":"#78BEB9","rim":"#FFFFFF","rimWidth":2.6}},
+{"format":1,"id":"iron","status":"test","name":"鉄","short":"鉄","note":"重くて、中身が変わりにくい。割れない。攻撃の倍率が高い","mass":120,"rest":70,"atkMul":1.15,"change":1000,"break":null,"returnCount":6,"restoreCount":null,"look":{"color":"#707A96","rim":"#7D869E","rimWidth":5.5}},
+{"format":1,"id":"rubber","status":"test","name":"ゴム","short":"ゴ","note":"よく跳ね返る。割れない。攻撃の倍率は低め","mass":60,"rest":95,"atkMul":0.9,"change":800,"break":null,"returnCount":3,"restoreCount":null,"look":{"color":"#EC8C70","rim":"#EE8F74","rimWidth":4.5}}
+],
 "capsules": [
-{"format":1,"id":"G","status":"test","name":"ガラス玉","material":{"id":"glass","name":"ガラス","short":"ガ","mass":50,"rest":86,"atkMul":1,"change":700,"break":1250},"capCount":3,"capSize":6,"r":40},
-{"format":1,"id":"I","status":"test","name":"鉄の玉","material":{"id":"iron","name":"鉄","short":"鉄","mass":120,"rest":70,"atkMul":1.15,"change":1000,"break":null},"capCount":3,"capSize":5,"r":37},
-{"format":1,"id":"R","status":"test","name":"ゴム玉","material":{"id":"rubber","name":"ゴム","short":"ゴ","mass":60,"rest":95,"atkMul":0.9,"change":800,"break":null},"capCount":3,"capSize":4,"r":34}
+{"format":1,"id":"G","status":"test","name":"ガラス玉","material":"glass","capCount":3,"capSize":6,"r":40},
+{"format":1,"id":"I","status":"test","name":"鉄の玉","material":"iron","capCount":3,"capSize":5,"r":37},
+{"format":1,"id":"R","status":"test","name":"ゴム玉","material":"rubber","capCount":3,"capSize":4,"r":34}
 ],
 "teams": [
 {"format":1,"id":"a","status":"test","name":"玉3つ＋ぷに1体","caps":{"G":["p001","p002","p003"],"I":["p004","p005"],"R":["p006"]},"bare":["p007"]},
@@ -891,7 +905,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":1,"id":"whim","status":"test","name":"気まぐれ","order":10,"win":"all","enemies":[{"enemy":"e_whim1"},{"enemy":"e_whim2"},{"enemy":"e_whim3"}]}
 ],
 "stages": [
-{"format":1,"id":"s001","status":"test","name":"ステージ1","title":"まんまるの群れ","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"timeLimit":null,"knobs":{},"target":{"time":[60,90]},"reward":null,"unlock":null,"estimate":null},
+{"format":1,"id":"s001","status":"test","name":"ステージ1","title":"まんまるの群れ","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"timeLimit":null,"knobs":{},"target":{"time":[45,60]},"reward":null,"unlock":null,"estimate":null},
 {"format":1,"id":"s002","status":"test","name":"ステージ2","title":"三つどもえ","win":"all","enemies":[{"enemy":"e_rush","el":"ob"},{"enemy":"e_patrol","el":"mm","route":"eight"},{"enemy":"e_wall","el":"tn"}],"timeLimit":null,"knobs":{},"target":null,"reward":null,"unlock":null,"estimate":null},
 {"format":1,"id":"s003","status":"test","name":"ステージ3","title":"短足のボスと護衛","win":"boss","enemies":[{"enemy":"e_boss","el":"tn"},{"enemy":"e_guard","el":"ob","count":2}],"timeLimit":null,"knobs":{},"target":null,"reward":null,"unlock":null,"estimate":null}
 ]
@@ -933,14 +947,19 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const ATTR_UP = RS.attrUp, ATTR_DOWN = RS.attrDown;     // 属性で上がる・下がるステータス（D-47、D-82）
   // fav：得意な属性（D-42。画面には出さない。設定で出せる。D-52）
   const PUNI_DEFS = CONTENT.punis.map((d) => ({ no: noOf(d.id), pid: d.id, name: d.name, size: d.size, fav: d.fav, type: d.type, skillId: d.skill, trait: (d.traits || [])[0] || null, memo: d.memo || '' }));
-  // 玉の素材と形。change：中身が変わるのに要る衝撃。brk：割れるのに要る衝撃（null は割れない）
+  // 玉の素材（データの materials/。D-86）。change：中身が変わるのに要る衝撃。brk：割れるのに要る衝撃（null は割れない）
   // 衝撃は、ぶつかる速さと相手の重さで決める（重い相手に速くぶつかるほど強い）
-  const MATERIALS = {}, CAPSULE_DEFS = [];
-  for (const c of CONTENT.capsules) {
-    const m = c.material;
-    MATERIALS[m.id] = { name: m.name, short: m.short, mass: m.mass / 100, rest: m.rest / 100, atkMul: m.atkMul, change: m.change, brk: m.break === null ? Infinity : m.break };
-    CAPSULE_DEFS.push({ id: c.id, material: m.id, name: c.name, capCount: c.capCount, capSize: c.capSize, r: c.r });
-  }
+  // ret：飛び出したぷにが元の玉に戻るまでの衝突カウント。restore：割れた玉が元に戻るまでの衝突カウント（第4版。D-85、U-42。null は戻らない）
+  // look：見た目。データの色（color）から、玉の中の色と線の色を作る
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mixRgb = (c, t, k) => c.map((v, i) => Math.round(v + (t[i] - v) * k));
+  const rgba = (c, a) => 'rgba(' + c.join(',') + ',' + a + ')';
+  const lookOf = (l) => { const c = hexRgb(l.color); return { a: 'rgba(255,255,255,0.48)', b: rgba(mixRgb(c, [255, 255, 255], 0.62), 0.32), c: rgba(c, 0.46), rim: l.rim, rimW: l.rimWidth, line: rgba(mixRgb(c, [0, 0, 0], 0.42), 0.42) }; };
+  const MATERIALS = Object.fromEntries(CONTENT.materials.map((m) => [m.id, { name: m.name, short: m.short, mass: m.mass / 100, rest: m.rest / 100, atkMul: m.atkMul, change: m.change,
+    brk: m.break === null ? Infinity : m.break, ret: m.returnCount === null ? Infinity : m.returnCount, restore: m.restoreCount === null ? Infinity : m.restoreCount, look: lookOf(m.look) }]));
+  // 玉の形（データの capsules/）。素材は ID で指す
+  const CAPSULE_DEFS = CONTENT.capsules.map((c) => ({ id: c.id, material: c.material, name: c.name, capCount: c.capCount, capSize: c.capSize, r: c.r }));
+  const cntLabel = (v) => (isFinite(v) ? v + '回' : '戻らない');   // 元に戻るまでの回数を文字に
   // チームの形（試作で比べる形。4ユニットまで）。caps：玉の中身。bare：玉に入れないぷに（最初から玉の外にいるぷには、玉に入らない）
   const nos = (list) => (list || []).map(noOf);
   const COMPS = CONTENT.teams.map((t) => ({ id: t.id, name: t.name, caps: Object.fromEntries(Object.entries(t.caps).map(([k, v]) => [k, nos(v)])), bare: nos(t.bare) }));
@@ -981,9 +1000,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   let SPIKE_TIME = effectOf('spike').time, SPIKE_EVERY = effectOf('spike').every, SPIKE_MUL = effectOf('spike').mul;
   let SHOCK_R = effectOf('shock').r, SHOCK_BASE = effectOf('shock').base, SHOCK_PER = effectOf('shock').per, FREE_TIME = effectOf('again').time;
   let PARADE_R = effectOf('parade').r, PARADE_DMG = effectOf('parade').dmg, PARADE_TIME = effectOf('parade').time, SHIELD_HITS = effectOf('teppeki').hits, SHIELD_MUL = effectOf('teppeki').mul;
-  // 中身の変化（U-42 の C。D-84）：玉から飛び出したぷには、この秒数がたつと元の玉に戻る（空きがあるとき。0 なら戻らない）
-  let POP_RETURN = RB.popReturn;
-  const popReturnOn = () => POP_RETURN > 0 && settings.popReturn !== false;   // 設定で「元の玉に戻る」を外すと、戻らない（V-9 第2版と同じ）
+  // 中身の変化（U-42 の C。D-84、D-85）：玉から飛び出したぷには、元の玉に戻る（空きがあるとき）
+  // 第4版の初めの設定は、素材ごとの衝突カウント（MATERIALS の ret）で数える。待つだけでは戻らない（U-42）。
+  // 設定で、第3版の形（POP_RETURN 秒たつと戻る）と、戻らない形（第2版）にもできる
+  let POP_RETURN = 3;
+  const returnMode = () => (settings.popReturn === 'time' ? (POP_RETURN > 0 ? 'time' : 'off') : settings.popReturn === 'off' ? 'off' : 'count');
+  const popReturnOn = () => returnMode() !== 'off';
   // ステータス（D-80〜D-83。docs/stats.md）。与えるダメージ ＝ 攻撃力 × 当たりの強さ（当たった速さ ÷ DMG_REF。DMG_LO〜DMG_HI 倍）× 相性 × パワーアップ
   // 受けるダメージ ＝ 敵の攻撃力 × 相性 × DEF_STD ÷ 防御力。PUNI_HP は型を掛ける前の HP。BARE_HP：最初から玉の外にいるぷにの HP の倍率（U-41）
   let PUNI_HP = RS.hp, BARE_HP = RS.bareHp, FAV_MUL = RS.fav, DEF_STD = RS.defStd, EMPTY_ATK = RS.emptyCapsuleAtk;
@@ -1018,11 +1040,6 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     1: [[0, 0]],
     2: [[-0.36, 0.06], [0.36, -0.04]],
     3: [[-0.34, 0.24], [0.36, 0.2], [0, -0.34]],
-  };
-  const MAT_LOOK = {
-    glass:  { a: 'rgba(255,255,255,0.5)',  b: 'rgba(205,238,232,0.3)',  c: 'rgba(120,190,185,0.45)', rim: 'rgba(255,255,255,0.95)', rimW: 2.6, line: 'rgba(70,130,140,0.35)' },
-    iron:   { a: 'rgba(255,255,255,0.42)', b: 'rgba(214,220,232,0.34)', c: 'rgba(112,122,150,0.5)',  rim: '#7D869E', rimW: 5.5, line: 'rgba(60,66,90,0.5)' },
-    rubber: { a: 'rgba(255,255,255,0.45)', b: 'rgba(255,220,204,0.34)', c: 'rgba(236,140,112,0.45)', rim: '#EE8F74', rimW: 4.5, line: 'rgba(190,96,74,0.4)' },
   };
   // ---- 敵の動きの部品（V-7。docs/enemy_parts.md の5章の11個） ----
   const BODY_LABEL = { normal: 'ふつう', minion: '小さい', boss: 'ボス', none: '出さない' };
@@ -1095,7 +1112,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const favs = () => Object.fromEntries(PUNI_DEFS.map((d) => [d.no, d.fav]));   // ぷには、得意な属性が付いた状態で手に入る（D-42）
   const elMap = (m) => { const o = favs(); if (m && typeof m === 'object') for (const d of PUNI_DEFS) if (own(EL, m[d.no])) o[d.no] = m[d.no]; return o; };
   // lineup と win は、練習の盤面の敵（V-8）。attrs は確定した属性、pending は付け替えを試している属性（確定する前）
-  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 6, reenter: true, popReturn: true, eventText: true, capNum: true,
+  const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', eventText: true, capNum: true, ver: 4,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
     attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'mark', skillPlans: {}, moveRate: 'normal' };
   const STORE_KEY = 'cutypanic-play-v1';   // 第3版から、保存の名前を変えた（第2版の設定は引き継がない）
@@ -1242,9 +1259,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (s.win === 'all' || s.win === 'boss') o.win = s.win;
     if (typeof s.showCounts === 'boolean') o.showCounts = s.showCounts;
     if (typeof s.freq === 'string' && Object.prototype.hasOwnProperty.call(FREQ_SCALE, s.freq)) o.freq = s.freq;
-    if ((typeof s.restore === 'number' || typeof s.restore === 'string') && s.restore !== '' && [0, 3, 6].includes(Number(s.restore))) o.restore = Number(s.restore);
+    // 元に戻る決まりの2つは、第4版で初めの設定を変えたので、第3版までに保存した設定は引き継がない（ver がないもの）
+    if (s.ver === 4) {
+      if (s.restore === 'count') o.restore = 'count';
+      else if ((typeof s.restore === 'number' || typeof s.restore === 'string') && s.restore !== '' && [0, 3, 6].includes(Number(s.restore))) o.restore = Number(s.restore);
+      if (['count', 'time', 'off'].includes(s.popReturn)) o.popReturn = s.popReturn;
+    }
     if (typeof s.reenter === 'boolean') o.reenter = s.reenter;
-    if (typeof s.popReturn === 'boolean') o.popReturn = s.popReturn;
     if (typeof s.eventText === 'boolean') o.eventText = s.eventText;
     if (typeof s.capNum === 'boolean') o.capNum = s.capNum;
     if (Array.isArray(s.lineup) && s.lineup.length === 3) {
@@ -1299,8 +1320,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // ぷに1体の基本のステータス：大きさ × 型（D-83）。HP、攻撃力、防御力は100の位で丸める。計算の単位は、重さが中のぷに＝1、速さが標準＝1、跳ね返りやすさが割合
   function baseStats(d) {
     const z = PUNI_SIZES[d.size], t = (TYPES[d.type] || { mul: {} }).mul || {}, m = (k) => (t[k] === undefined ? 1 : t[k]);
-    const r100 = (v) => Math.round(v / 100) * 100;
-    return { hp: r100(PUNI_HP * m('hp')), atk: r100(z.atk * m('atk')), def: r100(RS.base.def * m('def')),
+    const r1000 = (v) => Math.round(v / 1000) * 1000;   // HP、攻撃力、防御力は1000の位で丸める（D-87）
+    return { hp: r1000(PUNI_HP * m('hp')), atk: r1000(z.atk * m('atk')), def: r1000(RS.base.def * m('def')),
       mass: Math.round(z.mass * 100 * m('mass')) / 100, speed: Math.round(RS.base.speed * m('speed')) / 100, rest: Math.round(RS.base.rest * m('rest')) / 100 };
   }
   // 属性で上がる・下がるステータスの倍率（D-47、D-82）
@@ -1499,11 +1520,14 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 
   function step(dt) {
     state.t += dt;
-    // 飛び出したぷにが、元の玉に戻る（D-84）。元の玉に空きがなければ、0.5秒ごとに確かめ直す
-    if (popReturnOn()) for (const b of state.units) {
-      if (b.dead || b.cap || b.merged || !b.homeId || (b.homeT -= dt) > 0) continue;
+    // 飛び出したぷにが、元の玉に戻る（D-84、D-85）。衝突カウントで数えるとき（第4版）は、残りの回数（homeC）が0になったら戻る。
+    // 秒で数えるとき（第3版）は、homeT 秒たったら戻る。元の玉に空きがなければ、空くまで待つ（秒のときは0.5秒ごとに確かめ直す）
+    const rm = returnMode();
+    if (rm !== 'off') for (const b of state.units) {
+      if (b.dead || b.cap || b.merged || !b.homeId) continue;
+      if (rm === 'time' ? (b.homeT -= dt) > 0 : b.homeC > 0) continue;
       const home = state.units.find((x) => !x.dead && x.cap && x.cap.id === b.homeId);
-      if (home && home.punis.length < home.cap.capCount && sizeOf(home.punis) + b.punis[0].size <= home.cap.capSize) enterCapsule(b, home, true); else b.homeT = 0.5;
+      if (home && home.punis.length < home.cap.capCount && sizeOf(home.punis) + b.punis[0].size <= home.cap.capSize) enterCapsule(b, home, true); else if (rm === 'time') b.homeT = 0.5;
     }
     tickSkills(dt);
     const units = state.units;
@@ -2248,6 +2272,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
     if (added > 0) {
       state.count += added;
+      // 元に戻るまでの残りを減らす（衝突カウントで数えるとき。第4版。D-85、U-42）
+      for (const b of state.units) if (b.homeC > 0) b.homeC -= added;
+      for (const rec of state.broken) if (rec.c > 0) rec.c -= added;
       for (const e of state.enemies) {
         if (!e.alive) continue;
         if (STOP_HOLD && e.stopT > 0) continue;
@@ -2388,7 +2415,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     const p = u.punis.splice(Math.floor(Math.random() * u.punis.length), 1)[0];
     refreshUnit(u);
     const b = makeBareUnit([p]);
-    if (popReturnOn()) { b.homeId = u.cap.id; b.homeT = POP_RETURN; }   // POP_RETURN 秒たつと、元の玉に戻る（D-84）
+    // 元の玉に戻るまで（D-84、D-85）：衝突カウントで数えるときは素材ごとの回数（ret）、秒で数えるときは POP_RETURN 秒
+    const ret = MATERIALS[u.cap.material].ret;
+    if (popReturnOn() && (returnMode() === 'time' || isFinite(ret))) { b.homeId = u.cap.id; b.homeT = POP_RETURN; b.homeC = ret; b.homeN = ret; }
     const ang = Math.atan2(dy, dx) + rand(-0.35, 0.35);
     const ex = Math.cos(ang), ey = Math.sin(ang);
     const dist = u.r + b.r + 2;
@@ -2465,8 +2494,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     const punis = u.punis.slice();
     u.punis = [];
     u.dead = true;
-    const total = settings.restore;
-    state.broken.push({ cap: u.cap, punis, x: u.x, y: u.y, t: total > 0 ? total : Infinity, total, done: false });
+    // 元に戻るまで：衝突カウントで数えるとき（第4版）は、素材ごとの回数（c）を数え終わってから集まり始める。秒のときは t 秒
+    if (settings.restore === 'count') { const n = MATERIALS[u.cap.material].restore; state.broken.push({ cap: u.cap, punis, x: u.x, y: u.y, t: Infinity, total: RETURN_PULL, c: n, n, done: false }); }
+    else { const total = settings.restore; state.broken.push({ cap: u.cap, punis, x: u.x, y: u.y, t: total > 0 ? total : Infinity, total, done: false }); }
     const base = Math.atan2(dy, dx);
     punis.forEach((p, i) => {
       const b = makeBareUnit([p]);
@@ -2482,7 +2512,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     addShards(u.x, u.y, u.r);
     addRing(u.x, u.y, u.r, u.r + 40, 0.45, COL.ink, 4);
     state.events.brk += 1;
-    notify(u.x, u.y - u.r - 18, '割れた！', u.cap.name + 'が割れた' + (total > 0 ? '（' + total + '秒で元に戻る）' : '（この戦闘では戻らない）'));
+    const rest = settings.restore, n = MATERIALS[u.cap.material].restore;
+    notify(u.x, u.y - u.r - 18, '割れた！', u.cap.name + 'が割れた' + (rest === 'count' ? '（衝突カウント' + n + '回で元に戻る）' : rest > 0 ? '（' + rest + '秒で元に戻る）' : '（この戦闘では戻らない）'));
   }
   function returningUnits(rec) {
     return state.units.filter((u) => !u.dead && !u.cap && !u.merged && rec.punis.includes(u.punis[0]));
@@ -2550,7 +2581,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       if (u.mergeT <= 0) splitMerged(u);
     }
     for (const rec of state.broken) {
-      if (rec.done || !isFinite(rec.t)) continue;
+      if (rec.done) continue;
+      if (rec.n && !isFinite(rec.t) && rec.c <= 0) rec.t = RETURN_PULL;   // 衝突カウントを数え終わったら、集まり始める
+      if (!isFinite(rec.t)) continue;
       rec.t -= dt;
       const back = returningUnits(rec);
       if (back.length) {
@@ -2682,7 +2715,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (!u) {
       const rec = state.broken.find((r) => !r.done && r.cap.id === slot.id);
       if (rec && rec.parade) return { off: true, short: 'パレード中', secs: rec.t, why: 'パレード中です。玉に戻るまで使えません' };
-      if (rec) return { off: true, short: '割れている', secs: isFinite(rec.t) ? rec.t : null, why: '玉が割れています。元に戻るまで使えません' };
+      if (rec) return { off: true, short: '割れている', secs: isFinite(rec.t) ? rec.t : null, cnt: rec.n && !isFinite(rec.t) ? Math.max(0, rec.c) : null, why: '玉が割れています。元に戻るまで使えません' };
       return { off: true, short: '玉がない', why: '玉がありません（融合でなくなりました）' };
     }
     if (!u.punis.length) return { off: true, short: '空の玉', why: '玉が空です' };
@@ -3042,7 +3075,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
   }
   function drawCapsule(u) {
-    const r = u.r, look = MAT_LOOK[u.cap.material] || MAT_LOOK.glass;
+    const r = u.r, look = MATERIALS[u.cap.material].look;
     const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
     g.addColorStop(0, look.a); g.addColorStop(0.75, look.b); g.addColorStop(1, look.c);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
@@ -3092,10 +3125,21 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       }
       ctx.fillStyle = '#D94A7E'; ctx.fill();
     }
-    // 元の玉に戻るまでの時間（D-84）：緑の点線の輪が減っていき、なくなると元の玉に戻る
-    if (u.homeId && u.homeT > 0 && popReturnOn()) {
-      ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.go; ctx.setLineDash([3, 4]); ctx.lineCap = 'butt';
-      ctx.beginPath(); ctx.arc(0, 0, r + 13, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(u.homeT / POP_RETURN, 0, 1)); ctx.stroke(); ctx.restore();
+    // 元の玉に戻るまで（D-84、D-85）：緑の点線の輪が減っていき、なくなると元の玉に戻る。衝突カウントで数えるときは、輪の上に残りの回数
+    const rmode = returnMode();
+    if (u.homeId && rmode !== 'off') {
+      const fr = rmode === 'time' ? u.homeT / POP_RETURN : u.homeC / u.homeN;
+      if (fr > 0) {
+        ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.go; ctx.setLineDash([3, 4]); ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.arc(0, 0, r + 13, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(fr, 0, 1)); ctx.stroke(); ctx.restore();
+        if (rmode === 'count') {
+          const ty = -r - 13, txt = String(u.homeC);
+          ctx.save(); ctx.font = '800 11px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const w = Math.max(16, ctx.measureText(txt).width + 8);
+          roundRectPath(ctx, -w / 2, ty - 8, w, 16, 8); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.go; ctx.stroke();
+          ctx.fillStyle = COL.go; ctx.fillText(txt, 0, ty + 0.5); ctx.restore();
+        }
+      }
     }
     // スキルのゲージ（V-9：今押すと使うスキルの溜まり具合）
     // 第2版：待つ回数が増えている間（デバフ。D-63）は、残りを紫の点線で回し、左下に砂時計。コンボスキルのある玉は、外側に後の段の青い目盛り（D-59）
@@ -3207,15 +3251,16 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // 割れた玉が戻る場所と、戻るまでの時間
   function drawBroken() {
     for (const rec of state.broken) {
-      if (rec.done || !isFinite(rec.t)) continue;
+      const counting = rec.n && !isFinite(rec.t);   // 衝突カウントを数えている間
+      if (rec.done || (!isFinite(rec.t) && !counting)) continue;
       const r = rec.cap.r;
       ctx.save();
       ctx.setLineDash([7, 7]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(42,35,70,0.35)';
       ctx.beginPath(); ctx.arc(rec.x, rec.y, r, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
       ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(42,35,70,0.5)';
-      ctx.beginPath(); ctx.arc(rec.x, rec.y, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(rec.t / rec.total, 0, 1)); ctx.stroke();
-      const label = rec.cap.name + (rec.parade ? ' パレード ' : ' ') + Math.max(0, rec.t).toFixed(1) + '秒';
+      ctx.beginPath(); ctx.arc(rec.x, rec.y, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(counting ? rec.c / rec.n : rec.n ? 0 : rec.t / rec.total, 0, 1)); ctx.stroke();
+      const label = rec.cap.name + (rec.parade ? ' パレード ' : ' ') + (counting ? 'あと' + Math.max(0, rec.c) + '回' : rec.n ? '戻る' : Math.max(0, rec.t).toFixed(1) + '秒');
       ctx.font = '800 13px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
       ctx.strokeText(label, rec.x, rec.y - r - 16);
@@ -3651,7 +3696,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       const delayed = actDelayed(a);
       // 使えないとき：上の行に、使えないわけ（パレード中、割れている など）、下の行に、戻るまでの秒数
       const name = a.off ? a.short : a.name;
-      const left = a.off ? (a.secs ? a.secs.toFixed(1) + '秒' : '—') : a.ready ? '使える' : a.kind === 'combo' ? 'コンボを待つ' : 'あと ' + a.left;
+      const left = a.off ? (a.cnt != null ? 'あと ' + a.cnt : a.secs ? a.secs.toFixed(1) + '秒' : '—') : a.ready ? '使える' : a.kind === 'combo' ? 'コンボを待つ' : 'あと ' + a.left;
       const cl = !a.off && a.cs ? comboLine(a.cs) : '';
       const fill = (a.off ? 0 : a.ready ? 1 : a.fill).toFixed(2);
       const key = name + '|' + left + '|' + fill + '|' + (a.kind || 'off') + '|' + cl + '|' + delayed;
@@ -3666,7 +3711,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       b.querySelector('.sk-name').textContent = name;
       b.querySelector('.sk-left').innerHTML = (delayed ? HOURGLASS : '') + left;
       b.querySelector('.sk-combo').textContent = cl;
-      b.setAttribute('aria-label', s.name + '：' + (a.off ? a.why + (a.secs ? '（あと ' + a.secs.toFixed(1) + '秒）' : '')
+      b.setAttribute('aria-label', s.name + '：' + (a.off ? a.why + (a.cnt != null ? '（衝突カウントで、あと ' + a.cnt + '回）' : a.secs ? '（あと ' + a.secs.toFixed(1) + '秒）' : '')
         : (a.kind === 'combo' ? 'コンボスキル ' : '') + a.name + '、' + left + (delayed ? '（スキルを使って、待つ回数が増えています）' : '') + (cl ? '。' + cl : '')));
     });
     // 効いているスキル（盤面の左上）
@@ -3736,10 +3781,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   }
   function syncForm() {
     const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
-    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate);
+    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn);
     check('cooldown', String(settings.cooldown)); check('scatter', settings.scatter);
     $('opt-reenter').checked = settings.reenter;
-    $('opt-popreturn').checked = settings.popReturn;
     $('opt-eventtext').checked = settings.eventText;
     $('opt-capnum').checked = settings.capNum;
     $('opt-counts').checked = settings.showCounts;
@@ -3749,19 +3793,23 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     updateFiles();
   }
   const takenOf = () => state.enemies.reduce((x, e) => x + e.dmgDone, 0);   // 敵の攻撃で受けたダメージの合計
+  // 元に戻る決まりの設定を文字にする（結果をコピーしたときに、どの形で遊んだかがわかるように）
+  const matCounts = (k, all) => CONTENT.materials.filter((m) => all || m.break !== null).map((m) => m.name + cntLabel(MATERIALS[m.id][k])).join('・');
+  const returnLabel = () => ({ count: '衝突カウント（' + matCounts('ret', true) + '）', time: POP_RETURN + '秒', off: 'なし' }[returnMode()]);
+  const restoreLabel = () => (settings.restore === 'count' ? '衝突カウント（' + matCounts('restore', false) + '）' : settings.restore > 0 ? settings.restore + '秒' : 'なし');
   // 結果を文字にする（「結果をコピー」で、相談に貼ってもらう。U-41）
   function resultText() {
     const st = state, ev = st.events, taken = takenOf(), per = {};
     for (const r of st.skillLog) per[r.name] = (per[r.name] || 0) + r.n;
     const where = st.mode === 'stage' ? st.stage.name + '「' + st.stage.title + '」' : '練習（' + st.lineName + '）';
     return [
-      'cutyPanic 試し遊び（V-9 第3版）の結果',
+      'cutyPanic 試し遊び（V-9 第4版）の結果',
       where + '：' + (st.phase === 'clear' ? 'クリア' : 'ゲームオーバー') + ' ・ チームの形：' + st.comp.name,
       'かかった時間 ' + st.t.toFixed(1) + '秒 ・ 操作した回数 ' + st.ops + '回 ・ 衝突カウント ' + st.count + ' ・ 移動カウント ' + st.moveTurns,
       '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
       'スキル ' + st.skillUses + '回' + (st.skillLog.length ? '（' + Object.entries(per).map(([k, n]) => k + ' ' + n).join('、') + '）' : ''),
       '中身の変化：飛び出し ' + ev.pop + '、元の玉に戻った ' + ev.home + '、融合 ' + ev.fuse + '、入れ替え ' + ev.swap + '、割れた ' + ev.brk + '、合体 ' + ev.merge + '、ぷにパレード ' + ev.parade,
-      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + (popReturnOn() ? POP_RETURN + '秒' : 'なし') + ' ・ データの版 ' + (CONTENT.version || '—'),
+      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ データの版 ' + (CONTENT.version || '—'),
     ].join('\n');
   }
   function showResult() {
@@ -3982,7 +4030,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   }
   function buildTables() {
     const n100 = (v) => String(Math.round(v * 100));
-    $('capsule-rows').innerHTML = CAPSULE_DEFS.map((c) => { const m = MATERIALS[c.material]; return '<tr><th scope="row" class="l">' + c.name + '</th><td class="l">' + m.name + '</td><td>' + c.capCount + '体</td><td>' + c.capSize + '</td><td>' + n100(m.mass) + '</td><td>' + n100(m.rest) + '</td><td>' + m.atkMul + '倍</td></tr>'; }).join('');
+    $('capsule-rows').innerHTML = CAPSULE_DEFS.map((c) => { const m = MATERIALS[c.material]; return '<tr><th scope="row" class="l">' + c.name + '</th><td class="l">' + m.name + '</td><td>' + c.capCount + '体</td><td>' + c.capSize + '</td><td>' + n100(m.mass) + '</td><td>' + n100(m.rest) + '</td><td>' + m.atkMul + '倍</td><td>' + cntLabel(m.ret) + '</td><td>' + (isFinite(m.brk) ? cntLabel(m.restore) + 'で戻る' : '割れない') + '</td></tr>'; }).join('');
     $('puni-rows').innerHTML = PUNI_DEFS.map((d) => {
       const b = baseStats(d), sk = SKILLS[d.no];
       return '<tr><th scope="row" class="l">ぷに' + d.no + '</th><td class="l">' + PUNI_SIZES[d.size].label + '・' + TYPES[d.type].name + '</td><td>' + fmt(b.hp) + '</td><td>' + fmt(b.atk) + '</td><td>' + fmt(b.def) + '</td><td>'
@@ -4003,6 +4051,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       '最初から玉の外にいるぷにの HP は ' + BARE_HP + '倍です（U-41）。',
     ].map((x) => '<li>' + x + '</li>').join('');
     $('popreturn-sec').textContent = String(POP_RETURN);
+    // 元に戻るまでの回数は、素材のデータから（素材を足すと、ここにも出る）
+    $('popreturn-note').textContent = '衝突カウントで数えると、待つだけでは戻りません（第4版。U-42）。素材ごとの回数：' + CONTENT.materials.map((m) => m.name + ' ' + cntLabel(MATERIALS[m.id].ret)).join('、') + '。緑の点線の輪と、輪の上の数字が、戻るまでの残りです。秒で数える形は、第3版と比べるためのものです。';
+    $('restore-note').textContent = '衝突カウントで数えるときの回数：' + CONTENT.materials.filter((m) => m.break !== null).map((m) => m.name + ' ' + cntLabel(MATERIALS[m.id].restore)).join('、') + '（割れるのは、この素材だけ）。';
+    for (const el of document.querySelectorAll('[data-defstd]')) el.textContent = fmt(DEF_STD);
     $('data-version').textContent = 'データの版：' + (CONTENT.version || '—') + '（ぷに' + CONTENT.punis.length + '、スキル' + CONTENT.skills.length + '、敵' + CONTENT.enemies.length + '、顔ぶれ' + CONTENT.lineups.length + '、ステージ' + CONTENT.stages.length + '）。';
     buildElemRows();
     // スキルの一覧
@@ -4052,12 +4104,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       if (t.name === 'mark') { settings.markMode = t.value === 'art' ? 'art' : 'mark'; saveSettings(); refreshElemUI(); return; }
       if (t.name === 'freq') settings.freq = t.value;
       else if (t.name === 'move') settings.moveRate = own(MOVE_STEPS, t.value) ? t.value : 'normal';
-      else if (t.name === 'restore') settings.restore = Number(t.value);
+      else if (t.name === 'restore') settings.restore = t.value === 'count' ? 'count' : Number(t.value);
+      else if (t.name === 'popreturn') settings.popReturn = ['count', 'time', 'off'].includes(t.value) ? t.value : 'count';
       else if (t.name === 'input') settings.input = t.value;
       else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
       else if (t.name === 'scatter') settings.scatter = t.value;
       else if (t.id === 'opt-reenter') settings.reenter = t.checked;
-      else if (t.id === 'opt-popreturn') settings.popReturn = t.checked;
       else if (t.id === 'opt-eventtext') settings.eventText = t.checked;
       else if (t.id === 'opt-capnum') settings.capNum = t.checked;
       else if (t.id === 'opt-counts') settings.showCounts = t.checked;

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "iron",
+  "status": "test",
+  "name": "鉄",
+  "short": "鉄",
+  "note": "重くて、中身が変わりにくい。割れない。攻撃の倍率が高い",
+  "mass": 120,
+  "rest": 70,
+  "atkMul": 1.15,
+  "change": 1000,
+  "break": null,
+  "returnCount": 6,
+  "restoreCount": null,
+  "look": { "color": "#707A96", "rim": "#7D869E", "rimWidth": 5.5 }
+}

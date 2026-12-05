@@ -3,16 +3,7 @@
   "id": "I",
   "status": "test",
   "name": "鉄の玉",
-  "material": {
-    "id": "iron",
-    "name": "鉄",
-    "short": "鉄",
-    "mass": 120,
-    "rest": 70,
-    "atkMul": 1.15,
-    "change": 1000,
-    "break": null
-  },
+  "material": "iron",
   "capCount": 3,
   "capSize": 5,
   "r": 37

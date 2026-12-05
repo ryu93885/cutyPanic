@@ -8,7 +8,7 @@
   "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
   "timeLimit": null,
   "knobs": {},
-  "target": { "time": [60, 90] },
+  "target": { "time": [45, 60] },
   "reward": null,
   "unlock": null,
   "estimate": null

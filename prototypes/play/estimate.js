@@ -2,7 +2,8 @@
 //   node estimate.js             … 全部のステージ × 5つのチームの形 × 40戦
 //   node estimate.js s001 s003   … 選んだステージだけ
 //   N=100 node estimate.js       … 1つの条件あたりの対戦の数（多いほど正確で、時間がかかる）
-//   PARAMS='{"consts":{"POP_RETURN":0}}' node estimate.js   … 数値を一時的に変えて見積もる（データは変えない。書き方は bench.js の params）
+//   PARAMS='{"objs":{"MATERIALS":{"glass":{"ret":6}}}}' node estimate.js   … 数値を一時的に変えて見積もる（この例は、ガラス玉から飛び出したぷにが戻るまでを6回に。データは変えない。書き方は bench.js の params）
+//   SETTINGS='{"popReturn":"time"}' node estimate.js   … 「設定」を変えて見積もる（この例は、第3版と同じく3秒で戻る形。popReturn：count、time、off。restore：count、3、6、0）
 //   FREQ=off node estimate.js    … 中身の変化を変えて見積もる（off、low、normal、high。ふつうは、ページの初めの設定のまま）
 // 先に node build.js で、データをページに入れておく。自動の対戦は ../v6_balance/bench.js を使う（Playwright が要る。v6_balance で npm install）
 'use strict';
@@ -24,14 +25,14 @@ async function main() {
   const stages = [...by.stages.values()].map((x) => x.obj).filter((g) => !want.length || want.includes(g.id));
   if (!stages.length) { console.log('ステージが見つかりません：' + want.join('、')); process.exit(1); }
   const comps = [...by.teams.keys()].sort();
-  const settings = process.env.FREQ ? { freq: process.env.FREQ } : {};
+  const settings = Object.assign(JSON.parse(process.env.SETTINGS || '{}'), process.env.FREQ ? { freq: process.env.FREQ } : {});
   // どの対戦も V-6 と同じ：人に近い狙い方、人に近いスキルの使い方、負けても止めない（HP が0になった割合は「HP 0」で見る）
   const specs = [];
   for (const g of stages) for (const comp of comps) for (const seed of seeds(N))
     specs.push({ aim: 'human', noDefeat: true, use: { smart: true }, stage: g.id, comp, seed, params: PARAMS, settings, _g: g.id, _c: comp });
   const page = fs.readFileSync(PLAY, 'utf8');
   const ver = (page.match(/"version": "(\w+)"/) || [])[1] || '—';
-  console.log('見積もり：ステージ ' + stages.length + ' × チームの形 ' + comps.length + ' × ' + N + '戦（データの版 ' + ver + (process.env.PARAMS ? '、PARAMS あり' : '') + (process.env.FREQ ? '、中身の変化 ' + process.env.FREQ : '') + '）');
+  console.log('見積もり：ステージ ' + stages.length + ' × チームの形 ' + comps.length + ' × ' + N + '戦（データの版 ' + ver + (process.env.PARAMS ? '、PARAMS あり' : '') + (process.env.SETTINGS ? '、SETTINGS あり' : '') + (process.env.FREQ ? '、中身の変化 ' + process.env.FREQ : '') + '）');
   const t0 = Date.now();
   const bench = await openBench({ src: PLAY });
   const rows = await bench.run(specs, (d, n) => { if (d % 200 === 0 || d === n) process.stderr.write(d + '/' + n + ' ' + ((Date.now() - t0) / 1000).toFixed(0) + '秒\n'); });

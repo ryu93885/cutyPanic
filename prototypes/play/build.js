@@ -21,6 +21,7 @@ function bundle(by) {
     rules: { battle: rule('battle'), stats: rule('stats'), bodies: rule('bodies') },
     punis: list('punis'),
     skills: list('skills'),
+    materials: list('materials'),
     capsules: list('capsules'),
     teams: list('teams'),
     enemies: list('enemies'),
@@ -70,7 +71,7 @@ function main() {
   if (i < 0 || page.indexOf(OPEN, i + 1) >= 0) { console.log('index.html に ' + OPEN + ' が1つだけあるはずです'); process.exit(1); }
   const j = page.indexOf(CLOSE, i + OPEN.length);
   const next = page.slice(0, i + OPEN.length) + '\n' + text + '\n' + page.slice(j);
-  const summary = '（データの版 ' + b.version + '。ぷに ' + b.punis.length + '、スキル ' + b.skills.length + '、玉 ' + b.capsules.length + '、チームの形 ' + b.teams.length
+  const summary = '（データの版 ' + b.version + '。ぷに ' + b.punis.length + '、スキル ' + b.skills.length + '、素材 ' + b.materials.length + '、玉 ' + b.capsules.length + '、チームの形 ' + b.teams.length
     + '、敵 ' + b.enemies.length + '、顔ぶれ ' + b.lineups.length + '、ステージ ' + b.stages.length + '）';
   if (process.argv.includes('--check')) {
     if (next !== page) { console.log('ページの中身が content/ と違います。node build.js を実行してください' + summary); process.exit(1); }

@@ -3,9 +3,8 @@
   "id": "battle",
   "status": "test",
   "name": "戦闘のきまり",
-  "note": "戦闘の全体に効く数値。V-6 のおすすめの数値（U-41）と、中身の変化の扱い（U-42 の C。D-84）を入れた",
+  "note": "戦闘の全体に効く数値。V-6 のおすすめの数値（U-41。D-88 で決定）を入れた。元の玉に戻るまでの長さは、素材ごと（materials/ の returnCount。D-85、U-42）",
   "skillWait": { "combo": 0.6, "single": 0.4, "startInBall": 0.4, "startBare": 0.3 },
-  "popReturn": 3,
   "affinity": { "adv": 1.5, "dis": 0.75 },
   "moveSteps": { "low": 900, "normal": 600, "high": 400 },
   "money": { "cost": 100, "reward": 150, "start": 1000 }

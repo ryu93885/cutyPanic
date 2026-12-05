@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "glass",
+  "status": "test",
+  "name": "ガラス",
+  "short": "ガ",
+  "note": "軽くて跳ね返りやすい。中身が変わりやすく、強くぶつかると割れる。入る大きさがいちばん大きい玉に使う",
+  "mass": 50,
+  "rest": 86,
+  "atkMul": 1,
+  "change": 700,
+  "break": 1250,
+  "returnCount": 4,
+  "restoreCount": 8,
+  "look": { "color": "#78BEB9", "rim": "#FFFFFF", "rimWidth": 2.6 }
+}

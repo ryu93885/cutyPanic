@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ぷにの動きの試作</title>
+<style>
+/* VOICE everyday: a game prototype to touch
+   IDEA the game's own board (mint field, pink rim), zoomed in on one character
+   PICTURE the live soft body on the board, large, first on the screen
+   COLOUR mint board, plum ink, pink accent (same family as the play page)
+   TYPE system Japanese sans; four sizes
+   LAYOUT phone: title, board, buttons, settings; laptop: board left, controls right */
+:root {
+  --bg: #F7F5FB; --ink: #2A2140; --sub: #5F5775; --card: #FFFFFF; --line: #E2DDEC;
+  --board: #E2F2EE; --dot: #C6E1DA; --rim: #F2A3BD; --accent: #C93A6E; --on: #FFFFFF; --btn: #EFEBF7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16121E; --ink: #F2EEF9; --sub: #B7AECB; --card: #211B2C; --line: #3A3149;
+    --board: #1C2D2A; --dot: #2A433D; --rim: #A9587A; --accent: #F27BA4; --on: #1A1020; --btn: #2B2438;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16121E; --ink: #F2EEF9; --sub: #B7AECB; --card: #211B2C; --line: #3A3149;
+  --board: #1C2D2A; --dot: #2A433D; --rim: #A9587A; --accent: #F27BA4; --on: #1A1020; --btn: #2B2438;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.65 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  padding-block: 16px 40px;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; margin: 4px 0 6px; }
+.lead { color: var(--sub); margin: 0 0 14px; font-size: 15px; }
+.main { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .main { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; } }
+.stage { min-width: 0; }
+#board { display: block; width: 100%; max-width: 520px; margin: 0 auto; touch-action: none; cursor: grab; }
+.hint { text-align: center; color: var(--sub); font-size: 13px; margin: 6px 0 0; }
+.panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.panel + .panel { margin-top: 12px; }
+.acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.btn {
+  font: inherit; font-size: 15px; font-weight: 700; min-height: 46px; padding: 6px 8px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on); }
+.btn:active { transform: translateY(1px); }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span {
+  display: inline-block; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--btn); font-size: 14px; font-weight: 600;
+}
+.seg input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg input:focus-visible + span, .btn:focus-visible, .file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg input:disabled + span { opacity: 0.45; }
+.row { margin-top: 12px; }
+.row label.slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; font-size: 14px; font-weight: 600; }
+.row output { color: var(--sub); font-weight: 500; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.ends { display: flex; justify-content: space-between; color: var(--sub); font-size: 13px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin-top: 12px; }
+.checks input { accent-color: var(--accent); }
+.file { display: inline-block; position: relative; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.note { color: var(--sub); font-size: 13px; margin: 6px 0 0; }
+.explain { margin-top: 20px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .explain { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.explain section { min-width: 0; }
+.explain h2 { font-size: 18px; }
+.explain p, .explain li { font-size: 15px; }
+.explain ul { padding-left: 1.2em; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ぷにの動き（試作）</h1>
+  <p class="lead">1枚の絵を、プログラムだけで、つぶれる・伸びる・ぷるぷる揺れるように動かす試作です（U-59）。絵は描き足していません。</p>
+  <div class="main">
+    <div class="stage">
+      <canvas id="board" aria-label="盤面。ぷにをドラッグすると引っぱれ、タップするとぷるんと揺れます"></canvas>
+      <p class="hint">ぷにをドラッグすると引っぱれます。タップすると、ぷるんと揺れます。</p>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="acts">
+          <button type="button" class="btn primary" data-act="wall">壁に当てる</button>
+          <button type="button" class="btn primary" data-act="attack">攻撃</button>
+          <button type="button" class="btn" data-act="flick">はじく</button>
+          <button type="button" class="btn" data-act="press">つぶす</button>
+          <button type="button" class="btn" data-act="poke">ぷるん</button>
+          <button type="button" class="btn" data-act="reset">元に戻す</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="slow"> ゆっくり（4分の1の速さ）</label>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>動かし方</h2>
+        <div class="seg" role="radiogroup" aria-label="動かし方">
+          <label><input type="radio" name="mode" value="soft" checked><span>やわらかい体（新しい案）</span></label>
+          <label><input type="radio" name="mode" value="rigid"><span>今の形（つぶれ・伸びだけ）</span></label>
+        </div>
+        <p class="note">「今の形」は、試し遊びのページ（第6版）と同じ動き方です。どちらも、当たりの丸の動きは同じです。比べてみてください。</p>
+        <h2 class="row">絵</h2>
+        <div class="seg" role="radiogroup" aria-label="絵">
+          <label><input type="radio" name="sample" value="enemy01" checked><span>敵1号</span></label>
+          <label><input type="radio" name="sample" value="mm"><span>まんまるの印</span></label>
+          <label><input type="radio" name="sample" value="puni"><span>白いぷに</span></label>
+          <label><input type="radio" name="sample" value="user" id="sample-user" disabled><span>読み込んだ絵</span></label>
+        </div>
+        <label class="file">描いた絵を読み込む<input type="file" id="file" accept="image/png,image/webp,image/jpeg,image/gif"></label>
+        <p class="note" id="fmsg" role="status" aria-live="polite">型（1024×1024、真ん中の直径800が体）のとおりの絵を読み込むと、体の円が、やわらかい体になります。絵はこのブラウザの中だけで使い、どこにも送りません。</p>
+        <div class="row">
+          <label class="slider" for="soft">やわらかさ <output id="soft-v"></output></label>
+          <input type="range" id="soft" min="0" max="100" value="50">
+          <div class="ends"><span>かため</span><span>やわらかい</span></div>
+        </div>
+        <div class="row">
+          <label class="slider" for="jiggle">ゆれの残り方 <output id="jiggle-v"></output></label>
+          <input type="range" id="jiggle" min="0" max="100" value="50">
+          <div class="ends"><span>すぐ止まる</span><span>長く揺れる</span></div>
+        </div>
+        <div class="row">
+          <label class="slider" for="lag">中身のおくれ <output id="lag-v"></output></label>
+          <input type="range" id="lag" min="0" max="100" value="50">
+          <div class="ends"><span>なし</span><span>大きい</span></div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="breathe" checked> 待っている間の呼吸</label>
+          <label><input type="checkbox" id="mesh"> 網目と当たりの丸を見る</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <section>
+      <h2>しくみ</h2>
+      <p>絵を、細かい三角形の網目（約290枚）に分けて貼り、網目の点をプログラムで動かしています。</p>
+      <ul>
+        <li><b>当たりの丸は今のまま</b>：ゲームの計算で使う丸（点線）は、今と同じに動きます。やわらかく見えるのは絵だけなので、強さの計算は変わりません。</li>
+        <li><b>やわらかい体</b>：体のまわりの32の点が、当たりの丸に、ばねで少し遅れてついていきます。当たると、当たった側が平らになり、横にふくらんで、ぷるんと戻ります。中の量（面積）は、なるべく保ちます。</li>
+        <li><b>中身のおくれ</b>：顔のあたり（中のほう）が、体のまわりより少し遅れて動きます。止まったときに、顔がぷるっと揺れます。</li>
+        <li><b>攻撃</b>：絵はそのままで、形だけを変えています（ためて縮む → 伸びて飛び出す → ぶつかってつぶれる）。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>このあと</h2>
+      <ul>
+        <li>動きは、キャラクターが増えても、絵1枚のままで付けられます。キャラクターごとに「やわらかさ」などの数値を変えることもできます。</li>
+        <li>表情の差分（攻撃のときの顔など）は、目や口を別の部品の絵にすると（U-55）、プログラムで組み合わせて作れます。</li>
+        <li>Unity でも、同じ考え方（絵の網目の点を動かす）で作れます。</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script src="images.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const cv = $('board'), ctx = cv.getContext('2d');
+
+  // ---- 絵（どれも 512×512 にそろえる。体の円の半径は、キャンバスの半分の幅に対する割合） ----
+  const SIDE = 512, HALF = SIDE / 2;
+  const IMG = window.PUNI_IMAGES || {};
+  const SAMPLES = {
+    enemy01: { src: IMG.enemy01, body: 200 / HALF },   // 敵の型：1024 の真ん中の直径800（512 では半径200）
+    mm: { src: IMG.mm, body: 226 / HALF },             // 属性の印の型：絵は半径226の中
+    puni: { body: 200 / HALF },
+    user: { body: 200 / HALF },
+  };
+  const tex = {};
+  const makeCanvas = () => { const c = document.createElement('canvas'); c.width = c.height = SIDE; return c; };
+  function fromImage(img) {
+    const c = makeCanvas(), g = c.getContext('2d'), s = Math.min(SIDE / img.width, SIDE / img.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (SIDE - img.width * s) / 2, (SIDE - img.height * s) / 2, img.width * s, img.height * s);
+    return c;
+  }
+  function puniTex() {   // 今の白いぷに（白いまると番号）
+    const c = makeCanvas(), g = c.getContext('2d'), r = 200;
+    const gr = g.createRadialGradient(HALF - r * 0.35, HALF - r * 0.42, r * 0.1, HALF, HALF, r);
+    gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.62, '#F4F1F9'); gr.addColorStop(1, '#D9D2E6');
+    g.beginPath(); g.arc(HALF, HALF, r - 7, 0, TAU); g.fillStyle = gr; g.fill();
+    g.lineWidth = 14; g.strokeStyle = '#B5ABC7'; g.stroke();
+    g.fillStyle = '#5F5775'; g.font = '700 200px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('1', HALF, HALF + 14);
+    return c;
+  }
+  tex.puni = puniTex();
+  function loadTex(key) {
+    const s = SAMPLES[key];
+    if (!s.src) return;
+    const im = new Image();
+    im.onload = () => { tex[key] = fromImage(im); };
+    im.src = s.src;
+  }
+  loadTex('enemy01'); loadTex('mm');
+
+  // ---- 設定 ----
+  const S = { mode: 'soft', sample: 'enemy01', soft: 0.5, jiggle: 0.5, lag: 0.5, breathe: true, mesh: false, slow: false };
+  const ks = () => 1000 * Math.pow(0.1, S.soft);  // 形に戻るばねの強さ（かため 1000 〜 やわらかい 100）
+  const zeta = () => 0.65 - 0.57 * S.jiggle;      // 揺れの止まりやすさ（すぐ止まる 0.65 〜 長く揺れる 0.08）
+  const coreLag = () => 0.1 + 0.3 * S.lag;        // 速さが急に変わったとき、顔のあたりに伝えない割合
+
+  // ---- 盤面と体 ----
+  const N = 32;                          // 体のまわりの点の数
+  const RINGS = [0.34, 0.62, 0.84, 1];   // 体の中の輪（体の半径に対する割合）。外に、はみ出しの輪を1つ足す
+  const E = 0.8;                         // はね返り（試し遊びのページと同じ）
+  const HIT_LAG = 0.2, HIT_DEPTH = 0.35; // 当たったとき：速さの変わりのうち、体のまわりに伝えない割合と、それで押しつけられる深さの上限（体の半径に対する割合）
+  const NEAR = 0.3;                      // 絵の重心が、当たりの丸の中心から離れてよい距離（体の半径に対する割合）
+  const HOLD = 0.045, AWAY = 7;          // 当たった面を止めておく時間（秒）と、そのあと面が離れる速さ（体の半径/秒）
+  let W = 0, H = 0, R = 60, dpr = 1, A0 = 1, t = 0, paused = false;
+  let box = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  // 当たりの丸（ゲームの計算で使う丸）。どちらの動かし方でも、同じに動く
+  const body = { x: 0, y: 0, vx: 0, vy: 0 };
+  // やわらかい体：まわりの点（画面での位置と速さ）。点は、当たりの丸に、ばねで少し遅れてついていく
+  const P = [], V = [], Q = [], FX = new Float64Array(N), FY = new Float64Array(N), GX = new Float64Array(N), GY = new Float64Array(N);
+  const core = { x: 0, y: 0, vx: 0, vy: 0 };   // 顔のあたり（中身）
+  const contacts = [];                         // 当たった面（体といっしょに動き、少しの間、まわりの点を止める）
+  const sq = { s: 0, v: 0, a: 0 };             // 今の形：つぶれの量、その速さ、向き
+  let M = [1, 0, 0, 1];                        // 形の目標（攻撃の構えや呼吸で変える）
+  const target = { x: 0, y: 0, r: 0, flash: 0, shake: 0, sa: 0 };
+  let action = null, grab = null, hitNow = 0;
+
+  function resize() {
+    const w = Math.max(240, Math.min(cv.parentElement.clientWidth, 520)), h = Math.round(w * 1.18);
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.style.height = h + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    W = w; H = h; R = Math.round(w * 0.17);
+    const pad = 12;
+    box = { x0: pad, y0: pad, x1: w - pad, y1: h - pad };
+    target.r = R * 0.72; target.x = w / 2; target.y = pad + target.r + 20;
+    reset();
+  }
+  function polyArea() {
+    let a = 0;
+    for (let i = 0; i < N; i++) { const p = P[i], q = P[(i + 1) % N]; a += p.x * q.y - q.x * p.y; }
+    return a / 2;
+  }
+  function centroid() {
+    let x = 0, y = 0;
+    for (const p of P) { x += p.x; y += p.y; }
+    return { x: x / N, y: y / N };
+  }
+  function reset() {
+    const cx = W / 2, cy = H * 0.64;
+    P.length = V.length = Q.length = 0;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * TAU;
+      Q.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+      P.push({ x: cx + Q[i].x, y: cy + Q[i].y });
+      V.push({ x: 0, y: 0 });
+    }
+    A0 = polyArea();
+    Object.assign(body, { x: cx, y: cy, vx: 0, vy: 0 });
+    Object.assign(core, { x: cx, y: cy, vx: 0, vy: 0 });
+    Object.assign(sq, { s: 0, v: 0, a: 0 });
+    contacts.length = 0;
+    M = [1, 0, 0, 1]; action = null; grab = null;
+  }
+
+  // ---- 当たりの丸（ゲームの計算と同じ：かたい丸が、壁と的ではね返る） ----
+  function stepBody(dt) {
+    const vx0 = body.vx, vy0 = body.vy;
+    if (grab) {
+      const kg = 160, cg = 14;
+      body.vx += (kg * (grab.x + grab.bx - body.x) - cg * body.vx) * dt;
+      body.vy += (kg * (grab.y + grab.by - body.y) - cg * body.vy) * dt;
+    }
+    const fr = 1 - 0.55 * dt;   // 盤面の摩擦
+    body.vx *= fr; body.vy *= fr;
+    follow(body.vx - vx0, body.vy - vy0, 0.65);   // 引っぱる力や摩擦で変わった速さは、まわりの点と中身に少し遅れて伝わる
+    body.x += body.vx * dt; body.y += body.vy * dt;
+    if (body.x - R < box.x0) { body.x = box.x0 + R; if (body.vx < 0) hit(-1, 0, -body.vx, false); }
+    if (body.x + R > box.x1) { body.x = box.x1 - R; if (body.vx > 0) hit(1, 0, body.vx, false); }
+    if (body.y - R < box.y0) { body.y = box.y0 + R; if (body.vy < 0) hit(0, -1, -body.vy, false); }
+    if (body.y + R > box.y1) { body.y = box.y1 - R; if (body.vy > 0) hit(0, 1, body.vy, false); }
+    const dx = target.x - body.x, dy = target.y - body.y, dd = Math.hypot(dx, dy), rr = R + target.r;
+    if (dd < rr) {
+      const nx = dx / (dd || 1), ny = dy / (dd || 1);   // 体から的への向き
+      body.x = target.x - nx * rr; body.y = target.y - ny * rr;
+      const vn = body.vx * nx + body.vy * ny;
+      if (vn > 0) { hitNow = Math.max(hitNow, vn); hit(nx, ny, vn, true); }
+    }
+  }
+  // 速さが変わった分（dvx, dvy）のうち、f の割合を、まわりの点にすぐ伝える（残りは、ばねで遅れてついてくる）
+  function follow(dvx, dvy, f) {
+    if (S.mode === 'rigid') return;
+    for (const v of V) { v.x += dvx * f; v.y += dvy * f; }
+    const fc = Math.min(f, 1 - coreLag());
+    core.vx += dvx * fc; core.vy += dvy * fc;
+  }
+  // 当たった：(nx, ny) は当たった物の向き、vn は当たる速さ
+  function hit(nx, ny, vn, round) {
+    const dvx = -(1 + E) * vn * nx, dvy = -(1 + E) * vn * ny;
+    body.vx += dvx; body.vy += dvy;
+    squash(vn, Math.atan2(ny, nx));
+    if (S.mode === 'rigid') return;
+    // まわりの点は、はね返りの一部を遅れて受け取る。遅れた分だけ、当たった側へ押しつけられて、つぶれる
+    const dv = (1 + E) * vn, keep = Math.min(HIT_LAG * dv, HIT_DEPTH * Math.sqrt(ks()) * R);   // 深さ ≒ 速さ ÷ 揺れの速さ
+    follow(dvx, dvy, 1 - keep / dv);
+    if (vn > R * 1.5) {
+      for (let i = contacts.length - 1; i >= 0; i--) if (contacts[i].nx * nx + contacts[i].ny * ny > 0.8) contacts.splice(i, 1);
+      contacts.push({ nx, ny, round, age: 0 });
+    }
+  }
+
+  // ---- やわらかい体（まわりの点を、形の目標・となりの点・中の量のばねで動かす） ----
+  function stepSoft(dt) {
+    const k = ks(), d = 2 * zeta() * Math.sqrt(k), ke = 2.5 * k, kp = 1.6 * k, kb = 3 * k, db = 2 * Math.sqrt(kb), L = 2 * R * Math.sin(Math.PI / N);
+    const A = polyArea(), press = kp * ((A0 - A) / A0) * R;
+    // 形の目標：構え・呼吸（M）に、当たったときのつぶれ（今の形と同じ数値）を重ねる
+    const G = mul(M, stretch(sq.a, 1 - sq.s, 1 + 0.7 * sq.s));
+    for (let i = 0; i < N; i++) {
+      const gx = body.x + G[0] * Q[i].x + G[1] * Q[i].y, gy = body.y + G[2] * Q[i].x + G[3] * Q[i].y;
+      GX[i] = gx; GY[i] = gy;
+      FX[i] = k * (gx - P[i].x) - d * (V[i].x - body.vx);
+      FY[i] = k * (gy - P[i].y) - d * (V[i].y - body.vy);
+    }
+    for (let i = 0; i < N; i++) {
+      const h = (i + N - 1) % N, j = (i + 1) % N, dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, len = Math.hypot(dx, dy) || 1, f = (ke * (len - L)) / len;
+      FX[i] += f * dx; FY[i] += f * dy; FX[j] -= f * dx; FY[j] -= f * dy;
+      const a = P[h], b = P[j], tx = b.x - a.x, ty = b.y - a.y, tl = Math.hypot(tx, ty) || 1;
+      FX[i] += (press * ty) / tl; FY[i] -= (press * tx) / tl;   // 外向き（中の量が減ると、外へ押す）
+      // 曲がりのばね：となりの点の真ん中からのずれを、形の目標と同じにする（細かいジグザグを消す）
+      const lx = (Q[h].x + Q[j].x) / 2 - Q[i].x, ly = (Q[h].y + Q[j].y) / 2 - Q[i].y;
+      FX[i] += kb * ((a.x + b.x) / 2 - P[i].x - (G[0] * lx + G[1] * ly)) + db * ((V[h].x + V[j].x) / 2 - V[i].x);
+      FY[i] += kb * ((a.y + b.y) / 2 - P[i].y - (G[2] * lx + G[3] * ly)) + db * ((V[h].y + V[j].y) / 2 - V[i].y);
+    }
+    if (grab) {   // つまんだ所を、指のほうへ引っぱる
+      const kg = 1.2 * k + 60, cg = Math.sqrt(kg);
+      for (const [o, w] of [[0, 1], [1, 0.6], [-1, 0.6], [2, 0.25], [-2, 0.25]]) {
+        const i = (grab.i + o + N) % N;
+        const tx = grab.x + grab.px + (Q[i].x - Q[grab.i].x) * 0.7, ty = grab.y + grab.py + (Q[i].y - Q[grab.i].y) * 0.7;
+        FX[i] += w * (kg * (tx - P[i].x) - cg * (V[i].x - body.vx));
+        FY[i] += w * (kg * (ty - P[i].y) - cg * (V[i].y - body.vy));
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      V[i].x += FX[i] * dt; V[i].y += FY[i] * dt;
+      P[i].x += V[i].x * dt; P[i].y += V[i].y * dt;
+    }
+    keepNear(); keepShape(); pressContacts(dt); keepInside(); stepCore(dt, k); untangle();
+  }
+  // 絵が、当たりの丸から離れすぎないようにする（ゲームの計算の丸と、見た目のずれを小さく保つ）
+  function keepNear() {
+    const c = centroid(), dx = c.x - body.x, dy = c.y - body.y, dl = Math.hypot(dx, dy), lim = NEAR * R;
+    if (dl <= lim) return;
+    const ux = dx / dl, uy = dy / dl, sx = ux * (dl - lim), sy = uy * (dl - lim);
+    let mv = 0;
+    for (const v of V) mv += (v.x - body.vx) * ux + (v.y - body.vy) * uy;
+    mv = Math.max(0, mv / N);   // 離れていく速さ（体全体の平均）だけを消す。形は変えない
+    for (let i = 0; i < N; i++) { P[i].x -= sx; P[i].y -= sy; V[i].x -= mv * ux; V[i].y -= mv * uy; }
+    core.x -= sx; core.y -= sy;
+    const away = (core.vx - body.vx) * ux + (core.vy - body.vy) * uy;
+    if (away > 0) { core.vx -= away * ux; core.vy -= away * uy; }
+  }
+  // 網目が裏返りそうな所（となりの点の順番が、顔の中心か重心から見て逆になりそうな所）は、形の目標へ寄せる。
+  // 目標の形は、体の今の重心に置き直して使う（体が当たりの丸から遅れていても、そこだけ飛び出さないように）
+  function untangle() {
+    const lim = 0.03 * R * R;
+    let mvx = 0, mvy = 0;
+    for (const v of V) { mvx += v.x; mvy += v.y; }
+    mvx /= N; mvy /= N;
+    for (let pass = 0; pass < 8; pass++) {
+      const c = centroid();
+      let bad = false;
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N, a = P[i], b = P[j];
+        const c1 = (a.x - core.x) * (b.y - core.y) - (a.y - core.y) * (b.x - core.x);
+        const c2 = (a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x);
+        if (c1 > lim && c2 > lim) continue;
+        bad = true;
+        for (const n of [i, j]) {
+          const tx = c.x + GX[n] - body.x, ty = c.y + GY[n] - body.y;
+          P[n].x += (tx - P[n].x) * 0.7; P[n].y += (ty - P[n].y) * 0.7;
+          V[n].x = mvx; V[n].y = mvy;
+        }
+      }
+      if (!bad) break;
+      const c3 = centroid(), ox = core.x - c3.x, oy = core.y - c3.y, ol = Math.hypot(ox, oy), lc = 0.2 * R;
+      if (ol > lc) { core.x = c3.x + (ox / ol) * lc; core.y = c3.y + (oy / ol) * lc; }
+    }
+  }
+  // つぶれすぎ・伸びすぎを止める（網目が折れないように）
+  function keepShape() {
+    const c = centroid(), lo = 0.6 * R, hi = 1.45 * R;
+    for (let i = 0; i < N; i++) {
+      const dx = P[i].x - c.x, dy = P[i].y - c.y, dl = Math.hypot(dx, dy) || 1;
+      if (dl >= lo && dl <= hi) continue;
+      const s = (dl < lo ? lo : hi) / dl, ux = dx / dl, uy = dy / dl;
+      P[i].x = c.x + dx * s; P[i].y = c.y + dy * s;
+      const vr = (V[i].x - body.vx) * ux + (V[i].y - body.vy) * uy;
+      if (dl < lo ? vr < 0 : vr > 0) { V[i].x -= vr * ux; V[i].y -= vr * uy; }
+    }
+  }
+  function pushOutCircle(p, v, ox, oy, r, bvx, bvy) {
+    const dx = p.x - ox, dy = p.y - oy, dl = Math.hypot(dx, dy);
+    if (dl >= r) return;
+    const ux = dx / (dl || 1), uy = dy / (dl || 1);
+    p.x = ox + ux * r; p.y = oy + uy * r;
+    const vn = (v.x - bvx) * ux + (v.y - bvy) * uy;
+    if (vn < 0) { v.x -= vn * ux; v.y -= vn * uy; }
+  }
+  // 当たった面：当たったあと少しの間、体といっしょに動いて、まわりの点を止める（当たった側が平らになる）
+  function pressContacts(dt) {
+    for (let k = contacts.length - 1; k >= 0; k--) {
+      const c = contacts[k];
+      c.age += dt;
+      const gap = Math.max(0, c.age - HOLD) * AWAY * R;
+      if (gap > 0.6 * R) { contacts.splice(k, 1); continue; }
+      if (c.round) {   // 的（丸い面）
+        const ox = body.x + c.nx * (R + target.r + gap), oy = body.y + c.ny * (R + target.r + gap);
+        for (let i = 0; i < N; i++) pushOutCircle(P[i], V[i], ox, oy, target.r, body.vx, body.vy);
+        continue;
+      }
+      const lim = R + gap;
+      for (let i = 0; i < N; i++) {
+        const p = P[i], v = V[i], s = (p.x - body.x) * c.nx + (p.y - body.y) * c.ny;
+        if (s <= lim) continue;
+        p.x -= (s - lim) * c.nx; p.y -= (s - lim) * c.ny;
+        const vn = (v.x - body.vx) * c.nx + (v.y - body.vy) * c.ny;
+        if (vn > 0) { v.x -= vn * c.nx; v.y -= vn * c.ny; }
+      }
+    }
+  }
+  // 盤面の壁と的には、めりこまない（止めた点は、当たりの丸と同じ速さにする。
+  // 0 にすると、丸がまだ壁へ向かっている間に、点だけが体の内へ強く押しこまれて、網目が折れる）
+  function keepInside() {
+    for (let i = 0; i < N; i++) {
+      const p = P[i], v = V[i];
+      if (p.x < box.x0) { p.x = box.x0; if (v.x < body.vx) v.x = body.vx; }
+      if (p.x > box.x1) { p.x = box.x1; if (v.x > body.vx) v.x = body.vx; }
+      if (p.y < box.y0) { p.y = box.y0; if (v.y < body.vy) v.y = body.vy; }
+      if (p.y > box.y1) { p.y = box.y1; if (v.y > body.vy) v.y = body.vy; }
+      pushOutCircle(p, v, target.x, target.y, target.r, body.vx, body.vy);
+    }
+  }
+  // 中身（顔のあたり）は、まわりより少し遅れて動く
+  function stepCore(dt, k) {
+    const c = centroid();
+    let vx = 0, vy = 0;
+    for (const v of V) { vx += v.x; vy += v.y; }
+    vx /= N; vy /= N;
+    if (S.lag < 0.01) { Object.assign(core, { x: c.x, y: c.y, vx, vy }); return; }
+    const kc = k * (3.2 - 2.4 * S.lag), dc = 2 * Math.max(0.06, zeta()) * Math.sqrt(kc);
+    core.vx += (kc * (c.x - core.x) - dc * (core.vx - vx)) * dt;
+    core.vy += (kc * (c.y - core.y) - dc * (core.vy - vy)) * dt;
+    core.x += core.vx * dt; core.y += core.vy * dt;
+    const ox = core.x - c.x, oy = core.y - c.y, ol = Math.hypot(ox, oy), lim = 0.2 * R;
+    if (ol > lim) { core.x = c.x + (ox / ol) * lim; core.y = c.y + (oy / ol) * lim; }
+  }
+
+  // ---- つぶれ：当たったときに、絵全体がつぶれ・伸びる（試し遊びのページの squash と同じ数値）。
+  //      今の形は、これだけ。やわらかい体は、これを形の目標にして、まわりの点が遅れてついていく ----
+  function squash(speed, ang) {
+    let amt = Math.min(0.3, (speed * (21 / R)) / 1800) * 1.35;   // ページの速さに直す（中くらいのぷにの半径21）
+    if (S.mode === 'soft') amt *= 0.75 + 0.5 * S.soft;           // やわらかいほど、深くつぶれる（ふつうで同じ）
+    if (amt > sq.s) { sq.s = amt; sq.v = 0; sq.a = ang; }
+  }
+  function stepSquash(dt) {
+    // 戻るばね：今の形はページと同じ（260、14）。やわらかい体は、やわらかさに合わせる（ふつうで、ほぼ同じ）
+    const k2 = S.mode === 'soft' ? 0.82 * ks() : 260, c2 = S.mode === 'soft' ? 0.86 * Math.sqrt(k2) : 14;
+    sq.v += (-k2 * sq.s - c2 * sq.v) * dt; sq.s += sq.v * dt;
+  }
+
+  // ---- 動き（ボタン） ----
+  const mul = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3]];
+  function stretch(ang, along, across) {   // ang の向きに along 倍、横に across 倍
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return [along * c * c + across * s * s, (along - across) * c * s, (along - across) * c * s, along * s * s + across * c * c];
+  }
+  function give(vx, vy) {   // 当たりの丸を、はじく
+    body.vx += vx; body.vy += vy;
+    if (S.mode === 'rigid') return;
+    follow(vx, vy, 0.88);
+    // 飛び出すときに、進む向きに少し伸びる（あとで、ぷるんと戻る）
+    const sp = Math.hypot(vx, vy), ux = vx / (sp || 1), uy = vy / (sp || 1), s = Math.min(3.2 * R, 0.2 * sp);
+    for (let i = 0; i < N; i++) {
+      const qx = Q[i].x / R, qy = Q[i].y / R, a = qx * ux + qy * uy, b = qy * ux - qx * uy;   // 進む向きと、その横
+      V[i].x += s * (a * ux + 0.6 * b * uy); V[i].y += s * (a * uy - 0.6 * b * ux);
+    }
+  }
+  function poke(ax, ay) {   // (ax, ay) の向きの側を、内へ押す
+    if (S.mode === 'rigid') { sq.s = Math.max(sq.s, 0.14); sq.v = 0; sq.a = Math.atan2(ay, ax); return; }
+    for (let i = 0; i < N; i++) {
+      const qx = Q[i].x / R, qy = Q[i].y / R, c = qx * ax + qy * ay;
+      if (c > 0.3) { const s = ((c - 0.3) / 0.7) * R * 5; V[i].x -= qx * s; V[i].y -= qy * s; }
+    }
+  }
+  function act(name) {
+    if (name === 'reset') { reset(); return; }
+    if (name === 'flick') { const a = Math.random() * TAU; give(Math.cos(a) * R * 15, Math.sin(a) * R * 15); return; }
+    if (name === 'wall') { give(R * 16, R * 1.5); return; }
+    if (name === 'poke') { const a = Math.random() * TAU; poke(Math.cos(a), Math.sin(a)); return; }
+    if (name === 'press') { action = { name, t: 0 }; return; }
+    if (name === 'attack') action = { name, t: 0, dir: Math.atan2(target.y - body.y, target.x - body.x) };
+  }
+  function updateAction(dt) {
+    let Ma = [1, 0, 0, 1];
+    const a = action;
+    if (a) {
+      a.t += dt;
+      if (a.name === 'press') {
+        if (a.t < 0.45) {
+          Ma = stretch(Math.PI / 2, 0.66, 1.3);
+          if (S.mode === 'rigid') { sq.s = Math.max(sq.s, 0.3); sq.a = Math.PI / 2; sq.v = 0; }
+        } else action = null;
+      } else if (a.name === 'attack') {
+        if (a.t < 0.26) {   // ためる：攻撃の向きに縮んで、少し下がる
+          Ma = stretch(a.dir, 0.78, 1.18);
+          if (!a.back) { a.back = true; give(-Math.cos(a.dir) * R * 1.6, -Math.sin(a.dir) * R * 1.6); }
+        } else if (!a.hit && a.t < 0.95) {   // 伸びて飛び出す
+          Ma = stretch(a.dir, 1.22, 0.86);
+          if (!a.go) { a.go = true; give(Math.cos(a.dir) * R * 18, Math.sin(a.dir) * R * 18); }
+        } else action = null;
+      }
+    }
+    const b = S.breathe ? 0.022 * Math.sin((t * TAU) / 1.7) : 0;
+    const Mt = mul(Ma, [1 + b, 0, 0, 1 - b]), rate = Math.min(1, dt * 22);
+    for (let i = 0; i < 4; i++) M[i] += (Mt[i] - M[i]) * rate;
+  }
+
+  // ---- 描く ----
+  function affine(s0, s1, s2, d0, d1, d2) {   // 元の三角形を、行き先の三角形に写す変換
+    const x10 = s1[0] - s0[0], y10 = s1[1] - s0[1], x20 = s2[0] - s0[0], y20 = s2[1] - s0[1];
+    const det = x10 * y20 - x20 * y10;
+    if (Math.abs(det) < 1e-9) return null;
+    const u1 = d1[0] - d0[0], u2 = d2[0] - d0[0], w1 = d1[1] - d0[1], w2 = d2[1] - d0[1];
+    const a = (u1 * y20 - u2 * y10) / det, c = (u2 * x10 - u1 * x20) / det;
+    const b = (w1 * y20 - w2 * y10) / det, d = (w2 * x10 - w1 * x20) / det;
+    return [a, b, c, d, d0[0] - a * s0[0] - c * s0[1], d0[1] - b * s0[0] - d * s0[1]];
+  }
+  function tri(img, s0, s1, s2, d0, d1, d2) {
+    const m = affine(s0, s1, s2, d0, d1, d2);
+    if (!m) return;
+    const gx = (d0[0] + d1[0] + d2[0]) / 3, gy = (d0[1] + d1[1] + d2[1]) / 3;
+    const ex = (p) => { const dx = p[0] - gx, dy = p[1] - gy, l = Math.hypot(dx, dy) || 1, k = (l + 0.7) / l; return [gx + dx * k, gy + dy * k]; };
+    const e0 = ex(d0), e1 = ex(d1), e2 = ex(d2);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.clip();
+    ctx.setTransform(dpr * m[0], dpr * m[1], dpr * m[2], dpr * m[3], dpr * m[4], dpr * m[5]);
+    const x0 = Math.max(0, Math.floor(Math.min(s0[0], s1[0], s2[0])) - 1), y0 = Math.max(0, Math.floor(Math.min(s0[1], s1[1], s2[1])) - 1);
+    const x1 = Math.min(SIDE, Math.ceil(Math.max(s0[0], s1[0], s2[0])) + 1), y1 = Math.min(SIDE, Math.ceil(Math.max(s0[1], s1[1], s2[1])) + 1);
+    if (x1 > x0 && y1 > y0) ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+    ctx.restore();
+  }
+  // 網目の点：行き先（画面）と、元（絵）の位置
+  function meshPoints(sample) {
+    const c = centroid(), rings = RINGS.concat([1 / sample.body]), ri = sample.body * HALF;
+    const dst = [], src = [];
+    for (const f of rings) {
+      const dr = [], sr = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * TAU;
+        if (f <= 1) dr.push([core.x + (P[i].x - core.x) * f, core.y + (P[i].y - core.y) * f]);
+        else dr.push([c.x + (P[i].x - c.x) * f, c.y + (P[i].y - c.y) * f]);   // はみ出しの輪は、体のまわりの外へ伸ばす
+        sr.push([HALF + Math.cos(a) * ri * f, HALF + Math.sin(a) * ri * f]);
+      }
+      dst.push(dr); src.push(sr);
+    }
+    return { dst, src, cd: [core.x, core.y], cs: [HALF, HALF] };
+  }
+  function drawHitCircle() {   // 当たりの丸（ゲームの計算で使う丸）
+    ctx.save();
+    ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = colors.ink; ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.arc(body.x, body.y, R, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  function drawSoft(img, sample) {
+    const m = meshPoints(sample), K = m.dst.length;
+    // 影（体の形のまま、少し下に）
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) { const p = P[i]; if (i) ctx.lineTo(p.x + R * 0.04, p.y + R * 0.13); else ctx.moveTo(p.x + R * 0.04, p.y + R * 0.13); }
+    ctx.closePath(); ctx.fillStyle = 'rgba(40, 28, 64, 0.13)'; ctx.fill();
+    if (img) {
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N;
+        tri(img, m.cs, m.src[0][i], m.src[0][j], m.cd, m.dst[0][i], m.dst[0][j]);
+        for (let k = 0; k < K - 1; k++) {
+          tri(img, m.src[k][i], m.src[k][j], m.src[k + 1][j], m.dst[k][i], m.dst[k][j], m.dst[k + 1][j]);
+          tri(img, m.src[k][i], m.src[k + 1][j], m.src[k + 1][i], m.dst[k][i], m.dst[k + 1][j], m.dst[k + 1][i]);
+        }
+      }
+    }
+    if (S.mesh) {
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(201, 58, 110, 0.75)';
+      ctx.beginPath();
+      for (let k = 0; k < K; k++) for (let i = 0; i <= N; i++) { const p = m.dst[k][i % N]; if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+      for (let i = 0; i < N; i++) { ctx.moveTo(m.cd[0], m.cd[1]); for (let k = 0; k < K; k++) ctx.lineTo(m.dst[k][i][0], m.dst[k][i][1]); }
+      ctx.stroke();
+      ctx.fillStyle = '#C93A6E';
+      for (let i = 0; i < N; i++) { ctx.beginPath(); ctx.arc(P[i].x, P[i].y, 2.6, 0, TAU); ctx.fill(); }
+      drawHitCircle();
+    }
+  }
+  function drawRigid(img, sample) {
+    ctx.beginPath(); ctx.ellipse(body.x + R * 0.04, body.y + R * 0.13, R, R, 0, 0, TAU); ctx.fillStyle = 'rgba(40, 28, 64, 0.13)'; ctx.fill();
+    if (img) {
+      ctx.save();
+      ctx.translate(body.x, body.y);
+      ctx.transform(M[0], M[2], M[1], M[3], 0, 0);
+      ctx.rotate(sq.a); ctx.scale(1 - sq.s, 1 + sq.s * 0.7); ctx.rotate(-sq.a);
+      const s = R / (sample.body * HALF);
+      ctx.drawImage(img, -HALF * s, -HALF * s, SIDE * s, SIDE * s);
+      ctx.restore();
+    }
+    if (S.mesh) drawHitCircle();
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  let colors = {};
+  function readColors() { colors = { board: css('--board'), dot: css('--dot'), rim: css('--rim'), ink: css('--ink') }; }
+  function drawBoard() {
+    ctx.fillStyle = colors.board;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(3, 3, W - 6, H - 6, 18); else ctx.rect(3, 3, W - 6, H - 6); ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = colors.rim; ctx.stroke();
+    ctx.fillStyle = colors.dot;
+    const g = Math.max(18, Math.round(W / 16));
+    for (let y = g; y < H - 8; y += g) for (let x = g; x < W - 8; x += g) { ctx.beginPath(); ctx.arc(x, y, 1.4, 0, TAU); ctx.fill(); }
+  }
+  function drawTarget() {   // 攻撃の的（敵）
+    const sx = Math.cos(target.sa) * target.shake, x = target.x + sx, y = target.y, r = target.r;
+    ctx.beginPath(); ctx.arc(x + r * 0.04, y + r * 0.13, r, 0, TAU); ctx.fillStyle = 'rgba(40, 28, 64, 0.13)'; ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#9C8BD6'); g.addColorStop(1, '#5B4A9A');
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + s * r * 0.3, y - r * 0.05, r * 0.13, r * 0.17, 0, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#2A2140';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * r * 0.3, y - r * 0.02, r * 0.07, 0, TAU); ctx.fill(); }
+    if (target.flash > 0) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.7 * target.flash).toFixed(3) + ')'; ctx.fill(); }
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.imageSmoothingQuality = 'high';
+    drawBoard(); drawTarget();
+    const sample = SAMPLES[S.sample], img = tex[S.sample];
+    if (S.mode === 'rigid') drawRigid(img, sample); else drawSoft(img, sample);
+  }
+
+  // ---- 動かす ----
+  let auto = 0.7;
+  function simulate(dt) {
+    t += dt;
+    if (auto > 0) { auto -= dt; if (auto <= 0) act('wall'); }   // 開いたときに一度、壁にぶつけて見せる
+    updateAction(dt);
+    hitNow = 0;
+    const sub = 8, h = dt / sub;
+    for (let i = 0; i < sub; i++) { stepBody(h); stepSquash(h); if (S.mode === 'soft') stepSoft(h); }
+    if (hitNow > R * 4) {
+      target.flash = 1; target.shake = R * 0.14; target.sa = 0;
+      if (action && action.name === 'attack' && action.go) { action.hit = true; M = [1, 0, 0, 1]; }   // 伸びをやめて、つぶれを見せる
+    }
+    target.flash = Math.max(0, target.flash - dt * 3.5); target.shake *= Math.exp(-dt * 10); target.sa += dt * 60;
+  }
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (!paused) simulate(S.slow ? dt / 4 : dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- 操作 ----
+  function ptr(e) { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; }
+  cv.addEventListener('pointerdown', (e) => {
+    const p = ptr(e);
+    if (Math.hypot(p.x - body.x, p.y - body.y) > R * 1.3) return;
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < N; i++) { const d = Math.hypot(P[i].x - p.x, P[i].y - p.y); if (d < bd) { bd = d; best = i; } }
+    grab = { x: p.x, y: p.y, sx: p.x, sy: p.y, i: best, bx: body.x - p.x, by: body.y - p.y, px: P[best].x - p.x, py: P[best].y - p.y, moved: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (_) { /* 使えないときはそのまま */ }
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!grab) return;
+    const p = ptr(e);
+    grab.x = p.x; grab.y = p.y;
+    if (Math.hypot(p.x - grab.sx, p.y - grab.sy) > 6) grab.moved = true;
+  });
+  const release = () => {
+    if (!grab) return;
+    const g = grab;
+    grab = null;
+    if (!g.moved) { const dx = g.sx - body.x, dy = g.sy - body.y, l = Math.hypot(dx, dy) || 1; poke(dx / l, dy / l); }
+  };
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
+  document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { S.mode = r.value; reset(); }));
+  document.querySelectorAll('input[name=sample]').forEach((r) => r.addEventListener('change', () => { S.sample = r.value; }));
+  const sliders = { soft: ['かため', 'ふつう', 'やわらかい'], jiggle: ['すぐ止まる', 'ふつう', '長く揺れる'], lag: ['なし', 'ふつう', '大きい'] };
+  for (const id of Object.keys(sliders)) {
+    const el = $(id), out = $(id + '-v');
+    const sync = () => { S[id] = el.value / 100; const w = sliders[id]; out.textContent = S[id] < 0.25 ? w[0] : S[id] > 0.75 ? w[2] : w[1]; };
+    el.addEventListener('input', sync); sync();
+  }
+  for (const id of ['breathe', 'mesh', 'slow']) { const el = $(id); S[id] = el.checked; el.addEventListener('change', () => { S[id] = el.checked; }); }
+  $('file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type) || f.size > 5 * 1024 * 1024) { $('fmsg').textContent = '5MB までの絵（PNG、WebP、JPEG、GIF）を選んでください。'; return; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      tex.user = fromImage(im); URL.revokeObjectURL(url);
+      const r = $('sample-user'); r.disabled = false; r.checked = true; S.sample = 'user';
+      $('fmsg').textContent = '「' + f.name + '」を読み込みました。';
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); $('fmsg').textContent = '絵を読み込めませんでした。'; };
+    im.src = url;
+  });
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  if (mq && mq.addEventListener) mq.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let rw = 0;
+  window.addEventListener('resize', () => { const w = cv.parentElement.clientWidth; if (Math.abs(w - rw) > 2) { rw = w; resize(); } });
+  readColors(); rw = cv.parentElement.clientWidth; resize();
+  // 確かめるための入り口（ページの動きには使わない）
+  window.__motion = {
+    S, act, P, V, body, core, sq, contacts, target, centroid, simulate,
+    get R() { return R; }, get box() { return box; }, get action() { return action; },
+    pause(on) { paused = !!on; auto = 0; },
+  };
+  requestAnimationFrame((now) => { last = now; frame(now); });
+})();
+</script>
+</body>
+</html>

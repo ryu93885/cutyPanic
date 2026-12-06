@@ -3,7 +3,7 @@
   "id": "looks",
   "status": "test",
   "name": "見た目のきまり",
-  "note": "絵の場所は、リポジトリの art/ から書く（型は docs/art_format.md。D-101、D-109）。敵とぷにの絵は、それぞれのデータの look.art に書く。そこが null のときは、ここの defaultArt（絵のない敵・ぷにに使う絵）を使い、それも null なら、今の形（敵は色の体、ぷには白いまる）で出す。今は敵1号の絵を、すべての敵に使う",
+  "note": "絵の場所は、リポジトリの art/ から書く（型は docs/art_format.md。D-101、D-109）。敵とぷにの絵は、それぞれのデータの look.art に書く。そこが null のときは、ここの defaultArt（絵のない敵・ぷにに使う絵）を使い、それも null なら、今の形（敵は色の体、ぷには白いまる）で出す。敵1号は暫定でボスの絵（ボスの look.art。D-111）。敵2号ができたら、モブ（ボスでない敵）の絵として defaultArt.enemy に入れる",
   "elements": { "mm": "elements/el_mm.png", "ob": "elements/el_ob.png", "tn": "elements/el_tn.png" },
-  "defaultArt": { "enemy": "enemies/enemy01.png", "puni": null }
+  "defaultArt": { "enemy": null, "puni": null }
 }

@@ -14,5 +14,5 @@
   "attack": "normal",
   "tempo": false,
   "skills": ["es_aim"],
-  "look": { "art": null, "note": "" }
+  "look": { "art": "enemies/enemy01.png", "note": "敵1号（暫定でボスの絵。D-111）" }
 }

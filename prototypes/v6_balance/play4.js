@@ -15,6 +15,8 @@
 //   node play4.js human7   … 第7版を人が遊んだ記録（試し：トゲの床、チームの形 c。2026-12-07）と、自動の操作（人に近い操作、
 //                           それを人の今回の速さにしたもの、V-6 と同じ操作）を比べる。ギミックのないステージ1も測る（各40戦で240戦）。
 //                           敵を倒した時刻と、敵・ユニットがトゲの床の上にいた時間も数える（調べもの用の書きかえ patchHuman7）
+//   node play4.js flick8   … はじく速さ（rules/battle.json の flick.speed。第8版。D-120）を比べる。①全部のステージで 1250（第7版）・1375・1440・1500（各20戦）、
+//                           ②ステージ1で、1250〜1500 と、1375・1500 のときに敵の HP を 1.1・1.15・1.2倍にして長さを戻す形（各40戦）。人に近い操作と V-6 と同じ操作の両方（約8千8百戦）
 // goals の now は、今のデータ（第5版：てっぺき6回、かべは味方も跳ね返す）。teppeki は、第4版のデータ（てっぺき5回）で測ったときのもの（D-93 を決めるため）
 //   N=20 node play4.js …   … 対戦の数を減らして早く回す（ためし用）
 // 結果は results/play4_<名前>.json に書く
@@ -399,7 +401,43 @@ async function human7() {
   save('human7', { n: N, human: HUMAN7, humanSum: human, names: NAMES, out });
 }
 
+// ---- flick8：はじく速さを比べる（2026-12-08。D-120。../../docs/balance.md の 7-14） ----
+// 測り方は estimate.js と同じ（戦闘の長さの上限も同じ300秒）。はじく速さは params.objs の FLICK で、敵の HP は slotMods の hpMul で変える（データは変えない）
+const FLICK_SPEEDS = [1250, 1375, 1440, 1500];
+const ALL_STAGES = ['s001', 's002', 's003', 'try_block', 'try_bumper', 'try_thorns'];
+const KINDS = [['people', '人に近い操作'], ['standard', 'V-6 と同じ操作']];
+async function flick8() {
+  const n1 = +(process.env.N || 20), n2 = 2 * n1;
+  const spec = (kind, stage, comp, seed, speed, hpk) => ({ aim: 'human', ...(kind === 'people' ? PEOPLE : {}), noDefeat: true, use: { smart: true }, stage, comp, seed,
+    params: { objs: { FLICK: { speed } } }, ...(hpk !== 1 ? { slotMods: { hpMul: hpk } } : {}) });
+  const specs = [];
+  for (const [kind] of KINDS) for (const speed of FLICK_SPEEDS) for (const stage of ALL_STAGES) for (const comp of COMPS) for (const seed of seeds(n1))
+    specs.push({ ...spec(kind, stage, comp, seed, speed, 1), _k: 'all|' + kind + '|' + speed + '|1|' + stage });
+  const s1 = FLICK_SPEEDS.map((v) => [v, 1]).concat([1375, 1500].flatMap((v) => [1.1, 1.15, 1.2].map((h) => [v, h])));
+  for (const [kind] of KINDS) for (const [speed, hpk] of s1) for (const comp of COMPS) for (const seed of seeds(n2))
+    specs.push({ ...spec(kind, 's001', comp, seed, speed, hpk), _k: 's1|' + kind + '|' + speed + '|' + hpk + '|s001' });
+  const g = await runAll(specs);
+  const sum = (rs) => ({ t: mean(rs.map((r) => r.t)), takenPct: 100 * mean(rs.map((r) => r.taken / r.teamMax)), netPct: 100 * mean(rs.map((r) => r.lossRaw / r.teamMax)), zero: rs.filter((r) => r.hpLeft <= 0).length / rs.length,
+    attacks: mean(rs.map((r) => r.attacks)), count: mean(rs.map((r) => r.count)), ops: mean(rs.map((r) => r.ops)),
+    pop: mean(rs.map((r) => r.events.pop)), brk: mean(rs.map((r) => r.events.brk)), merge: mean(rs.map((r) => r.events.merge)), n: rs.length });
+  const out = {};
+  for (const [k, rs] of g) out[k] = sum(rs);
+  const line = (o) => f1(o.t) + '秒　受けた ' + f1(o.takenPct) + '%（差し引き ' + f1(o.netPct) + '%）　HP 0 ' + Math.round(100 * o.zero) + '%　敵の攻撃 ' + f1(o.attacks) + '回　飛び出し ' + f1(o.pop) + '回　割れた ' + o.brk.toFixed(2) + '回　合体 ' + f1(o.merge) + '回';
+  for (const [kind, label] of KINDS) {
+    console.log('\n' + label + '：全部のステージ（各ステージ × 5つの形 × ' + n1 + '戦の平均）');
+    for (const speed of FLICK_SPEEDS) {
+      const rs = ALL_STAGES.flatMap((st) => g.get('all|' + kind + '|' + speed + '|1|' + st));
+      out['all|' + kind + '|' + speed + '|1|ALL'] = sum(rs);
+      console.log('  はじく速さ ' + speed + '：' + line(out['all|' + kind + '|' + speed + '|1|ALL']));
+    }
+    for (const st of ALL_STAGES) console.log('  ' + st + '：' + FLICK_SPEEDS.map((v) => v + ' ' + f1(out['all|' + kind + '|' + v + '|1|' + st].t) + '秒・' + f1(out['all|' + kind + '|' + v + '|1|' + st].takenPct) + '%').join('　'));
+    console.log(label + '：ステージ1（5つの形 × ' + n2 + '戦）');
+    for (const [speed, hpk] of s1) console.log('  はじく速さ ' + speed + (hpk !== 1 ? '・敵の HP ' + hpk + '倍' : '') + '：' + line(out['s1|' + kind + '|' + speed + '|' + hpk + '|s001']));
+  }
+  save('flick8', { n: n1, nStage1: n2, speeds: FLICK_SPEEDS, stages: ALL_STAGES, out });
+}
+
 const what = process.argv[2];
-const run = { choose, hp, goals, teppeki, tepuse, wall, wallcap, enemyatk, human7 }[what];
-if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall | wallcap | enemyatk | human7'); process.exit(1); }
+const run = { choose, hp, goals, teppeki, tepuse, wall, wallcap, enemyatk, human7, flick8 }[what];
+if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall | wallcap | enemyatk | human7 | flick8'); process.exit(1); }
 run().catch((e) => { console.error(e); process.exit(1); });

@@ -137,6 +137,8 @@ function check(files) {
   need('rules/battle.json', RB.affinity, ['adv', 'dis'], isNum, '数');
   need('rules/battle.json', RB.moveSteps, ['low', 'normal', 'high'], isNum, '数');
   need('rules/battle.json', RB.money, ['cost', 'reward', 'start'], isNum, '数');
+  need('rules/battle.json', RB.flick, ['speed'], isNum, '数');   // はじく速さ（第8版）
+  if (RB.flick && isNum(RB.flick.speed) && (RB.flick.speed < 600 || RB.flick.speed > 2500)) E('rules/battle.json', 'flick.speed（はじく速さ）は 600〜2500 の数（第7版は 1250）');
   for (const [b, v] of Object.entries(RD.bodies || {})) need('rules/bodies.json', v, ['r', 'mass', 'hp', 'interval', 'atk', 'vmin', 'vmax'], isNum, '数（体 ' + b + '）');
   for (const k of ['normal', 'minion', 'boss']) if (!(RD.bodies || {})[k]) E('rules/bodies.json', '体 ' + k + ' がない');
   for (const [a, v] of Object.entries(RD.attacks || {})) need('rules/bodies.json', v, ['atk', 'every'], isNum, '数（攻撃の型 ' + a + '）');

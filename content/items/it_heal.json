@@ -6,5 +6,5 @@
   "effects": [{ "part": "heal", "rate": 0.15 }],
   "life": 15,
   "look": { "mark": "heart", "color": "#FF5C8A" },
-  "memo": "第7版の試し（D-113）。かいふくのスキル（sk_heal）より少し多い"
+  "memo": "第7版で試した（D-113）。今のまま進める（D-115）。消えるまでの時間（life）は U-61。かいふくのスキル（sk_heal）より少し多い"
 }

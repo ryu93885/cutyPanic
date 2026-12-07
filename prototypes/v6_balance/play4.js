@@ -12,13 +12,16 @@
 //   node play4.js wallcap  … かべづくりの壁の長さの上限（D-97）を比べる（操作の間隔1.5秒、3千戦）。1回で作った壁の長さも数える
 //   node play4.js enemyatk … 敵のスキル（攻撃の仕方。D-100）の設定ごとに比べる（データのまま・みんな振動・ビーム・落下・3つを順番に。9百戦）。
 //                           自動の操作は、敵の攻撃をよけようとはしない（よけた分は、ユニットがたまたま範囲の外にいたもの）
+//   node play4.js human7   … 第7版を人が遊んだ記録（試し：トゲの床、チームの形 c。2026-12-07）と、自動の操作（人に近い操作、
+//                           それを人の今回の速さにしたもの、V-6 と同じ操作）を比べる。ギミックのないステージ1も測る（各40戦で240戦）。
+//                           敵を倒した時刻と、敵・ユニットがトゲの床の上にいた時間も数える（調べもの用の書きかえ patchHuman7）
 // goals の now は、今のデータ（第5版：てっぺき6回、かべは味方も跳ね返す）。teppeki は、第4版のデータ（てっぺき5回）で測ったときのもの（D-93 を決めるため）
 //   N=20 node play4.js …   … 対戦の数を減らして早く回す（ためし用）
 // 結果は results/play4_<名前>.json に書く
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { openBench, contentSkills, PLAY } = require('./bench');
+const { openBench, contentSkills, PLAY, PEOPLE } = require('./bench');
 const { summarize, mean } = require('./stats');
 
 const STAGES = ['s001', 's002', 's003'];
@@ -325,7 +328,78 @@ async function enemyatk() {
   save('enemyatk', { n: N, names: NAMES, out });
 }
 
+// ---- human7：第7版を人が遊んだ記録と、自動の操作を比べる（2026-12-07。U-19。../../docs/balance.md の 7-13） ----
+// 人の記録は、試し遊びのページの「結果をコピー」の文から写した（1回）。アイテムは、敵を倒すとその場所に落ち、15秒で消えるので、
+// 拾った時刻から、敵を倒した時刻の幅がわかる（回復のハートは1体目、ゲージの星は2体目を倒したときに落ちる。決着の3体目は落とさない）
+const HUMAN7 = { stage: 'try_thorns', comp: 'c', t: 259.7, ops: 70, count: 291, moveTurns: 88, attacks: 16,
+  teamMax: 8597600, taken: 9137896, thornDmg: 6319236, thornHits: 49, healed: 1289640, hpLeft: 749344,
+  picks: { it_heal: 34.6, it_gauge: 215.4 }, itemLife: 15 };
+// 敵を倒した時刻（敵ごと）と、トゲの床の上にいた秒数（敵ごと、ユニットの合計）と、アイテムが落ちてから拾うまでの秒数を state.diag に書く。
+// 上にいるかは、トゲの床のダメージと同じ決め方
+function patchHuman7(h) {
+  const a = '    if (state.gimmicks.length) thornTouches(dt);   // トゲの床（第7版）\n';
+  const b = '    it.taken = true;\n    state.picked += 1;\n';
+  if (!h.includes(a) || !h.includes(b)) throw new Error('書きかえる場所が見つからない');
+  h = h.replace(b, b + '    { const d = state.diag || (state.diag = { unitOn: 0, en: {} }); (d.pick || (d.pick = [])).push(it.t); }\n');
+  return h.replace(a, a + '    if (state.phase === \'play\') { const d = state.diag || (state.diag = { unitOn: 0, en: {} });\n'
+    + '      for (const e of state.enemies) { const x = d.en[e.no] || (d.en[e.no] = { base: e.base, on: 0, down: null }); x.down = e.downAt;\n'
+    + '        if (e.alive && state.gimmicks.some((g) => g.thorns && shapeDist(g, e.x, e.y) <= e.r * THORN_REACH)) x.on += dt; }\n'
+    + '      for (const u of state.units) if (!u.dead && state.gimmicks.some((g) => g.thorns && shapeDist(g, u.x, u.y) <= u.r * THORN_REACH)) d.unitOn += dt; }\n');
+}
+async function human7() {
+  const N = +(process.env.N || 40), SLOW = +(HUMAN7.t / HUMAN7.ops).toFixed(1);
+  const V = { people: { ...PEOPLE }, slow: { ...PEOPLE, every: SLOW }, standard: { aim: 'human', every: 1.2 } };
+  const NAMES = { people: '人に近い自動の操作（1.5秒に1回）', slow: '人に近い自動の操作を、人の今回の速さに（' + SLOW + '秒に1回）', standard: 'V-6 と同じ自動の操作（1.2秒に1回）' };
+  const ST = ['try_thorns', 's001'];
+  const specs = [];
+  for (const v of Object.keys(V)) for (const stage of ST) for (const seed of seeds(N))
+    specs.push({ ...BASE, maxT: 900, ...V[v], stage, comp: HUMAN7.comp, seed, _k: v + '|' + stage });
+  console.log('第7版を人が遊んだ記録と比べる（チームの形 ' + HUMAN7.comp + '、' + N + '戦ずつ）');
+  const g = await runAll(specs, patchHuman7);
+  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p * b.length))]; };
+  const H = HUMAN7, pc = (x) => (100 * x) / H.teamMax;
+  const kill1 = [H.picks.it_heal - H.itemLife, H.picks.it_heal], kill2 = [H.picks.it_gauge - H.itemLife, H.picks.it_gauge];
+  const human = { t: H.t, ops: H.ops, opsPerMin: (60 * H.ops) / H.t, count: H.count, moveTurns: H.moveTurns, attacks: H.attacks,
+    takenPct: pc(H.taken), thornPct: pc(H.thornDmg), enemyPct: pc(H.taken - H.thornDmg), thornHits: H.thornHits, thornPerMin: (60 * H.thornHits) / H.t,
+    healPct: pc(H.healed), hpLeftPct: pc(H.hpLeft), kill1, kill2, kill3: H.t, gap12: [kill2[0] - kill1[1], kill2[1] - kill1[0]] };
+  console.log('人（1回）　時間 ' + f1(H.t) + '秒　操作 ' + H.ops + '回（1分に ' + f1(human.opsPerMin) + '回）　衝突カウント ' + H.count + '　移動カウント ' + H.moveTurns + '　敵の攻撃 ' + H.attacks + '回');
+  console.log('  受けた ' + f1(human.takenPct) + '%（トゲ ' + f1(human.thornPct) + '%・' + H.thornHits + '回、敵 ' + f1(human.enemyPct) + '%）　回復 ' + f1(human.healPct) + '%　残り ' + f1(human.hpLeftPct) + '%');
+  console.log('  倒した時刻：1体目 ' + kill1.map(f1).join('〜') + '秒、2体目 ' + kill2.map(f1).join('〜') + '秒、3体目 ' + f1(H.t) + '秒（1体目から2体目まで ' + human.gap12.map(f1).join('〜') + '秒）');
+  const out = {};
+  for (const v of Object.keys(V)) for (const stage of ST) {
+    const rs = g.get(v + '|' + stage);
+    const ks = rs.map((r) => Object.values(r.diag.en).map((x) => (x.down === null ? r.t : x.down)).sort((a, b) => a - b));
+    const ts = rs.map((r) => r.t), gaps = ks.map((k) => k[1] - k[0]);
+    const en = {};
+    for (const r of rs) for (const x of Object.values(r.diag.en)) {
+      const e = en[x.base] || (en[x.base] = { n: 0, down: 0, onShare: 0 });
+      const life = x.down === null ? r.t : x.down;
+      e.n += 1; e.down += life; e.onShare += life > 0 ? x.on / life : 0;
+    }
+    for (const e of Object.values(en)) { e.down /= e.n; e.onShare /= e.n; }
+    const o = { n: rs.length, t: mean(ts), t50: q(ts, 0.5), t90: q(ts, 0.9), tMax: Math.max(...ts),
+      kills: [0, 1, 2].map((i) => mean(ks.map((k) => k[i]))), gap12: mean(gaps), gap12Max: Math.max(...gaps), gap12Over: gaps.filter((x) => x >= human.gap12[0]).length / rs.length,
+      ops: mean(rs.map((r) => r.ops)), opsPerMin: mean(rs.map((r) => (60 * r.ops) / r.t)), count: mean(rs.map((r) => r.count)), moveTurns: mean(rs.map((r) => r.moveTurns)), attacks: mean(rs.map((r) => r.attacks)),
+      takenPct: mean(rs.map((r) => (100 * r.taken) / r.teamMax)), thornPct: mean(rs.map((r) => (100 * r.gim.thornDmg) / r.teamMax)), enemyPct: mean(rs.map((r) => (100 * (r.taken - r.gim.thornDmg)) / r.teamMax)),
+      thornHits: mean(rs.map((r) => r.gim.thornHits)), thornPerMin: mean(rs.map((r) => (60 * r.gim.thornHits) / r.t)), healPct: mean(rs.map((r) => (100 * r.gim.itemHealed) / r.teamMax)),
+      zero: rs.filter((r) => r.downAt !== null).length / rs.length, unitOnPerSec: mean(rs.map((r) => r.diag.unitOn / r.t)), enemies: en };
+    const picks = rs.flatMap((r) => r.diag.pick || []), drops = rs.reduce((a, r) => a + r.gim.drops, 0);
+    o.items = { drops: drops / rs.length, pickRate: drops ? picks.length / drops : 0, wait: picks.length ? mean(picks) : 0, wait50: picks.length ? q(picks, 0.5) : 0, wait90: picks.length ? q(picks, 0.9) : 0,
+      within: Object.fromEntries([5, 8, 10, 12].map((s) => [s, drops ? picks.filter((x) => x <= s).length / drops : 0])) };
+    out[v + '|' + stage] = o;
+    console.log(NAMES[v] + '　' + stage);
+    console.log('  時間 ' + f1(o.t) + '秒（真ん中 ' + f1(o.t50) + '、上から1割 ' + f1(o.t90) + '、いちばん長い ' + f1(o.tMax) + '）　操作 ' + f1(o.ops) + '回（1分に ' + f1(o.opsPerMin) + '回）　衝突カウント ' + Math.round(o.count) + '　移動カウント ' + Math.round(o.moveTurns) + '　敵の攻撃 ' + f1(o.attacks) + '回');
+    console.log('  受けた ' + f1(o.takenPct) + '%（トゲ ' + f1(o.thornPct) + '%・' + f1(o.thornHits) + '回・1分に ' + f1(o.thornPerMin) + '回、敵 ' + f1(o.enemyPct) + '%）　回復 ' + f1(o.healPct) + '%　HP が0になった ' + Math.round(100 * o.zero) + '%');
+    console.log('  倒した時刻：' + o.kills.map(f1).join('、') + '秒　1体目から2体目まで 平均 ' + f1(o.gap12) + '秒・いちばん長い ' + f1(o.gap12Max) + '秒・人の幅（' + f1(human.gap12[0]) + '秒）以上 ' + Math.round(100 * o.gap12Over) + '%');
+    console.log('  トゲの床の上にいた割合：ユニット ' + o.unitOnPerSec.toFixed(2) + '体ぶん　' + Object.entries(en).map(([b, e]) => b + '（倒した時刻 ' + f1(e.down) + '秒、生きている間の ' + f1(100 * e.onShare) + '%）').join('　'));
+    const it = o.items;
+    if (it.drops) console.log('  アイテム：1戦に ' + it.drops.toFixed(2) + '個落ち、' + Math.round(100 * it.pickRate) + '%を拾った。落ちてから拾うまで 平均 ' + f1(it.wait) + '秒（真ん中 ' + f1(it.wait50) + '、上から1割 ' + f1(it.wait90) + '）。'
+      + Object.entries(it.within).map(([s, x]) => s + '秒までに ' + Math.round(100 * x) + '%').join('、') + '（落ちた数に対する割合）');
+  }
+  save('human7', { n: N, human: HUMAN7, humanSum: human, names: NAMES, out });
+}
+
 const what = process.argv[2];
-const run = { choose, hp, goals, teppeki, tepuse, wall, wallcap, enemyatk }[what];
-if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall | wallcap | enemyatk'); process.exit(1); }
+const run = { choose, hp, goals, teppeki, tepuse, wall, wallcap, enemyatk, human7 }[what];
+if (!run) { console.log('使い方：node play4.js choose | hp | goals | teppeki | tepuse | wall | wallcap | enemyatk | human7'); process.exit(1); }
 run().catch((e) => { console.error(e); process.exit(1); });

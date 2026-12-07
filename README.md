@@ -29,6 +29,7 @@
 - イラストの型を決めました（2026-12-05、[`docs/art_format.md`](docs/art_format.md)。D-101）。敵とキャラクター（ぷに）は 1024×1024、属性の印は 512×512 の PNG（背景は透明）で描きます。型紙は [`art/templates/`](art/templates/) にあります。描いた絵は、試し遊びのページの「設定」で読み込んで、盤面で試せます
 - 描いてもらった絵（属性の印3つ、敵1号）を入れました（2026-12-05、[`art/README.md`](art/README.md)。D-109）。試し遊びのページは、この絵で出ます。敵1号は、暫定でボスの絵にしました（D-111）。
 - ぷにの動き（U-59）の試作を作りました（2026-12-06、[`prototypes/puni_motion/README.md`](prototypes/puni_motion/README.md)）。1枚の絵のまま、プログラムだけで、つぶれる・伸びる・ぷるぷる揺れるように動かします。ゲームの計算で使う当たりの丸は今のままで、やわらかく見えるのは絵だけなので、強さの数値は変わりません。触った感想で、本番の動き方を決めます。
+- テストプレーをお願いする人のために、試し遊びのページを、ふつうのウェブページとしても開けるようにしました（2026-12-07、[`testplay/README.md`](testplay/README.md)。D-112）。GitHub Pages をオンにすると、https://ryu93885.github.io/cutyPanic/testplay/ で開けます。説明のページから遊べて、感想を書いてコピーできます。ゲームのファイルは複製せず、試し遊びのページをそのまま読むので、ページを直すとテストプレー用のページも新しくなります。
 - ステージの中身（U-19）の1回目の相談で、ステージの骨組みを決めました（2026-12-05、[`docs/stages.md`](docs/stages.md)。D-102〜D-108）。5つのステージで1章（5つ目はボス）、最初の公開は5章・25ステージです。次は、第7版でギミックとアイテムを試します。
 - 決まった属性の仕組みを入れて遊べる試作（V-8）を触って確かめました。相性の倍率と見せ方はこのまま進め、編成の画面に三すくみの対応表を出すこと、付け替えの流れは初めの1回をチュートリアルで教え、ぷにを玉に入れて確定する前に注意事項を出して「はい」「いいえ」で確かめることを決めました（D-48〜D-51、[`prototypes/v8_elements/README.md`](prototypes/v8_elements/README.md)）。敵の攻撃の狙い方を増やすこと（U-36）は、敵・ステージの内容（U-19）と一緒に決めます。
 - スキルの決まりを決めました（D-53〜D-58、[`docs/skills.md`](docs/skills.md)）。ゲージが溜まったらボタンを押して使い、玉に入っていないぷには自分のスキルを、玉はコンボスキルを最優先で、なければ編成の画面で選んだ1体のスキルを使います。得意な属性は、設定で表示を選べるようにしました（D-52）。これらを入れて遊べるスキルの試作（V-9、[`prototypes/v9_skills/README.md`](prototypes/v9_skills/README.md)）を作りました。
@@ -63,6 +64,7 @@ CLAUDE.md          Claude Code 向けの作業ルール
 docs/              設計資料
   concept/         ゲームの構想の草案と、その検証の結果（版ごと）
 content/           ステージやキャラクターのデータ（試作と本番で同じものを使う。content/README.md）
+art/               イラストの型紙と、描いてもらった絵（art/README.md）
 CutyPanic/         Unity プロジェクト（PC の Unity Hub で作る）
   Assets/
     Scripts/
@@ -73,4 +75,7 @@ CutyPanic/         Unity プロジェクト（PC の Unity Hub で作る）
   ProjectSettings/
 tests/             ゲームのルール部分のテスト（dotnet test で実行）
 prototypes/        検証用の試作（捨てる前提。本番には使わない）
+testplay/          テストプレー用のページ（GitHub Pages で公開する。testplay/README.md）
+index.html         GitHub Pages の入り口（testplay/ へ移る）
+.nojekyll          GitHub Pages がファイルを変換しないための目印（中身なし）
 ```

@@ -41,4 +41,4 @@
 | `originals/el_mm.png`、`originals/el_ob.png`、`originals/el_tn.png`、`originals/enemy01.png` | ユーザー（このプロジェクトのオリジナルのイラスト） | 2026-12-05 に受け取った | このプロジェクトの中で使う | 受け取ったまま入れた。描くのに使った道具や素材に決まりがあれば、ここに書き足す |
 | `elements/*.png`、`enemies/enemy01.png`、`web/**/*.webp` | 上の元の絵から、`prepare.py` で作った | 2026-12-05 | 元の絵と同じ | 切り抜き、大きさと位置の調整だけ。まんまるの印は、描きこまれていた背景のチェック模様を消した |
 
-`web/` の絵は、試し遊びのページ（[`../prototypes/play/index.html`](../prototypes/play/index.html)。`build.js` が入れる）と、ぷにの動きの試作（[`../prototypes/puni_motion/images.js`](../prototypes/puni_motion/images.js)。`make_images.js` が作る）に、文字に変えて入れています。使い方の決まりは、元の絵と同じです。
+`web/` の絵は、試し遊びのページ（[`../prototypes/play/index.html`](../prototypes/play/index.html)。`build.js` が入れる）と、ぷにの動きの試作（[`../prototypes/puni_motion/images.js`](../prototypes/puni_motion/images.js)。`make_images.js` が作る）に、文字に変えて入れています。テストプレー用のページの説明のページ（[`../testplay/index.html`](../testplay/index.html)。D-112）は、`web/` の絵をそのまま読んでいます。使い方の決まりは、元の絵と同じです。

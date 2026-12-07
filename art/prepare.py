@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
 # 元の絵（art/originals/）から、型に合わせた絵（docs/art_format.md。D-101）と、
 # 試し遊びのページに入れる小さい版（art/web/）を作る。
-#   python3 art/prepare.py
+#   python3 art/prepare.py            （全部の絵）
+#   python3 art/prepare.py enemy02    （作る絵の名前に enemy02 を含む絵だけ）
 # 要るもの：Python 3、Pillow、NumPy（pip install pillow numpy）
 #
 # 1枚ずつ、次のようにする。
 #   - 属性の印：絵の外まわりの円（絵がちょうど入る円）の中心を、キャンバスの真ん中に置き、
 #     円の半径を 226 にする（512×512。白いふちは 230 から外。耳やひげが切れないように）。
 #   - 敵：顔の円（当たりの円）を、真ん中の直径800の円に合わせる（1024×1024）。
+#     手足・角・しっぽなどが体の円から出ている絵は、合わせ方を 'body' にする（体の円だけに合わせる。敵2号）。
 #   - 背景が透明でない絵（チェック模様が描きこまれた絵）は、端からつながっている灰色と白の所を消す。
 # 元の絵は、変えない。作り直すときは、このプログラムを実行し直す。
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
 ART = os.path.dirname(os.path.abspath(__file__))
 
-#   元の絵                 作る絵                 種類       背景
+#   元の絵                 作る絵                 種類       背景       合わせ方（敵だけ。None：ふちの全部の点に円を当てはめる）
 JOBS = [
-    ('originals/el_mm.png', 'elements/el_mm.png', 'element', 'checker'),
-    ('originals/el_ob.png', 'elements/el_ob.png', 'element', None),
-    ('originals/el_tn.png', 'elements/el_tn.png', 'element', None),
-    ('originals/enemy01.png', 'enemies/enemy01.png', 'enemy', None),
+    ('originals/el_mm.png', 'elements/el_mm.png', 'element', 'checker', None),
+    ('originals/el_ob.png', 'elements/el_ob.png', 'element', None, None),
+    ('originals/el_tn.png', 'elements/el_tn.png', 'element', None, None),
+    ('originals/enemy01.png', 'enemies/enemy01.png', 'enemy', None, None),
+    ('originals/enemy02.png', 'enemies/enemy02.png', 'enemy', None, 'body'),   # 手足が体の円から出ている（2026-12-08）
 ]
 SPEC = {
     # キャンバス、合わせる半径、ページ用の小さい版の大きさ
@@ -97,6 +101,40 @@ def fit_circle(xs, ys):
     return cx, cy, float(np.sqrt(cx * cx + cy * cy - F))
 
 
+def circle3(p):
+    """3つの点を通る円（中心 x, y、半径）。3つが一直線なら None"""
+    (x1, y1), (x2, y2), (x3, y3) = p
+    d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
+    if abs(d) < 1e-9:
+        return None
+    s1, s2, s3 = x1 * x1 + y1 * y1, x2 * x2 + y2 * y2, x3 * x3 + y3 * y3
+    ux = (s1 * (y2 - y3) + s2 * (y3 - y1) + s3 * (y1 - y2)) / d
+    uy = (s1 * (x3 - x2) + s2 * (x1 - x3) + s3 * (x2 - x1)) / d
+    return ux, uy, float(np.hypot(x1 - ux, y1 - uy))
+
+
+def fit_body_circle(xs, ys, side, tries=3000, tol=0.008):
+    """手足・角・しっぽなどが体の円から出ている絵で、体の円を求める。
+    ふちの点から3つを選んで円を作ることを何度もくり返し、ふちの点がいちばん多く乗る円（半径の0.8%以内）を選ぶ。
+    手足などのふちは、その円から外れるので数に入らない。最後に、円に乗った点だけで当てはめ直す。
+    くり返しの選び方は乱数だが、乱数の種を決めているので、何度作り直しても同じ結果になる。
+    返す値：中心 x, y、半径、円に乗ったふちの点の割合"""
+    rng = np.random.default_rng(1)
+    pts = np.column_stack([xs, ys])
+    best, inl = -1, None
+    for _ in range(tries):
+        c = circle3(pts[rng.choice(len(pts), 3, replace=False)])
+        if c is None or not side * 0.2 <= c[2] <= side:
+            continue
+        on = np.abs(np.hypot(xs - c[0], ys - c[1]) - c[2]) <= tol * c[2]
+        if on.sum() > best:
+            best, inl = on.sum(), on
+    for _ in range(5):
+        cx, cy, r = fit_circle(xs[inl], ys[inl])
+        inl = np.abs(np.hypot(xs - cx, ys - cy) - r) <= tol * r
+    return cx, cy, r, float(inl.mean())
+
+
 def place(im, cx, cy, scale, side):
     """元の絵の (cx, cy) を、side×side のキャンバスの真ん中に、scale 倍で置く"""
     half = side / 2 / scale
@@ -108,14 +146,21 @@ def place(im, cx, cy, scale, side):
 
 
 def main():
-    for src, dst, kind, bg in JOBS:
+    only = sys.argv[1:]
+    for src, dst, kind, bg, fit in JOBS:
+        if only and not any(w in dst for w in only):
+            continue
         sp = SPEC[kind]
         im = Image.open(os.path.join(ART, src)).convert('RGBA')
         if bg == 'checker':
             im = remove_checker(im)
         alpha = np.asarray(im)[..., 3]
         xs, ys = edge_points(alpha, 128)
-        if kind == 'enemy':
+        note = ''
+        if kind == 'enemy' and fit == 'body':
+            cx, cy, r, share = fit_body_circle(xs, ys, im.width)
+            note = '  体の円に乗ったふち %d%%' % round(100 * share)
+        elif kind == 'enemy':
             cx, cy, r = fit_circle(xs, ys)
         else:
             cx, cy, r = enclosing_center(xs, ys)
@@ -130,8 +175,8 @@ def main():
         web = os.path.join(ART, 'web', os.path.splitext(dst)[0] + '.webp')
         os.makedirs(os.path.dirname(web), exist_ok=True)
         out.resize((sp['web'], sp['web']), Image.LANCZOS).save(web, quality=90, method=6)
-        print('%-22s → %-20s 中心 (%.0f, %.0f)、半径 %.0f → %d（%.3f 倍）%s  %d KB、web %d KB' % (
-            src, dst, cx, cy, r, sp['radius'], scale, '  ※端で切れている' if cut > 8 else '',
+        print('%-22s → %-20s 中心 (%.0f, %.0f)、半径 %.0f → %d（%.3f 倍）%s%s  %d KB、web %d KB' % (
+            src, dst, cx, cy, r, sp['radius'], scale, note, '  ※端で切れている' if cut > 8 else '',
             os.path.getsize(path) // 1024, os.path.getsize(web) // 1024))
 
 

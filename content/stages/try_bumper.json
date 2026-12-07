@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "try_bumper",
+  "status": "test",
+  "name": "試し：バンパー",
+  "title": "はじいて、はね返す",
+  "win": "all",
+  "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
+  "gimmicks": [
+    { "gimmick": "gm_bumper", "x": 0.5, "y": 0.64 },
+    { "gimmick": "gm_bumper", "x": 0.17, "y": 0.52 },
+    { "gimmick": "gm_bumper", "x": 0.83, "y": 0.52 },
+    { "gimmick": "gm_bumper", "x": 0.5, "y": 0.12 }
+  ],
+  "drops": ["it_heal", "it_gauge"],
+  "timeLimit": null,
+  "knobs": { "atkMul": 0.6, "everyMul": 1.5 },
+  "target": null,
+  "reward": null,
+  "unlock": null,
+  "estimate": null,
+  "memo": "第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ"
+}

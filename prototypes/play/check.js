@@ -3,6 +3,7 @@
 //   node check.js cards    … 確かめたうえで、ぷにのカード（ステータスの計算結果）を表で出す
 //   node check.js skills   … 確かめたうえで、スキルのデータベース（部品、数値、説明の文、持っているぷに）を一覧で出す
 //   node check.js enemy-skills … 確かめたうえで、敵のスキル（攻撃の仕方）のデータベース（部品、数値、説明の文、使う敵）を一覧で出す
+//   node check.js gimmicks … 確かめたうえで、ギミックとアイテムのデータベース（部品、数値、説明の文、置いているステージ）を一覧で出す
 // build.js も、この確かめを使う。部品の名前の一覧は、ページ（index.html）の BASES などと同じにしておく
 'use strict';
 const fs = require('fs');
@@ -10,7 +11,7 @@ const path = require('path');
 
 const CONTENT = path.join(__dirname, '..', '..', 'content');
 const ART = path.join(__dirname, '..', '..', 'art');   // 絵（docs/art_format.md。D-101）
-const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'enemy_skills', 'lineups', 'stages'];
+const DIRS = ['rules', 'punis', 'skills', 'materials', 'capsules', 'teams', 'enemies', 'enemy_skills', 'gimmicks', 'items', 'lineups', 'stages'];
 const STATUS = { draft: '下書き', test: '試し中', final: '決定' };
 const ELS = ['ob', 'mm', 'tn'];
 const BASES = ['wander', 'patrol', 'wall', 'corner', 'open', 'zigzag', 'hide', 'chase', 'guard'];
@@ -21,7 +22,7 @@ const HP_TO = ['chase', 'corner', 'same'];
 const SLOT_SPEEDS = [0.75, 1, 1.25, 1.5];
 const KINDS = ['こうげき', 'まもり', 'じゃま', 'うごき', 'へんか'];   // スキルの種類（D-57）
 const TRAITS = ['merge'];                                            // 特性（今は合体だけ。U-30）
-const KNOBS = ['hpMul', 'atkMul', 'speed', 'moveStep'];              // ステージのつまみ（D-73。今入れているもの）
+const KNOBS = ['hpMul', 'atkMul', 'everyMul', 'speed', 'moveStep'];   // ステージのつまみ（D-73。今入れているもの。everyMul：敵の攻撃までの回数に掛ける倍率。第7版）
 // スキルのデータベース（D-69、D-96）：スキルは、効果の部品（rules/skill_parts.json）を並べて作る。
 // 部品の数値の種類（skill_parts.json の params の type）と、決まり
 const PARAM_TYPES = {
@@ -33,12 +34,18 @@ const PARAM_TYPES = {
   count: { rule: '1〜99の整数（回数）', test: (v) => Number.isInteger(v) && v >= 1 && v <= 99 },
   dmg: { rule: '0以上の整数（ダメージ）', test: (v) => Number.isInteger(v) && v >= 0 },
   push: { rule: '0〜20000の数（強さ）', test: (v) => isNum(v) && v >= 0 && v <= 20000 },
+  speed: { rule: '0〜3000の数（速さ。1秒に進む盤面の目盛り。はじいたときの速さは最大1250）', test: (v) => isNum(v) && v >= 0 && v <= 3000 },
   bool: { rule: 'true（する）か false（しない）', test: (v) => v === true || v === false },
 };
 // 試し遊びのページ（index.html の PART_DO）に、動きがある部品。部品の一覧に足したら、ページにも動きを足して、ここにも書く
 const PAGE_PARTS = ['heal', 'power', 'stop', 'wall', 'spike', 'burst', 'free', 'open', 'shield'];
 // 敵のスキル（攻撃の仕方。D-100）の部品（rules/enemy_skill_parts.json）のうち、試し遊びのページに動きがあるもの
 const ENEMY_PAGE_PARTS = ['aim', 'quake', 'beam', 'drop'];
+// ギミック（盤面のしかけ。D-108、D-113）の部品（rules/gimmick_parts.json）と、アイテムの部品（rules/item_parts.json）のうち、試し遊びのページに動きがあるもの
+const GIMMICK_PAGE_PARTS = ['block', 'bumper', 'thorns'];
+const ITEM_PAGE_PARTS = ['heal', 'gauge'];
+const SOLID_PARTS = ['block', 'bumper'];        // ユニットと敵が通れない部品（ギミック1つに1つまで）
+const ITEM_MARKS = ['heart', 'star', 'drop', 'circle'];   // アイテムの印の形（ページが描く）
 // スキルの使い方（D-68）。向きを選ぶ・場所を選ぶスキルは、作るときにこことページに足す
 const USES = { now: 'すぐ効く' };
 // ファイルの書き方の版。スキルは2（効果を部品の並び effects で書く形。2026-12-05）、ほかは1
@@ -81,6 +88,7 @@ const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const isId = (x) => typeof x === 'string' && /^[A-Za-z0-9_]+$/.test(x);
 const isColor = (x) => typeof x === 'string' && /^#[0-9A-Fa-f]{6}$/.test(x);
 const isCount = (x) => Number.isInteger(x) && x >= 1 && x <= 99;
+const isSize = (x) => isNum(x) && x >= 10 && x <= 600;
 
 function check(files) {
   const errors = [], warns = [];
@@ -101,7 +109,7 @@ function check(files) {
   }
   const get = (dir, id) => (by[dir].get(id) || {}).obj;
   const rule = (id) => get('rules', id);
-  for (const id of ['battle', 'stats', 'bodies', 'skill_parts', 'enemy_skill_parts', 'looks']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
+  for (const id of ['battle', 'stats', 'bodies', 'skill_parts', 'enemy_skill_parts', 'gimmick_parts', 'item_parts', 'looks']) if (!rule(id)) E('rules/' + id + '.json', 'ない');
   if (errors.length) return { errors, warns, by };
   const RS = rule('stats'), RB = rule('battle'), RD = rule('bodies');
   const need = (f, o, keys, test, what) => { for (const k of keys) if (!test(o && o[k])) E(f, k + ' が' + what + 'ではない'); };
@@ -136,7 +144,10 @@ function check(files) {
   // スキルの効果の部品の一覧（rules/skill_parts.json。D-96）と、敵のスキルの部品の一覧（rules/enemy_skill_parts.json。D-100）
   const FP = 'rules/skill_parts.json', PARTS = checkParts(FP, (rule('skill_parts') || {}).parts, PAGE_PARTS, ['ball'], E, warns);
   const EFP = 'rules/enemy_skill_parts.json', EPARTS = checkParts(EFP, (rule('enemy_skill_parts') || {}).parts, ENEMY_PAGE_PARTS, [], E, warns);
-  if (!PARTS || !EPARTS) return { errors, warns, by };
+  // ギミックの部品と、アイテムの部品（D-108、D-113）
+  const GFP = 'rules/gimmick_parts.json', GPARTS = checkParts(GFP, (rule('gimmick_parts') || {}).parts, GIMMICK_PAGE_PARTS, [], E, warns);
+  const IFP = 'rules/item_parts.json', IPARTS = checkParts(IFP, (rule('item_parts') || {}).parts, ITEM_PAGE_PARTS, [], E, warns);
+  if (!PARTS || !EPARTS || !GPARTS || !IPARTS) return { errors, warns, by };
   // スキル（D-96）：効果の部品を並べる。コンボスキルは combo（組み合わせのぷにと、後の段の回数。D-56、D-59）を足す
   for (const [id, x] of by.skills) {
     const o = x.obj, f = x.file;
@@ -238,6 +249,30 @@ function check(files) {
     if (!Array.isArray(o.effects) || !o.effects.length) { E(f, '効果（effects）は、部品を1つ以上並べたもの（[{ "part": "quake", "r": 110, "warn": 1.2 }] など）'); continue; }
     checkEffects(f, o, EPARTS, EFP, ENEMY_PAGE_PARTS, E);
   }
+  // ギミック（盤面のしかけ。D-108、D-113）：形（shape）と、ギミックの部品の並び（effects）。どこに置くかは、ステージの gimmicks に書く
+  for (const [id, x] of by.gimmicks) {
+    const o = x.obj, f = x.file, sh = o.shape || {};
+    if (!/^gm_/.test(id)) E(f, 'ギミックの ID は gm_ で始める');
+    if (sh.type === 'rect') { if (!isSize(sh.w) || !isSize(sh.h)) E(f, '四角の形（shape）の w（横）と h（縦）は、10〜600の数'); }
+    else if (sh.type === 'circle') { if (!isNum(sh.r) || sh.r < 8 || sh.r > 150) E(f, '丸の形（shape）の r（半径）は、8〜150の数'); }
+    else E(f, '形（shape）は { "type": "rect", "w": 横, "h": 縦 } か { "type": "circle", "r": 半径 }');
+    if (!Array.isArray(o.effects) || !o.effects.length) { E(f, '効果（effects）は、部品を1つ以上並べたもの（[{ "part": "block" }] など）'); continue; }
+    checkEffects(f, o, GPARTS, GFP, GIMMICK_PAGE_PARTS, E);
+    const solid = o.effects.filter((fx) => fx && SOLID_PARTS.includes(fx.part)).length;
+    if (solid > 1) E(f, '通れない部品（' + SOLID_PARTS.join('、') + '）は、1つのギミックに1つまで');
+    if (solid && o.effects.some((fx) => fx && fx.part === 'thorns')) E(f, 'トゲの床（thorns）は、通れない部品と一緒には使えない（上に乗れないと効かないため）');
+    if (o.look !== undefined && (!o.look || typeof o.look !== 'object' || (o.look.color !== undefined && !isColor(o.look.color)))) E(f, '見た目（look）の color は、#RRGGBB の形の色');
+  }
+  // アイテム（D-108、D-113）：アイテムの部品の並び（effects）と、拾えるまま残る秒数（life）。どれを落とすかは、ステージの drops に書く
+  for (const [id, x] of by.items) {
+    const o = x.obj, f = x.file;
+    if (!/^it_/.test(id)) E(f, 'アイテムの ID は it_ で始める');
+    if (!Array.isArray(o.effects) || !o.effects.length) { E(f, '効果（effects）は、部品を1つ以上並べたもの（[{ "part": "heal", "rate": 0.15 }] など）'); continue; }
+    checkEffects(f, o, IPARTS, IFP, ITEM_PAGE_PARTS, E);
+    if (!PARAM_TYPES.sec.test(o.life)) E(f, '残る秒数（life）は ' + PARAM_TYPES.sec.rule);
+    const l = o.look || {};
+    if (!ITEM_MARKS.includes(l.mark) || !isColor(l.color)) E(f, '見た目（look）は { "mark": 印の形（' + ITEM_MARKS.join('、') + '）, "color": "#RRGGBB" }');
+  }
   // 顔ぶれとステージ：敵の並び
   const slotsOf = (f, list) => {
     let n = 0, boss = false;
@@ -277,6 +312,26 @@ function check(files) {
     }
     if (o.timeLimit !== null && o.timeLimit !== undefined) warns.push(f + '：時間制限（timeLimit）は、まだページに入れていない');
     if (o.target && (!Array.isArray(o.target.time) || o.target.time.length !== 2)) E(f, '目標（target.time）は [短いほう, 長いほう]（秒）');
+    // ギミックの置き場所（D-113）：x と y は盤面の横幅・高さに対する割合（0〜1）。w、h、r、angle（度）で、ギミックの形を変えられる
+    if (o.gimmicks !== undefined) {
+      if (!Array.isArray(o.gimmicks) || o.gimmicks.length > 12) E(f, 'ギミック（gimmicks）は、置き場所の並び（12個まで）');
+      else o.gimmicks.forEach((pl, i) => {
+        const at = 'ギミックの' + (i + 1) + 'つ目の';
+        const g = pl && get('gimmicks', pl.gimmick);
+        if (!g) { E(f, at + 'ギミック（gimmick）がない：' + (pl && pl.gimmick) + '（gimmicks/ のファイルの ID を書く）'); return; }
+        for (const k of Object.keys(pl)) if (!['gimmick', 'x', 'y', 'w', 'h', 'r', 'angle'].includes(k)) E(f, at + '書けない項目：' + k + '（使えるのは gimmick、x、y、w、h、r、angle）');
+        if (!isNum(pl.x) || pl.x < 0 || pl.x > 1 || !isNum(pl.y) || pl.y < 0 || pl.y > 1) E(f, at + 'x と y は、盤面の横幅・高さに対する割合（0〜1）');
+        const type = (g.shape || {}).type;
+        for (const k of ['w', 'h']) if (k in pl && (type !== 'rect' || !isSize(pl[k]))) E(f, at + k + ' は、四角のギミックだけに書ける10〜600の数');
+        if ('r' in pl && (type !== 'circle' || !isNum(pl.r) || pl.r < 8 || pl.r > 150)) E(f, at + 'r は、丸のギミックだけに書ける8〜150の数');
+        if ('angle' in pl && (!isNum(pl.angle) || pl.angle < -180 || pl.angle > 180)) E(f, at + '向き（angle）は -180〜180 の数（度。時計回り）');
+      });
+    }
+    // 敵を倒すと落とすアイテム（D-108、D-113）：倒した順に、並びの先頭から1つずつ落とす（最後まで行ったら先頭に戻る）。決着がつく敵は落とさない
+    if (o.drops !== undefined) {
+      if (!Array.isArray(o.drops) || o.drops.length > 10) E(f, '落とすアイテム（drops）は、アイテムの ID の並び（10個まで）');
+      else for (const d of o.drops) if (!by.items.has(d)) E(f, '落とすアイテムがない：' + d + '（items/ のファイルの ID を書く）');
+    }
   }
   if (!by.stages.size) E('stages/', 'ステージが1つもない');
   if (!by.teams.size) E('teams/', 'チームの形が1つもない');
@@ -347,7 +402,7 @@ function baseStats(RS, p) {
 
 // ---- スキルのデータベース（D-96）：省いた数値を初めの値で埋め、説明の文を部品から作る（build.js も、これでページに入れる） ----
 const fmtNum = (v) => (typeof v === 'number' && Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('ja-JP') : String(v));
-const pctText = (v) => Math.round(v * 100) + '%';
+const pctText = (v) => +(v * 100).toFixed(1) + '%';   // 1.5% のように、小数第1位まで（整数なら小数を付けない）
 const fillText = (t, p) => String(t).replace(/\{(\w+)(%?)\}/g, (m, k, per) => (per ? pctText(p[k]) : fmtNum(p[k])));
 // 部品1つ：数値を、部品の一覧の順に並べ、省いたものは初めの値（default）にする
 function fillPart(fx, parts) {
@@ -408,15 +463,37 @@ function printEnemySkills(by) {
   }
 }
 
+// ギミックとアイテムのデータベースを一覧で出す（node check.js gimmicks）
+function printGimmicks(by) {
+  const where = new Map();
+  for (const [sid, x] of by.stages) for (const k of [...(x.obj.gimmicks || []).map((g) => g.gimmick), ...(x.obj.drops || [])]) { if (!where.has(k)) where.set(k, new Set()); where.get(k).add(sid); }
+  const val = (v, pd) => (pd.type === 'rate' ? pctText(v) : pd.type === 'bool' ? (v ? 'する' : 'しない') : fmtNum(v));
+  for (const [dir, rid, what] of [['gimmicks', 'gimmick_parts', 'ギミック'], ['items', 'item_parts', 'アイテム']]) {
+    const parts = by.rules.get(rid).obj.parts;
+    console.log('\n' + what + 'のデータベース（' + by[dir].size + ' 件。部品は rules/' + rid + '.json の ' + Object.keys(parts).length + ' 種類）');
+    for (const [id, x] of by[dir]) {
+      const s = normalizeSkill(x.obj, parts), sh = s.shape;
+      const form = sh ? (sh.type === 'rect' ? '四角 ' + sh.w + '×' + sh.h : '丸 半径' + sh.r) : '残る秒数 ' + s.life + '秒';
+      console.log('\n' + id + '　' + s.name + '（' + form + '）　使うステージ：' + ([...(where.get(id) || [])].join('、') || 'なし（設定で試す）'));
+      for (const fx of s.effects) {
+        const d = parts[fx.part], ps = Object.entries(d.params);
+        console.log('  部品 ' + fx.part + '（' + d.name + '）' + (ps.length ? '：' + ps.map(([k, pd]) => pd.name.replace(/（.*$/, '') + (pd.type === 'bool' ? '：' : ' ') + val(fx[k], pd)).join('、') : ''));
+      }
+      console.log('  説明：' + s.desc);
+    }
+  }
+}
+
 function main() {
   const files = readContent();
   const { errors, warns, by } = check(files);
   for (const w of warns) console.log('注意：' + w);
   if (errors.length) { for (const e of errors) console.log('間違い：' + e); console.log('間違い ' + errors.length + ' 件'); process.exit(1); }
   const n = Object.fromEntries(DIRS.map((d) => [d, by[d].size]));
-  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、素材 ' + n.materials + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、敵のスキル ' + n.enemy_skills + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
+  console.log('書き方の確認：問題なし（' + files.length + ' ファイル。ぷに ' + n.punis + '、スキル ' + n.skills + '、素材 ' + n.materials + '、玉 ' + n.capsules + '、チームの形 ' + n.teams + '、敵 ' + n.enemies + '、敵のスキル ' + n.enemy_skills + '、ギミック ' + n.gimmicks + '、アイテム ' + n.items + '、顔ぶれ ' + n.lineups + '、ステージ ' + n.stages + '）');
   if (process.argv[2] === 'skills') printSkills(by);
   if (process.argv[2] === 'enemy-skills') printEnemySkills(by);
+  if (process.argv[2] === 'gimmicks') printGimmicks(by);
   if (process.argv[2] === 'cards') {
     const RS = by.rules.get('stats').obj;
     const f = (v) => v.toLocaleString('en-US');
@@ -429,4 +506,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { readContent, check, format, baseStats, normalizeSkill, skillDesc, partText, DIRS, CONTENT, PAGE_PARTS, ENEMY_PAGE_PARTS, PARAM_TYPES };
+module.exports = { readContent, check, format, baseStats, normalizeSkill, skillDesc, partText, DIRS, CONTENT, PAGE_PARTS, ENEMY_PAGE_PARTS, GIMMICK_PAGE_PARTS, ITEM_PAGE_PARTS, PARAM_TYPES };

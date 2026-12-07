@@ -7,9 +7,10 @@
   "win": "all",
   "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
   "timeLimit": null,
-  "knobs": {},
+  "knobs": { "atkMul": 0.6, "everyMul": 1.5 },
   "target": { "time": [45, 60] },
   "reward": null,
   "unlock": null,
-  "estimate": null
+  "estimate": null,
+  "memo": "第7版で易しくした（D-103、D-114）。敵の攻撃力を0.6倍、攻撃までの回数を1.5倍。人に近い自動の操作で、チームの形 c の受けたダメージが HP の約35%（人では約46%の見込み）"
 }

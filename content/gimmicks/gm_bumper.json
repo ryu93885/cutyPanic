@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "gm_bumper",
+  "status": "test",
+  "name": "バンパー",
+  "shape": { "type": "circle", "r": 30 },
+  "effects": [{ "part": "bumper", "kick": 700 }],
+  "look": { "color": "#FF8C42" },
+  "memo": "第7版の試し（D-113）。ゴム玉（飛び出しに要る衝撃 800）が速さ 540 で当たると、衝撃が 540 × 1.5 = 810 になり、飛び出す"
+}

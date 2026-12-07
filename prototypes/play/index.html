@@ -188,7 +188,7 @@ tbody th { font-weight: 800; }
 .pill:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .pill:has(input:disabled) { opacity: 0.42; cursor: not-allowed; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
-.result-stats { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.result-stats { margin: 0; display: grid; grid-template-columns: minmax(8.5em, 1fr) minmax(0, auto); gap: 6px 16px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .result-stats dt { color: var(--ink-soft); font-weight: 700; }
 .result-stats dd { margin: 0; font-weight: 800; text-align: right; }
 .result-stats .sep { grid-column: 1 / -1; margin-top: 4px; font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
@@ -360,7 +360,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <div class="app" id="app">
   <header class="hud">
     <div class="hud-top">
-      <h1 class="brand">cutyPanic<small>試し遊び 第6版</small></h1>
+      <h1 class="brand">cutyPanic<small>試し遊び 第7版</small></h1>
       <div class="hud-actions">
         <button type="button" class="pill-btn" id="btn-help">説明</button>
         <button type="button" class="pill-btn" id="btn-team">編成</button>
@@ -408,9 +408,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 
 <div class="overlay" id="ov-help" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <h2 id="help-title">cutyPanic 試し遊び（V-9 第6版）</h2>
-    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第6版です。第5版の回答をもとに、かべづくりで作れる壁の長さに上限を付けました（合わせて600。盤面の横幅と同じ。D-97）。壁は、作ったぷにを含めて、味方も跳ね返す形に決めました（D-98）。新しく、敵のスキル（敵の攻撃の仕方）を、ぷにのスキルとは別のデータベースにしました（D-100）。今の敵は、第5版までと同じ「ねらい撃ち」（必ず当たる攻撃）なので、ステージの強さは変わりません。「設定」の「敵のスキル」で、当たる範囲を予告してから撃つ「振動」「ビーム」「落下」を試せます。スキルのデータベース（D-96）、元の玉に戻るまでを衝突カウントで数える形（D-85）、大きく見やすいダメージの数字（D-90〜D-92）は、そのままです。本番には使わない試作です。</p>
-    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。スキルの数値と説明の文は、データ（content/skills/ と content/rules/skill_parts.json）から作っています。敵のスキルは、content/enemy_skills/ と content/rules/enemy_skill_parts.json から作っています。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）と docs/skills.md（スキル）にあります。<span id="data-version"></span></p>
+    <h2 id="help-title">cutyPanic 試し遊び（V-9 第7版）</h2>
+    <p class="lead">ステージやキャラクターを、データのファイル（リポジトリの content/）から読んで遊ぶページです（D-76、D-79）。V-9 の第7版です。U-19（敵・ステージ・アイテム・ギミックの中身）の相談の2回目として、盤面のしかけ（ギミック）とアイテムを入れました（D-108、D-113）。ギミックは「ブロック」「バンパー」「トゲの床」の3つで、1つずつ置いた試しのステージ（「試し：ブロック」など）で遊べます。アイテムは「回復のハート」と「ゲージの星」の2つで、試しのステージでは、敵を倒すと落とします。また、ステージ1を易しくしました（敵の攻撃力を0.6倍に、攻撃までの回数を1.5倍に。D-103、D-114）。かべづくりの壁の長さの上限（D-97）、敵のスキルのデータベース（D-100）、スキルのデータベース（D-96）などは、第6版のままです。本番には使わない試作です。</p>
+    <p class="note">属性、編成、練習と出撃、敵の動き（部品）、玉とぷに、4つの操作、中身の変化、スキルの仕組みは、V-9 の第2版・第3版と同じです。スキルの数値と説明の文は、データ（content/skills/ と content/rules/skill_parts.json）から作っています。敵のスキルは content/enemy_skills/ と content/rules/enemy_skill_parts.json から、ギミックとアイテムは content/gimmicks/、content/items/ と content/rules/gimmick_parts.json、content/rules/item_parts.json から作っています。数値は案です。決まりの説明は、リポジトリの docs/stats.md（ステータス）、docs/skills.md（スキル）、docs/stages.md（ステージ、ギミック、アイテム）にあります。<span id="data-version"></span></p>
     <h3>遊び方</h3>
     <ol class="checks">
       <li>「編成」の画面で、ステージとチームの形を選びます。「スキル」の欄で、玉ごとに、使うスキルの順番などを選べます。</li>
@@ -418,11 +418,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       <li>ぶつかると、スキルのゲージが溜まります。溜まると、ユニットのまわりの金色の輪と、下のボタンが光ります。ボタンを押すと使えます。</li>
       <li>コンボスキルは、ボタンの4行目（青い字）と、玉のまわりの青い目盛りで、あとどれだけかが分かります。</li>
     </ol>
-    <h3>確かめてほしいこと（第6版）</h3>
+    <h3>確かめてほしいこと（第7版）</h3>
     <ol class="checks">
-      <li><b>かべづくりの壁の長さ</b>：作れる壁の長さを、合わせて600までにしました（盤面の横幅と同じ。D-97）。作っている間は、ユニットのまわりの茶色の輪と、下の札「かべ あと N」で、残りの長さが分かります。上限に届くと、作るのをやめます。強さがちょうどよくなったか。「設定」の「かべづくりの壁の長さ」で、短め（400）、長め（900）、上限なし（第5版）、上限なしで作る秒数を半分（8秒→4秒）と比べられます。かべづくりを持つぷに4は、どのチームの形にもいます</li>
-      <li><b>敵のスキル</b>（新しい試し）：「設定」の「敵のスキル」で、敵の攻撃を「振動」「ビーム」「落下」に入れ替えられます（D-100）。どれも、当たる範囲をピンク色で見せてから撃つので、ユニットを動かせば、よけられます（予告の間、敵はその場で止まり、攻撃までの数字は「!」になります。撃つまでの秒数は、敵の下に出ます）。分かりやすいか、よけられるか、遊んで楽しいか。範囲の広さ、予告の秒数、ダメージの大きさは、強すぎないか弱すぎないか。どの敵にどのスキルを持たせるかは、U-19（ステージの中身）で一緒に決めます（U-52）</li>
-      <li><b>元の玉に戻るまで</b>：第5版と同じです（ゴム玉3回、ガラス玉4回、鉄の玉6回）。「ちょうどいいか少し早め」とのことなので、変えずに要検討にしています（U-51）。気づいたことがあれば教えてください</li>
+      <li><b>ギミック</b>（新しい試し）：「編成」のステージで「試し：ブロック」「試し：バンパー」「試し：トゲの床」を選ぶと、それぞれのギミックを置いた盤面で遊べます（敵はステージ1と同じ）。ブロックは動かない壁、バンパーは当たると強くはね返す丸（玉が強く当たると、中のぷにが飛び出すことがあります）、トゲの床は、上を通ると、チームの HP の1.5%を受ける床です（止まっていると、1秒ごとにまた受けます。敵は平気）。ギミックに当たっても、衝突カウント（スキルのゲージと、敵の攻撃までの回数）は進みません。分かりやすいか、遊んで楽しいか。どれを使いたいか、どれは要らないか、強さや大きさはどうか、教えてください。「設定」の「ギミック」を「置かない」にすると、同じステージをギミックなしで比べられます</li>
+      <li><b>アイテム</b>（新しい試し）：試しのステージでは、敵を倒すと、その場所にアイテムが落ちます（倒した順に「回復のハート」「ゲージの星」。決着がつく最後の1体は落としません）。ユニットが触れると拾い、すぐに効きます。15秒で消えます（最後の3秒は点滅）。回復のハートは、チームの HP を最大の15%回復します。ゲージの星は、拾ったユニット（玉なら、中のぷに全員）のスキルのゲージを、スキルターンの半分溜めます。効き目の大きさと、消えるまでの15秒は、ちょうどよいか。「設定」の「アイテム」で、「落とさない」「回復のハートだけ」「ゲージの星だけ」「全部を順番に」を選べます（「…だけ」と「全部を順番に」は、どのステージでも、練習の盤面でも落とします）</li>
+      <li><b>ステージ1の易しさ</b>：人が遊んでも、受けるダメージがチームの HP の半分くらいになるよう、敵の攻撃力を0.6倍に、攻撃までの回数を1.5倍にしました（D-103、D-114）。人の遊び方に近い自動の操作（集合をよく使う）で測ると、チームの形「玉1つ＋ぷに3体」で、受けたダメージは HP の約35%でした（自動の操作は、人より少なめに出るので、人では約46%の見込み）。易しすぎないか、まだ難しいか。遊んだら、結果の画面の「結果をコピー」で、結果を相談に貼ってください</li>
+      <li><b>第6版の試し</b>：かべづくりの壁の長さの上限（合わせて600。D-97）と、敵のスキル（「設定」の「敵のスキル」で、振動・ビーム・落下。D-100）は、第6版のままです。まだ試していなければ、あわせて試してください。元の玉に戻るまで（U-51）も、変えていません</li>
     </ol>
     <h3>スキル（仮）</h3>
     <ul class="sk-list" id="skill-rows"></ul>
@@ -515,6 +516,9 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     <h3>敵のスキル（攻撃の仕方。データ。D-100）</h3>
     <ul class="rules" id="enemy-skill-rows"></ul>
     <p class="note">敵は、持っているスキルを順番に使います。今の敵は、みんな「ねらい撃ち」です。ほかのスキルは「設定」の「敵のスキル」で試せます。</p>
+    <h3>ギミックとアイテム（第7版の試し。データ。D-108）</h3>
+    <ul class="rules" id="gimmick-rows"></ul>
+    <p class="note">ギミックは content/gimmicks/ と content/rules/gimmick_parts.json、アイテムは content/items/ と content/rules/item_parts.json から作っています。どこに置くか、どれを落とすかは、ステージのデータ（content/stages/ の gimmicks と drops）に書きます。ブロックとバンパーに当たっても、衝突カウントは増えません（盤面のふちと同じ）。トゲの床のダメージは、敵の攻撃ではないので、守り（てっぺき）では減りません。</p>
     <div class="sheet-actions"><button type="button" class="btn primary" id="btn-help-close">閉じる</button></div>
   </section>
 </div>
@@ -622,6 +626,17 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
           <label class="pill"><input type="radio" name="enemyatk" id="ea-mix" value="mix">3つを順番に</label>
         </div>
         <p class="note" id="enemyatk-note"></p>
+      </fieldset>
+      <fieldset>
+        <legend>ギミックとアイテム（第7版の試し。D-108）</legend>
+        <p class="note">ギミック（盤面のしかけ）</p>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="gimmicks" id="gm-data" value="data">データのまま</label>
+          <label class="pill"><input type="radio" name="gimmicks" id="gm-off" value="off">置かない</label>
+        </div>
+        <p class="note">敵を倒すと落とすアイテム</p>
+        <div class="pills" id="item-pills"></div>
+        <p class="note" id="gimmick-note"></p>
       </fieldset>
       <fieldset>
         <legend>割れた玉が元に戻るまで</legend>
@@ -905,13 +920,15 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 <script id="cuty-content" type="application/json">
 {
 "format": 1,
-"version": "a0194f5",
+"version": "ca19e8f",
 "rules": {
 "battle": {"format":1,"id":"battle","status":"test","name":"戦闘のきまり","note":"戦闘の全体に効く数値。V-6 のおすすめの数値（U-41。D-88 で決定）を入れた。元の玉に戻るまでの長さは、素材ごと（materials/ の returnCount。D-85、U-42）","skillWait":{"combo":0.6,"single":0.4,"startInBall":0.4,"startBare":0.3},"affinity":{"adv":1.5,"dis":0.75},"moveSteps":{"low":900,"normal":600,"high":400},"money":{"cost":100,"reward":150,"start":1000}},
 "stats": {"format":1,"id":"stats","status":"test","name":"ステータスのきまり","note":"ぷにのステータスは「大きさ × 型」で決める（D-83）。数字の桁は D-80 と D-87（第3版の10倍）、式は docs/stats.md の3章（D-89）。重さ・速さ・跳ね返りやすさは、100 を基準にした目盛り","damage":{"ref":1000,"lo":0.1,"hi":1.5},"defStd":100000,"hp":1100000,"sizes":{"1":{"name":"小","r":17,"atk":275000,"mass":60},"2":{"name":"中","r":21,"atk":350000,"mass":100},"3":{"name":"大","r":25,"atk":425000,"mass":140}},"base":{"def":100000,"speed":100,"rest":55},"types":{"balance":{"name":"バランス","mul":{}},"attack":{"name":"こうげき","mul":{"atk":1.2,"def":0.75}},"guard":{"name":"まもり","mul":{"hp":1.15,"def":1.2,"atk":0.85}},"speed":{"name":"すばやさ","mul":{"speed":1.15,"atk":0.9,"hp":0.95}},"heavy":{"name":"どっしり","mul":{"mass":1.4,"hp":1.2,"speed":0.9}},"bouncy":{"name":"ぽよん","mul":{"rest":1.3,"mass":0.8}}},"attrUp":{"ob":["atk",1.1],"mm":["rest",1.1],"tn":["mass",1.1]},"attrDown":{"ob":["def",0.85],"mm":["speed",0.97],"tn":["rest",0.9]},"fav":1.1,"bareHp":1.4,"merged":{"atk":1.3,"rest":60},"emptyCapsuleAtk":75000,"speedByMass":{"base":1.32,"per":0.1,"min":0.85,"max":1.3},"restMax":98},
 "bodies": {"format":1,"id":"bodies","status":"test","name":"敵の体と攻撃の型","note":"敵の体（V-9 では3つ）。HP と攻撃力は、V-6 のおすすめ（U-41）を1万倍にした値（D-80、D-87）。HP は、第4版で元の玉に戻るまでを衝突カウントで数えるようにしたので、戦闘の長さが第3版と同じになるように、約0.92倍にした（D-88）。重さは、中の大きさのぷにを100とした目盛り","bodies":{"normal":{"name":"ふつう","r":42,"mass":700,"hp":6600000,"interval":24,"atk":300000,"vmin":60,"vmax":120,"boss":false},"minion":{"name":"小さい","r":34,"mass":500,"hp":4100000,"interval":20,"atk":210000,"vmin":70,"vmax":130,"boss":false},"boss":{"name":"ボス","r":64,"mass":1800,"hp":18000000,"interval":32,"atk":540000,"vmin":40,"vmax":80,"boss":true}},"attacks":{"normal":{"name":"ふつう","atk":1,"every":1},"heavy":{"name":"重い一撃","atk":1.4,"every":1.5},"rapid":{"name":"小刻み","atk":0.3,"every":0.25}}},
 "skillParts": {"format":1,"id":"skill_parts","status":"test","name":"スキルの効果の部品","note":"スキル（skills/）は、ここにある部品を並べて作る（D-69、D-96）。今ある部品なら、スキルのファイルを足すだけで新しいスキルを作れる。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る","parts":{"heal":{"name":"かいふく","what":"チームの HP を回復する","params":{"rate":{"name":"回復する量（最大の HP に対する割合）","type":"rate"}},"text":"チームの HP を、最大の{rate%}回復する"},"power":{"name":"パワーアップ","what":"しばらく、チーム全員の与えるダメージを上げる","params":{"time":{"name":"続く秒数","type":"sec"},"mul":{"name":"与えるダメージの倍率","type":"mul"}},"text":"{time}秒間、チーム全員の与えるダメージ（当てたときとスキル）が{mul}倍になる"},"stop":{"name":"ストップ","what":"まわりの敵の動きを止める","params":{"r":{"name":"届く半径","type":"len"},"time":{"name":"止める秒数","type":"sec"},"hold":{"name":"止まっている間は、敵の攻撃までの回数も減らない","type":"bool","default":false}},"text":["まわり（半径{r}）の敵の動きを、{time}秒止める",{"if":"hold","then":"。止まっている間は、敵の攻撃までの回数も減らない"}]},"wall":{"name":"かべ","what":"ユニットが通った道に、壁を作る","params":{"time":{"name":"壁を作り続ける秒数","type":"sec"},"life":{"name":"壁が残る秒数","type":"sec"},"ally":{"name":"味方にも当たる（味方も跳ね返る）","type":"bool","default":false},"len":{"name":"作れる壁の長さの合計（0 なら上限なし。盤面の横幅は600）","type":"total","default":0}},"text":["{time}秒間、通った道に壁を作る",{"if":"len","then":"（長さは、合わせて{len}まで）"},"。壁は{life}秒残る。",{"if":"ally","then":"敵も味方も通れない（壁を作っているユニットは、作ったばかりの壁から離れるまでは通れる）","else":"敵は通れず、味方は通れる"}]},"spike":{"name":"トゲ","what":"しばらく、触れた敵にダメージを与える","params":{"time":{"name":"続く秒数","type":"sec"},"every":{"name":"同じ敵に当たる間隔（秒）","type":"sec"},"mul":{"name":"ダメージ（攻撃力の何倍か）","type":"mul"}},"text":"{time}秒間、触れた敵にダメージ（攻撃力の{mul}倍。同じ敵には{every}秒に1回）。ゆっくり触れても、敵のほうから当たってきても効く"},"burst":{"name":"しょうげき波","what":"まわりの敵にダメージを与えて、はじき飛ばす","params":{"r":{"name":"届く半径（ユニットの縁から）","type":"len"},"base":{"name":"ダメージ","type":"dmg"},"per":{"name":"中のぷに1体ごとのダメージ（足すと、中のぷにが多いほど強い）","type":"dmg","default":0},"push":{"name":"はじき飛ばす強さ（0 なら、はじき飛ばさない）","type":"push","default":2200}},"text":["まわり（半径{r}）の敵に、",{"if":"per","then":"ダメージ（{base}＋{per}×中のぷにの数）","else":"{base}のダメージ"},{"if":"push","then":"を与えて、はじき飛ばす","else":"を与える"}]},"free":{"name":"連続操作","what":"しばらく、操作のあとの待ち時間をなくす","params":{"time":{"name":"続く秒数","type":"sec"}},"text":"{time}秒間、操作のあとの待ち時間がなくなる（続けて操作できる）"},"open":{"name":"玉を開く","what":"玉が開いて、中のぷにが飛び出す。決まった秒数で玉に戻る","where":"ball","params":{"time":{"name":"玉に戻るまでの秒数","type":"sec"}},"text":"玉が開いて、中のぷにが飛び出す。{time}秒で玉に戻る（飛び出している間は、属性が戻る）"},"shield":{"name":"守り","what":"次に受ける敵の攻撃を、決まった回数だけ弱める","params":{"hits":{"name":"守る回数","type":"count"},"mul":{"name":"受けるダメージの割合","type":"rate"}},"text":"次に受ける敵の攻撃{hits}回を、{mul%}のダメージにする"}}},
 "enemySkillParts": {"format":1,"id":"enemy_skill_parts","status":"test","name":"敵のスキルの部品","note":"敵のスキル（攻撃の仕方。enemy_skills/）は、ここにある部品を並べて作る（D-100）。ぷにのスキルの部品（skill_parts.json）とは別の一覧。今ある部品なら、敵のスキルのファイルを足すだけで新しい攻撃を作れる。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る。予告（warn）のある部品は、範囲を見せてから撃つので、ユニットを動かせばよけられる","parts":{"aim":{"name":"ねらい撃ち","what":"いちばん近いユニットに、必ず当たる攻撃（第5版までの敵の攻撃。D-44）","params":{"mul":{"name":"ダメージの倍率（敵の攻撃力に掛ける）","type":"mul","default":1}},"text":"いちばん近いユニットに、必ず当たる（よけられない）。ダメージ ×{mul}"},"quake":{"name":"振動","what":"敵のまわりの円の中にいるユニット全員に当たる。予告のあいだに円の外へ出れば、よけられる","params":{"r":{"name":"届く広さ（敵の体のふちからの長さ。盤面の横幅は600）","type":"len"},"warn":{"name":"予告の秒数（範囲を見せてから撃つまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、体のまわり（ふちから{r}）を揺らす。範囲にいるユニット全員に、ダメージ ×{mul}"},"beam":{"name":"ビーム","what":"予告を始めたときに、いちばん近いユニットのいる向きへ、まっすぐなビームを撃つ。触れたユニット全員に当たる","params":{"w":{"name":"ビームの太さ","type":"len"},"len":{"name":"ビームの長さ（敵の体のふちから。盤面の縦は約1000）","type":"len"},"warn":{"name":"予告の秒数（向きを決めてから撃つまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、いちばん近いユニットのいた向きへ、太さ{w}・長さ{len}のビームを撃つ。触れたユニット全員に、ダメージ ×{mul}"},"drop":{"name":"落下","what":"予告を始めたときに、いちばん近いユニットがいた場所へ、円の範囲で上から落とす","params":{"r":{"name":"落ちる範囲の半径","type":"len"},"warn":{"name":"予告の秒数（場所を決めてから落ちるまで）","type":"sec"},"mul":{"name":"ダメージの倍率（当たったユニット1つごと）","type":"mul","default":1}},"text":"{warn}秒の予告のあと、いちばん近いユニットがいた場所（半径{r}）に落とす。範囲にいるユニット全員に、ダメージ ×{mul}"}}},
+"gimmickParts": {"format":1,"id":"gimmick_parts","status":"test","name":"ギミックの部品","note":"ギミック（盤面に置くしかけ。gimmicks/）は、ここにある部品で作る（D-108、D-113）。スキルの部品（skill_parts.json）や、敵のスキルの部品（enemy_skill_parts.json）とは別の一覧。今ある部品なら、ギミックのファイルを足すだけで、大きさや強さの違うギミックを作れる。どこに置くかは、ステージのファイルの gimmicks に書く。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る","parts":{"block":{"name":"ブロック","what":"動かない壁。ユニットも敵も跳ね返る","params":{},"text":"動かない壁。ユニットも敵も、盤面のふちと同じように跳ね返る"},"bumper":{"name":"バンパー","what":"当たったユニットを、強くはね返す。玉の中のぷにが飛び出しやすい","params":{"kick":{"name":"はね返す速さの下限（ゆっくり当たっても、この速さで返る。盤面の横幅は600）","type":"speed"},"mul":{"name":"当たった速さに掛ける倍率（速く当たるほど、速く返る）","type":"mul","default":1.2},"jolt":{"name":"玉への衝撃の倍率（大きいほど、中のぷにが飛び出しやすい）","type":"mul","default":1.5}},"text":"当たったユニットを、当たった速さの{mul}倍（少なくとも速さ{kick}）で、はね返す。玉が当たると、中のぷにが飛び出しやすい（衝撃 ×{jolt}）。敵は、ふつうに跳ね返る"},"thorns":{"name":"トゲの床","what":"上を通ったり、止まったりしたユニットに、ダメージを与える床。敵は平気","params":{"rate":{"name":"ダメージ（チームの最大の HP に対する割合。ユニット1つにつき）","type":"rate"},"every":{"name":"ダメージを与える間隔（秒）","type":"sec","default":1}},"text":"上に来たユニット1つにつき、チームの最大の HP の{rate%}のダメージ（上にいる間は、{every}秒ごとにまた受ける）。敵は平気"}}},
+"itemParts": {"format":1,"id":"item_parts","status":"test","name":"アイテムの部品","note":"アイテム（items/）は、ここにある部品を並べて作る（D-108、D-113）。アイテムは、敵を倒すと、その場所に落ちる。ユニットが触れると拾い、効果が出る。どのアイテムを落とすかは、ステージのファイルの drops に書く。新しい部品を足すときは、ここに書き足し、プログラム（試し遊びのページ。本番では Unity）にも、その部品の動きを作る","parts":{"heal":{"name":"かいふく","what":"チームの HP を回復する","params":{"rate":{"name":"回復する量（最大の HP に対する割合）","type":"rate"}},"text":"チームの HP を、最大の{rate%}回復する"},"gauge":{"name":"ゲージ","what":"スキルのゲージを溜める（スキルが使えるまでの回数を減らす）","params":{"rate":{"name":"溜める量（スキルターンに対する割合。スキルが使えるまでの回数を、この割合ぶん減らす）","type":"rate"},"all":{"name":"チーム全員に効く（しないときは、拾ったユニットの中のぷにだけ）","type":"bool","default":false}},"text":[{"if":"all","then":"チーム全員の","else":"拾ったユニット（玉なら、中のぷに全員）の"},"スキルのゲージを、スキルターンの{rate%}ぶん溜める"]}}},
 "looks": {"format":1,"id":"looks","status":"test","name":"見た目のきまり","note":"絵の場所は、リポジトリの art/ から書く（型は docs/art_format.md。D-101、D-109）。敵とぷにの絵は、それぞれのデータの look.art に書く。そこが null のときは、ここの defaultArt（絵のない敵・ぷにに使う絵）を使い、それも null なら、今の形（敵は色の体、ぷには白いまる）で出す。敵1号は暫定でボスの絵（ボスの look.art。D-111）。敵2号ができたら、モブ（ボスでない敵）の絵として defaultArt.enemy に入れる","elements":{"mm":"elements/el_mm.png","ob":"elements/el_ob.png","tn":"elements/el_tn.png"},"defaultArt":{"enemy":null,"puni":null}}
 },
 "punis": [
@@ -974,6 +991,15 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":1,"id":"es_drop","status":"test","name":"落下","effects":[{"part":"drop","r":85,"warn":1.3,"mul":1}],"memo":"試しの数値（U-52）。場所は予告の始めに決まるので、その場から離れればよけられる","desc":"1.3秒の予告のあと、いちばん近いユニットがいた場所（半径85）に落とす。範囲にいるユニット全員に、ダメージ ×1"},
 {"format":1,"id":"es_quake","status":"test","name":"振動","effects":[{"part":"quake","r":110,"warn":1.2,"mul":1}],"memo":"試しの数値（U-52）。敵に近づいて当てているユニットほど、よけるのに忙しくなる","desc":"1.2秒の予告のあと、体のまわり（ふちから110）を揺らす。範囲にいるユニット全員に、ダメージ ×1"}
 ],
+"gimmicks": [
+{"format":1,"id":"gm_block","status":"test","name":"ブロック","shape":{"type":"rect","w":150,"h":30},"effects":[{"part":"block"}],"look":{"color":"#7D8597"},"memo":"第7版の試し（D-113）。大きさと向きは、ステージの置き場所（gimmicks）でも変えられる","desc":"動かない壁。ユニットも敵も、盤面のふちと同じように跳ね返る"},
+{"format":1,"id":"gm_bumper","status":"test","name":"バンパー","shape":{"type":"circle","r":30},"effects":[{"part":"bumper","kick":700,"mul":1.2,"jolt":1.5}],"look":{"color":"#FF8C42"},"memo":"第7版の試し（D-113）。ゴム玉（飛び出しに要る衝撃 800）が速さ 540 で当たると、衝撃が 540 × 1.5 = 810 になり、飛び出す","desc":"当たったユニットを、当たった速さの1.2倍（少なくとも速さ700）で、はね返す。玉が当たると、中のぷにが飛び出しやすい（衝撃 ×1.5）。敵は、ふつうに跳ね返る"},
+{"format":1,"id":"gm_thorns","status":"test","name":"トゲの床","shape":{"type":"rect","w":110,"h":50},"effects":[{"part":"thorns","rate":0.015,"every":1}],"look":{"color":"#8E5A9E"},"memo":"第7版の試し（D-113）。上を通ると、チームの HP の1.5%を受ける。止まっていると、1秒ごとにまた受ける。強さは自動の対戦で決めた（D-114）","desc":"上に来たユニット1つにつき、チームの最大の HP の1.5%のダメージ（上にいる間は、1秒ごとにまた受ける）。敵は平気"}
+],
+"items": [
+{"format":1,"id":"it_gauge","status":"test","name":"ゲージの星","effects":[{"part":"gauge","rate":0.5,"all":false}],"life":15,"look":{"mark":"star","color":"#FFB020"},"memo":"第7版の試し（D-113）。拾ったユニットの中のぷにの、スキルのゲージを半分溜める","desc":"拾ったユニット（玉なら、中のぷに全員）のスキルのゲージを、スキルターンの50%ぶん溜める"},
+{"format":1,"id":"it_heal","status":"test","name":"回復のハート","effects":[{"part":"heal","rate":0.15}],"life":15,"look":{"mark":"heart","color":"#FF5C8A"},"memo":"第7版の試し（D-113）。かいふくのスキル（sk_heal）より少し多い","desc":"チームの HP を、最大の15%回復する"}
+],
 "lineups": [
 {"format":1,"id":"wander","status":"test","name":"ふつうの敵","order":1,"win":"all","enemies":[{"enemy":"e_wander","count":3}]},
 {"format":1,"id":"flee","status":"test","name":"逃げる敵","order":2,"win":"all","enemies":[{"enemy":"e_flee","count":3}]},
@@ -987,9 +1013,12 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
 {"format":1,"id":"whim","status":"test","name":"気まぐれ","order":10,"win":"all","enemies":[{"enemy":"e_whim1"},{"enemy":"e_whim2"},{"enemy":"e_whim3"}]}
 ],
 "stages": [
-{"format":1,"id":"s001","status":"test","name":"ステージ1","title":"まんまるの群れ","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"timeLimit":null,"knobs":{},"target":{"time":[45,60]},"reward":null,"unlock":null,"estimate":null},
+{"format":1,"id":"s001","status":"test","name":"ステージ1","title":"まんまるの群れ","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"timeLimit":null,"knobs":{"atkMul":0.6,"everyMul":1.5},"target":{"time":[45,60]},"reward":null,"unlock":null,"estimate":null,"memo":"第7版で易しくした（D-103、D-114）。敵の攻撃力を0.6倍、攻撃までの回数を1.5倍。人に近い自動の操作で、チームの形 c の受けたダメージが HP の約35%（人では約46%の見込み）"},
 {"format":1,"id":"s002","status":"test","name":"ステージ2","title":"三つどもえ","win":"all","enemies":[{"enemy":"e_rush","el":"ob"},{"enemy":"e_patrol","el":"mm","route":"eight"},{"enemy":"e_wall","el":"tn"}],"timeLimit":null,"knobs":{},"target":null,"reward":null,"unlock":null,"estimate":null},
-{"format":1,"id":"s003","status":"test","name":"ステージ3","title":"短足のボスと護衛","win":"boss","enemies":[{"enemy":"e_boss","el":"tn"},{"enemy":"e_guard","el":"ob","count":2}],"timeLimit":null,"knobs":{},"target":null,"reward":null,"unlock":null,"estimate":null}
+{"format":1,"id":"s003","status":"test","name":"ステージ3","title":"短足のボスと護衛","win":"boss","enemies":[{"enemy":"e_boss","el":"tn"},{"enemy":"e_guard","el":"ob","count":2}],"timeLimit":null,"knobs":{},"target":null,"reward":null,"unlock":null,"estimate":null},
+{"format":1,"id":"try_block","status":"test","name":"試し：ブロック","title":"かべのある盤面","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"gimmicks":[{"gimmick":"gm_block","x":0.26,"y":0.64},{"gimmick":"gm_block","x":0.74,"y":0.64},{"gimmick":"gm_block","x":0.5,"y":0.13,"w":28,"h":110},{"gimmick":"gm_block","x":0.13,"y":0.4,"w":120,"angle":45}],"drops":["it_heal","it_gauge"],"timeLimit":null,"knobs":{"atkMul":0.6,"everyMul":1.5},"target":null,"reward":null,"unlock":null,"estimate":null,"memo":"第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ。下の2つのブロックの間は、玉が1つ通れる幅"},
+{"format":1,"id":"try_bumper","status":"test","name":"試し：バンパー","title":"はじいて、はね返す","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"gimmicks":[{"gimmick":"gm_bumper","x":0.5,"y":0.64},{"gimmick":"gm_bumper","x":0.17,"y":0.52},{"gimmick":"gm_bumper","x":0.83,"y":0.52},{"gimmick":"gm_bumper","x":0.5,"y":0.12}],"drops":["it_heal","it_gauge"],"timeLimit":null,"knobs":{"atkMul":0.6,"everyMul":1.5},"target":null,"reward":null,"unlock":null,"estimate":null,"memo":"第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ"},
+{"format":1,"id":"try_thorns","status":"test","name":"試し：トゲの床","title":"トゲをよけて","win":"all","enemies":[{"enemy":"e_wander","el":"mm","count":2},{"enemy":"e_flee","el":null}],"gimmicks":[{"gimmick":"gm_thorns","x":0.22,"y":0.55},{"gimmick":"gm_thorns","x":0.78,"y":0.55}],"drops":["it_heal","it_gauge"],"timeLimit":null,"knobs":{"atkMul":0.6,"everyMul":1.5},"target":null,"reward":null,"unlock":null,"estimate":null,"memo":"第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ。トゲの床は左右に2つ。まん中は空けてある（はじく向きを選べば、トゲを踏まずに敵へ届く）"}
 ],
 "art": {
 "elements/el_mm.png": "data:image/webp;base64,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",
@@ -1221,6 +1250,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         if (k.speed) o.speed *= k.speed;
         if (k.hpMul) o.hpMul = k.hpMul;
         if (k.atkMul) o.atkMul = k.atkMul;
+        if (k.everyMul) o.everyMul = k.everyMul;   // 敵の攻撃までの回数に掛ける倍率（第7版）
         o.eid = e.id;
         out.push(o);
       }
@@ -1232,8 +1262,28 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const presetById = (id) => PRESETS.find((p) => p.id === id) || null;
   const copy = (o) => JSON.parse(JSON.stringify(o));
   // ステージ（データの stages/）。敵の属性と動きは決まっていて、戦闘の前に見せる（D-39）
-  const STAGES = CONTENT.stages.map((g) => ({ id: g.id, name: g.name, title: g.title, win: g.win, slots: slotsFrom(g.enemies, g.knobs), knobs: g.knobs || {}, target: g.target || null }));
+  const STAGES = CONTENT.stages.map((g) => ({ id: g.id, name: g.name, title: g.title, win: g.win, slots: slotsFrom(g.enemies, g.knobs), knobs: g.knobs || {}, target: g.target || null, gimmicks: g.gimmicks || [], drops: g.drops || [] }));
+  // ---- ギミック（盤面のしかけ）とアイテム（第7版。D-108、D-113） ----
+  // ギミックは、ステージのデータ（gimmicks）の置き場所に置く。x と y は盤面の横幅・高さに対する割合なので、画面の高さが変わっても同じ場所にある。
+  // アイテムは、敵を倒すと、その場所に落ちる（ステージのデータの drops の順に。決着がつく敵は落とさない）。ユニットが触れると拾う
+  const GIMMICK_PARTS = CONTENT.rules.gimmickParts.parts, ITEM_PARTS = CONTENT.rules.itemParts.parts;
+  const GIMMICK_DEFS = Object.fromEntries(CONTENT.gimmicks.map((g) => [g.id, g]));
+  const ITEM_DEFS = Object.fromEntries(CONTENT.items.map((x) => [x.id, x]));
+  const GIMMICK_PAGE_PARTS = ['block', 'bumper', 'thorns'], ITEM_PAGE_PARTS = ['heal', 'gauge'];   // check.js と同じにしておく
+  const GIMMICK_LOOK = { block: '#7D8597', bumper: '#FF8C42', thorns: '#8E5A9E' };   // 色を書いていないギミックの色（部品ごと）
+  const ITEM_R = 20, ITEM_BLINK = 3;   // アイテムの丸の半径。消える前の、この秒数は点滅する
+  const THORN_REACH = 0.4;             // トゲの床：体の中心が、床の上か、床から半径のこの割合までに来たら「上にいる」
+  // ギミックの試し（設定）：data＝データのまま、off＝置かない。アイテムの試し：data＝データのまま、off＝落とさない、アイテムの ID＝どのステージでもそれを落とす、all＝全部を順番に
+  const GIMMICK_MODES = ['data', 'off'];
+  const ITEM_MODES = ['data', 'off', ...CONTENT.items.map((x) => x.id), 'all'];
+  const GIMMICK_MODE_LABEL = { data: 'データのまま', off: '置かない' };
+  const itemModeLabel = (m) => (m === 'data' ? 'データのまま' : m === 'off' ? '落とさない' : m === 'all' ? '全部を順番に' : ITEM_DEFS[m] ? ITEM_DEFS[m].name + 'だけ' : m);
   const stageById = (id) => STAGES.find((g) => g.id === id) || STAGES[0];
+  // ステージのギミックと、落とすアイテムを文字にする（第7版。同じものは「×2」とまとめる）
+  function stageExtras(g, sep) {
+    const tally = (ids, defs) => { const m = new Map(); for (const id of ids) m.set(id, (m.get(id) || 0) + 1); return [...m].map(([id, n]) => ((defs[id] || { name: id }).name) + (n > 1 ? '×' + n : '')).join('・'); };
+    return (g.gimmicks.length ? sep + 'ギミック：' + tally(g.gimmicks.map((x) => x.gimmick), GIMMICK_DEFS) : '') + (g.drops.length ? sep + '倒すと落とす：' + g.drops.map((id) => (ITEM_DEFS[id] || { name: id }).name).join(' → ') : '');
+  }
   const favs = () => Object.fromEntries(PUNI_DEFS.map((d) => [d.no, d.fav]));   // ぷには、得意な属性が付いた状態で手に入る（D-42）
   const elMap = (m) => { const o = favs(); if (m && typeof m === 'object') for (const d of PUNI_DEFS) if (own(EL, m[d.no])) o[d.no] = m[d.no]; return o; };
   const NUM_SCALE = { small: 1, large: 1.6, xlarge: 2.2 };   // ダメージの数字の大きさ（設定。D-90）。第4版のはじめは small と同じ
@@ -1241,7 +1291,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   const ART_EL_MODES = ['tint', 'ring', 'mark'];   // 絵のぷにの属性の見せ方（U-37）
   const DEFAULTS = { input: 'buttons', slowmo: true, cooldown: 1.2, scatter: 'uniform', win: 'all', showCounts: true, freq: 'normal', restore: 'count', reenter: true, popReturn: 'count', wallAlly: 'all', wallCap: 'data', enemyAtk: 'data', eventText: true, capNum: true, numSize: 'large', affNum: true, ver: 5,
     lineup: copy(STAGES[0].slots), speed: 1, reach: 'normal', rest: 1, tele: 0.5, partNames: false, marks: true,
-    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'art', artEl: 'tint', artHit: false, skillPlans: {}, moveRate: 'normal' };
+    attrs: favs(), pending: favs(), money: MONEY0, comp: 'c', stage: STAGES[0].id, showFav: false, markMode: 'art', artEl: 'tint', artHit: false, skillPlans: {}, moveRate: 'normal', gimmicks: 'data', items: 'data' };
   const STORE_KEY = 'cutypanic-play-v1';   // 第3版から、保存の名前を変えた（第2版の設定は引き継がない）
   // 玉ごとの、使うスキルの指定（V-9。D-55、D-64）。キーは「チームの形:玉」（例 'e:G'）。order：使う順番、off：使わないぷに、
   // wait：コンボスキルが使えるようになるまで1体のスキルを使わない（第2版では、はじめはオフ。D-59）、mode：'ready' 溜まったものから（上ほど先）／'turn' 上から順番に1つずつ
@@ -1398,6 +1448,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (WALL_ALLY_MODES.includes(s.wallAlly)) o.wallAlly = s.wallAlly;
     if (WALL_CAP_MODES.includes(s.wallCap)) o.wallCap = s.wallCap;
     if (ENEMY_ATK_MODES.includes(s.enemyAtk)) o.enemyAtk = s.enemyAtk;
+    if (GIMMICK_MODES.includes(s.gimmicks)) o.gimmicks = s.gimmicks;
+    if (ITEM_MODES.includes(s.items)) o.items = s.items;
     if (typeof s.eventText === 'boolean') o.eventText = s.eventText;
     if (typeof s.capNum === 'boolean') o.capNum = s.capNum;
     if (own(NUM_SCALE, s.numSize)) o.numSize = s.numSize;
@@ -1531,6 +1583,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       mode: practice ? 'practice' : 'stage', stage, comp, attrs, lineName: practice ? practiceName() : stage.name,
       units, enemies, puni, slots: teamSlots(comp).map((s) => ({ ...s, lastNo: 0, comboLeft: {} })), broken: [],   // comboLeft：コンボスキルごとの、後の段の残り（D-59）
       plans: Object.fromEntries(Object.keys(comp.caps).map((id) => [id, planFor(comp, id)])),   // 使うスキルの指定は、戦闘を始めたときのもの
+      gimmicks: [], items: [], dropIdx: 0, drops: 0, picked: 0, itemHealed: 0, itemGauge: 0, itemLog: [], bumps: 0, bumpPops: 0, blockHits: 0, thornDmg: 0, thornHits: 0, thornLast: new Map(),   // ギミックとアイテム（第7版）
       powerT: 0, powerMul: 1, powerName: '', freeT: 0, shield: 0, shieldMul: 1, shieldName: '', walls: [], spikeLast: new Map(), skillLog: [], skillUses: 0, healed: 0, blocked: 0, wallBlocks: 0, allyWallHits: 0, wallLen: 0, wallLens: [], dodged: 0, attackHits: 0,
       moveAcc: 0, moveDist: 0, moveTurns: 0,   // 動いた距離（D-60）：次に1減るまでに動いた距離、動いた距離の合計、動いた距離で減らした回数（移動カウント）
       events: { pop: 0, fuse: 0, swap: 0, brk: 0, back: 0, enter: 0, home: 0, merge: 0, parade: 0, paradeBack: 0 }, lastEvent: '', lastEventT: -99,
@@ -1559,7 +1612,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   function makeEnemy(s, i) {
     const t = ENEMY_TYPES[s.body];
     const at = ATTACKS[s.attack] || ATTACKS.normal;
-    const atk = Math.round(t.atk * at.atk * (s.atkMul || 1)), interval = Math.max(3, Math.round(t.interval * at.every)), hp = Math.round(t.hp * (s.hpMul || 1));   // hpMul、atkMul：ステージのつまみ（D-73）
+    const atk = Math.round(t.atk * at.atk * (s.atkMul || 1)), interval = Math.max(3, Math.round(t.interval * at.every * (s.everyMul || 1))), hp = Math.round(t.hp * (s.hpMul || 1));   // hpMul、atkMul、everyMul：ステージのつまみ（D-73。everyMul は第7版）
     return { kind: 'enemy', id: 'E' + i, no: i + 1, body: s.body, slot: copy(s), el: own(EL, s.el) ? s.el : null, ...t, atk, interval, hp, hpMax: hp, countdown: interval,
       base: s.bases[0], bases: s.bases.slice(), reactions: s.reactions.slice(), specials: s.specials.slice(), routeType: s.route, hpTo: s.hpTo,
       speedMul: s.speed, tempo: s.tempo, tempoPhase: 'cruise', tempoT: rand(0.6, 2),
@@ -1574,6 +1627,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       hitFlash: 0, alive: true, rest: 0.9, seed: rand(0, TAU) };
   }
   function placeBodies() {
+    state.gimmicks = gimmicksFor(state);
     const n = state.units.length;
     state.units.forEach((u, i) => { u.x = (W * (i + 1)) / (n + 1); u.y = H - 140; u.vx = 0; u.vy = 0; });
     // ボスがいるときはボスを上の真ん中に置き、ほかの敵を左右に置く（V-4 と同じ位置）
@@ -1618,6 +1672,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       for (const w of state.walls) { w.y0 *= ratio; w.y1 *= ratio; }
       for (const rec of state.broken) rec.y = clamp(rec.y * ratio, RIM + rec.cap.r, newH - RIM - rec.cap.r);
       for (const e of state.enemies) e.warpY = clamp(e.warpY * ratio, RIM + e.r, newH - RIM - e.r);
+      for (const g of state.gimmicks) g.y = newH * g.py;   // ギミックは、盤面の高さに対する割合の場所
+      for (const it of state.items) it.y = clamp(it.y * ratio, RIM + it.r, newH - RIM - it.r);
     }
     H = newH;
     paintTray();
@@ -1703,6 +1759,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     if (state.phase === 'play') moveCountdown(moved);
     const bodies = allBodies();
     for (const b of bodies) wallCollide(b);
+    if (state.gimmicks.length) gimmicksCollide();   // ブロック・バンパー（第7版）
     if (state.walls.length) {   // かべ（部品 wall）の壁：敵を止める。ally の壁は、味方も跳ね返す（V-9、D-95）
       for (const e of state.enemies) if (e.alive) wallsCollide(e);
       if (settings.wallAlly !== 'off' && state.walls.some((w) => w.ally)) for (const u of units) if (!u.dead) allyWallsCollide(u);
@@ -1711,6 +1768,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     // 玉どうしの重なりを直すと、壁ぎわの玉が壁に食い込むことがあるので、位置だけ壁の内側に戻す（第2版。残った重なりは次のコマで直る）
     for (const b of bodies) { b.x = clamp(b.x, RIM + b.r, W - RIM - b.r); b.y = clamp(b.y, RIM + b.r, H - RIM - b.r); }
     spikeTouches();
+    if (state.gimmicks.length) thornTouches(dt);   // トゲの床（第7版）
+    if (state.items.length) tickItems(dt);         // アイテム（第7版）
   }
   // 動いた距離（第2版。D-60）：ユニットが動いた距離の合計が決まった長さ（MOVE_STEPS）になるたびに、移動カウントを1増やし、
   // すべての敵の攻撃までの回数を1減らす。スキルのゲージは、衝突だけで溜まる（草案の戦闘のルール⑤）
@@ -1841,6 +1900,263 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         noteAff('give', m, dmg);
         damageEnemy(e, dmg, e.x, e.y - e.r - 6, 'skill', m);
       }
+    }
+  }
+  // ---- ギミック（盤面のしかけ。第7版。D-108、D-113） ----
+  // ステージのデータの置き場所から、ギミックを作る。設定で「置かない」にしたときと、練習の盤面には置かない
+  function gimmicksFor(st) {
+    if (settings.gimmicks === 'off' || st.mode !== 'stage') return [];
+    return (st.stage.gimmicks || []).map((pl, i) => {
+      const d = GIMMICK_DEFS[pl.gimmick];
+      if (!d || !d.effects.every((fx) => GIMMICK_PAGE_PARTS.includes(fx.part))) return null;
+      const sh = d.shape, fxOf = (part) => d.effects.find((fx) => fx.part === part) || null;
+      const solid = fxOf('block') || fxOf('bumper');
+      return { id: 'K' + i, def: d, name: d.name, type: sh.type, solid: solid ? solid.part : null, bumper: fxOf('bumper'), thorns: fxOf('thorns'),
+        px: pl.x, py: pl.y, x: W * pl.x, y: H * pl.y, w: pl.w || sh.w || 0, h: pl.h || sh.h || 0, r: pl.r || sh.r || 0, ang: ((pl.angle || 0) * Math.PI) / 180,
+        color: (d.look && d.look.color) || GIMMICK_LOOK[(solid || d.effects[0]).part] || '#7D8597', pulse: 0, hits: 0 };
+    }).filter(Boolean);
+  }
+  // 丸（中心 x, y、半径 r）とギミックの形が重なっているか。重なっていれば、押し出す向き（nx, ny。ギミックから外へ向かう）と、重なりの深さを返す
+  function shapeHit(g, x, y, r) {
+    const dx = x - g.x, dy = y - g.y;
+    if (g.type === 'circle') {
+      const d = Math.hypot(dx, dy), min = r + g.r;
+      if (d >= min) return null;
+      return d < 1e-6 ? { nx: 0, ny: -1, depth: min } : { nx: dx / d, ny: dy / d, depth: min - d };
+    }
+    const c = Math.cos(g.ang), s = Math.sin(g.ang);
+    const lx = dx * c + dy * s, ly = -dx * s + dy * c;   // ギミックの向きにそろえた位置
+    const hw = g.w / 2, hh = g.h / 2;
+    let ox = lx - clamp(lx, -hw, hw), oy = ly - clamp(ly, -hh, hh), depth;
+    const d = Math.hypot(ox, oy);
+    if (d > 0) { if (d >= r) return null; ox /= d; oy /= d; depth = r - d; }
+    else {   // 中心が四角の中にある：近いほうの辺から外へ
+      const ex = hw - Math.abs(lx), ey = hh - Math.abs(ly);
+      if (ex < ey) { ox = lx < 0 ? -1 : 1; oy = 0; depth = r + ex; } else { ox = 0; oy = ly < 0 ? -1 : 1; depth = r + ey; }
+    }
+    return { nx: ox * c - oy * s, ny: ox * s + oy * c, depth };
+  }
+  // 点（x, y）から、ギミックの形までの距離（形の中なら0）
+  function shapeDist(g, x, y) {
+    const dx = x - g.x, dy = y - g.y;
+    if (g.type === 'circle') return Math.max(0, Math.hypot(dx, dy) - g.r);
+    const c = Math.cos(g.ang), s = Math.sin(g.ang);
+    return Math.hypot(Math.max(0, Math.abs(dx * c + dy * s) - g.w / 2), Math.max(0, Math.abs(-dx * s + dy * c) - g.h / 2));
+  }
+  // 通れないギミック（ブロック・バンパー）との当たり。ユニットは、ブロックでは盤面のふちと同じように跳ね返り、
+  // バンパーでは、当たった速さの mul 倍（少なくとも kick）で、はね返る。敵は、どちらでも、かべ（部品 wall）の壁と同じように跳ね返る
+  function gimmicksCollide() {
+    for (const g of state.gimmicks) {
+      if (!g.solid) continue;
+      for (const u of state.units.slice()) if (!u.dead) gimmickUnit(u, g);
+      for (const e of state.enemies) if (e.alive) gimmickEnemy(e, g);
+    }
+  }
+  function gimmickUnit(u, g) {
+    const hit = shapeHit(g, u.x, u.y, u.r);
+    if (!hit) return;
+    const nx = hit.nx, ny = hit.ny;
+    u.x += nx * hit.depth; u.y += ny * hit.depth;
+    const vn = u.vx * nx + u.vy * ny;
+    if (vn >= 0) return;
+    const ang = Math.atan2(-ny, -nx), fresh = state.t - (u.gimT || -9) > 0.3;   // fresh：同じユニットが続けて当たったのを、何回にも数えない
+    u.gimT = state.t;
+    if (g.solid === 'bumper') {
+      const fx = g.bumper, out = Math.max(fx.kick, -vn * fx.mul);
+      u.vx += (-vn + out) * nx; u.vy += (-vn + out) * ny;   // 当たった向きの速さを消して、外向きに out の速さを付ける（横に滑る速さは残る）
+      squash(u, Math.max(-vn, out), ang);
+      if (u.mode === 'path') endPath(u, false);
+      g.pulse = 0.25;
+      if (fresh) { state.bumps += 1; g.hits += 1; addRing(g.x, g.y, (g.type === 'circle' ? g.r : Math.max(g.w, g.h) / 2) * 0.8, (g.type === 'circle' ? g.r : Math.max(g.w, g.h) / 2) + 26, 0.35, g.color, 6); }
+      // 玉が当たると、中のぷにが飛び出しやすい（衝撃 × jolt）。割れることはない（D-113）
+      if (u.cap && u.punis.length && u.evCool <= 0 && settings.freq !== 'off' && -vn * fx.jolt >= changeThreshold(u, FREQ_SCALE[settings.freq])) { popOut(u, nx, ny); state.bumpPops += 1; }
+    } else {
+      u.vx -= (1 + u.rest) * vn * nx; u.vy -= (1 + u.rest) * vn * ny;
+      onWall(u, -vn, ang);
+      if (u.mode === 'path' && vn < -220) endPath(u, false);   // 強く当たったら、指でなぞった道をやめる（敵に当たったときと同じ）
+      if (fresh && vn < -40) { state.blockHits += 1; g.hits += 1; }
+    }
+  }
+  function gimmickEnemy(e, g) {
+    const hit = shapeHit(g, e.x, e.y, e.r);
+    if (!hit) return;
+    const nx = hit.nx, ny = hit.ny;
+    e.x += nx * hit.depth; e.y += ny * hit.depth;
+    // 進みたい向きも、ギミックから離れる向きにする（ギミックにそって滑る）
+    const tn = e.tvx * nx + e.tvy * ny; if (tn < 0) { e.tvx -= tn * nx; e.tvy -= tn * ny; }
+    const wn = e.wvx * nx + e.wvy * ny; if (wn < 0) { e.wvx -= 2 * wn * nx; e.wvy -= 2 * wn * ny; }
+    const dn = e.dashX * nx + e.dashY * ny; if (dn < 0) { e.dashX -= 2 * dn * nx; e.dashY -= 2 * dn * ny; }
+    const vn = e.vx * nx + e.vy * ny;
+    if (vn >= 0) return;
+    e.vx -= (1 + e.rest) * vn * nx; e.vy -= (1 + e.rest) * vn * ny;
+    squash(e, -vn, 0);
+    if (g.solid === 'bumper' && -vn > 120) g.pulse = 0.25;
+  }
+  // トゲの床（部品 thorns）：上にいるユニット1つにつき、every 秒ごとに、チームの最大の HP の rate のダメージ。
+  // 乗ったときに1回、乗っている間は every 秒ごと（同じユニットには every 秒に1回まで）。敵は平気（D-113）
+  function thornTouches(dt) {
+    for (const g of state.gimmicks) {
+      if (g.pulse > 0) g.pulse = Math.max(0, g.pulse - dt);
+      if (!g.thorns || state.phase !== 'play') continue;
+      for (const u of state.units) {
+        if (u.dead || shapeDist(g, u.x, u.y) > u.r * THORN_REACH) continue;
+        const key = g.id + '|' + u.id, last = state.thornLast.get(key);
+        if (last !== undefined && state.t - last < g.thorns.every) continue;
+        state.thornLast.set(key, state.t);
+        const dmg = Math.max(1, Math.round(state.teamMax * g.thorns.rate));
+        state.teamHp -= dmg; state.thornDmg += dmg; state.thornHits += 1; g.hits += 1;
+        g.pulse = 0.3;
+        addRing(u.x, u.y, u.r + 4, u.r + 30, 0.4, COL.accent, 5);
+        floatNum(u.x, u.y - u.r - 28, 'トゲ -' + fmt(dmg), 'attack', 0, '', 'team');
+        state.flash = Math.max(state.flash, 0.18);
+      }
+    }
+  }
+
+  // ---- アイテム（第7版。D-108、D-113） ----
+  // 落とすアイテムの並び：設定が「データのまま」なら、ステージのデータの drops（練習の盤面では落とさない）
+  function dropList() {
+    const m = settings.items;
+    if (m === 'off') return [];
+    if (m === 'all') return CONTENT.items.map((x) => x.id);
+    if (m !== 'data') return ITEM_DEFS[m] ? [m] : [];
+    return state.mode === 'stage' ? state.stage.drops : [];
+  }
+  // 敵を倒したとき：並びの先頭から1つずつ、その場所に落とす（最後まで行ったら先頭に戻る）。決着がつく敵（最後の1体、ボス）は落とさない
+  function dropItem(e) {
+    const list = dropList();
+    if (!list.length || state.phase !== 'play') return;
+    if (state.win === 'boss' ? e.boss : !state.enemies.some((x) => x.alive)) return;
+    const d = ITEM_DEFS[list[state.dropIdx % list.length]];
+    state.dropIdx += 1;
+    if (!d || !d.effects.every((fx) => ITEM_PAGE_PARTS.includes(fx.part))) return;
+    const it = { def: d, x: clamp(e.x, RIM + ITEM_R, W - RIM - ITEM_R), y: clamp(e.y, RIM + ITEM_R, H - RIM - ITEM_R), r: ITEM_R, t: 0, life: d.life, taken: false };
+    for (const g of state.gimmicks) if (g.solid) { const h = shapeHit(g, it.x, it.y, it.r); if (h) { it.x += h.nx * h.depth; it.y += h.ny * h.depth; } }
+    state.items.push(it);
+    state.drops += 1;
+    addRing(it.x, it.y, 6, it.r + 24, 0.45, d.look.color, 5);
+    if (settings.eventText) floatText(it.x, it.y - it.r - 22, d.name, 'info', 1);
+  }
+  // 拾う（体が触れたら）と、消える（life 秒）
+  function tickItems(dt) {
+    for (const it of state.items) {
+      it.t += dt;
+      if (state.phase !== 'play' || it.taken) continue;
+      const u = state.units.find((x) => !x.dead && Math.hypot(x.x - it.x, x.y - it.y) <= x.r + it.r);
+      if (u) pickItem(it, u);
+    }
+    state.items = state.items.filter((it) => !it.taken && it.t < it.life);
+  }
+  function pickItem(it, u) {
+    it.taken = true;
+    state.picked += 1;
+    const lines = it.def.effects.map((fx) => ITEM_DO[fx.part](fx, u));
+    state.itemLog.push({ name: it.def.name, t: +state.t.toFixed(1), what: lines.join('、') });
+    addRing(it.x, it.y, it.r, it.r + 42, 0.5, it.def.look.color, 6);
+    notify(u.x, u.y - u.r - 18, it.def.name + '！', it.def.name + 'を拾った：' + lines.join('、'));
+  }
+  // アイテムの部品の動き（rules/item_parts.json の部品ごと）。返す文字は、知らせと結果に出す
+  const ITEM_DO = {
+    heal(fx, u) {   // かいふく：チームの HP を、最大の rate 回復する（最大より多くはならない）
+      const amt = Math.max(0, Math.min(state.teamMax - state.teamHp, Math.round(state.teamMax * fx.rate)));
+      state.teamHp += amt; state.itemHealed += amt;
+      addRing(u.x, u.y, u.r, u.r + 110, 0.6, COL.go, 8);
+      floatNum(u.x, u.y - u.r - 54, 'HP +' + fmt(amt), 'info', 1.2, '', 'team');
+      return 'チームの HP +' + fmt(amt);
+    },
+    gauge(fx, u) {   // ゲージ：スキルが使えるまでの回数を、スキルターンの rate だけ減らす（all なら全員、ちがえば拾ったユニットの中のぷに）
+      let n = 0;
+      for (const x of fx.all ? state.units.filter((y) => !y.dead) : [u]) {
+        let ready = false;
+        for (const p of x.punis) {
+          if (p.r <= 0) continue;
+          const before = p.r;
+          p.r = Math.max(0, p.r - Math.max(1, Math.round(SKILLS[p.no].turn * fx.rate)));
+          n += before - p.r;
+          if (p.r === 0) { p.delayed = false; ready = true; }
+        }
+        addRing(x.x, x.y, x.r + 2, x.r + (ready ? 30 : 18), 0.45, COL.gold, ready ? 6 : 4);
+      }
+      state.itemGauge += n;
+      floatText(u.x, u.y - u.r - 54, n ? 'ゲージ +' + n : 'ゲージ（もう溜まっている）', 'info', 1.2);
+      return n ? 'スキルのゲージ +' + n + '回分' : 'スキルのゲージ（もう溜まっていた）';
+    },
+  };
+
+  // ---- ギミックとアイテムを描く（第7版） ----
+  const hexA = (hex, a) => { const v = parseInt(hex.slice(1), 16); return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')'; };
+  // ギミックの形の道（ギミックの中心と向きに合わせたあとで使う）。grow：外へ広げる長さ（マイナスで内側）
+  function gimmickPath(g, grow) {
+    if (g.type === 'circle') { ctx.beginPath(); ctx.arc(0, 0, Math.max(1, g.r + grow), 0, TAU); return; }
+    const w = Math.max(2, g.w + grow * 2), h = Math.max(2, g.h + grow * 2);
+    roundRectPath(ctx, -w / 2, -h / 2, w, h, Math.min(9, w / 2, h / 2));
+  }
+  function drawGimmicks() {
+    for (const g of state.gimmicks) {
+      ctx.save();
+      if (g.solid) {   // 影（盤面の右下に落ちる。向きによらない）
+        ctx.save(); ctx.translate(g.x + 4, g.y + 7); ctx.rotate(g.ang); gimmickPath(g, 0); ctx.fillStyle = 'rgba(42,35,70,0.18)'; ctx.fill(); ctx.restore();
+      }
+      ctx.translate(g.x, g.y); ctx.rotate(g.ang);
+      if (g.thorns) drawThorns(g); else if (g.solid === 'bumper') drawBumper(g); else drawBlock(g);
+      ctx.restore();
+    }
+  }
+  function drawBlock(g) {
+    gimmickPath(g, 0); ctx.fillStyle = g.color; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(42,35,70,0.5)'; ctx.stroke();
+    gimmickPath(g, -5); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke();
+  }
+  function drawBumper(g) {
+    const k = g.pulse > 0 ? g.pulse / 0.25 : 0;
+    gimmickPath(g, 5 * k); ctx.fillStyle = g.color; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(42,35,70,0.45)'; ctx.stroke();
+    gimmickPath(g, -6 + 3 * k); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+    gimmickPath(g, -12); ctx.fillStyle = mixHex(g.color, '#2A2346', 0.28); ctx.fill();
+    if (k > 0) { gimmickPath(g, 0); ctx.fillStyle = 'rgba(255,255,255,' + (0.45 * k).toFixed(3) + ')'; ctx.fill(); }
+  }
+  function drawThorns(g) {
+    gimmickPath(g, 0); ctx.fillStyle = hexA(g.color, 0.2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = hexA(g.color, 0.75); ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save();
+    gimmickPath(g, -3); ctx.clip();
+    const bw = g.type === 'circle' ? g.r : g.w / 2, bh = g.type === 'circle' ? g.r : g.h / 2, step = 21;
+    ctx.fillStyle = g.color;
+    ctx.beginPath();
+    for (let row = 0, y = -bh + step * 0.6; y < bh + 4; row++, y += step * 0.86) {
+      for (let x = -bw + (row % 2 ? step : step / 2); x < bw + 4; x += step) { ctx.moveTo(x - 6, y + 5); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x, y - 8); ctx.closePath(); }
+    }
+    ctx.fill();
+    ctx.restore();
+    if (g.pulse > 0) { gimmickPath(g, 0); ctx.fillStyle = 'rgba(255,111,145,' + (g.pulse * 1.2).toFixed(3) + ')'; ctx.fill(); }
+  }
+  // アイテムの印（データの look.mark）。s：大きさ（半径くらい）
+  function itemMark(c, mark, x, y, s, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    if (mark === 'heart') {
+      c.moveTo(x, y + s * 0.85);
+      c.bezierCurveTo(x - s * 1.3, y + s * 0.05, x - s * 0.75, y - s * 1, x, y - s * 0.38);
+      c.bezierCurveTo(x + s * 0.75, y - s * 1, x + s * 1.3, y + s * 0.05, x, y + s * 0.85);
+    } else if (mark === 'star') {
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? s * 0.45 : s; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      c.closePath();
+    } else if (mark === 'drop') {
+      c.moveTo(x, y - s);
+      c.bezierCurveTo(x + s * 0.95, y - s * 0.05, x + s * 0.8, y + s * 0.9, x, y + s * 0.9);
+      c.bezierCurveTo(x - s * 0.8, y + s * 0.9, x - s * 0.95, y - s * 0.05, x, y - s);
+    } else c.arc(x, y, s * 0.7, 0, TAU);
+    c.fill();
+  }
+  function drawItems() {
+    for (const it of state.items) {
+      const left = it.life - it.t;
+      if (left < ITEM_BLINK && Math.floor(left * 6) % 2 === 0) continue;   // 消える前は点滅する
+      const y = it.y + (reduceMotion ? 0 : Math.sin(it.t * 4) * 3), c = it.def.look.color;
+      ctx.beginPath(); ctx.ellipse(it.x + 3, it.y + it.r * 0.75, it.r * 0.8, it.r * 0.3, 0, 0, TAU); ctx.fillStyle = 'rgba(42,35,70,0.16)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(it.x, y, it.r, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = c; ctx.stroke();
+      itemMark(ctx, it.def.look.mark, it.x, y + 1, it.r * 0.62, c);
     }
   }
   function steerTo(u, tx, ty, maxSp, k, dt) {
@@ -2482,6 +2798,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       e.downAt = state.t;
       addRing(e.x, e.y, e.r * 0.6, e.r * 1.8, 0.5, COL.ink, 6);
       floatText(e.x, e.y - 10, e.boss ? 'ボス撃破' : '撃破', 'info');
+      dropItem(e);   // アイテムを落とす（第7版）
     } else if (e.alive && e.reactions.includes('hp') && !e.enraged && e.hp <= e.hpMax * ENRAGE_AT) {
       enrage(e);
     }
@@ -3362,11 +3679,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     ctx.drawImage(trayCanvas, 0, 0);
     ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
     drawEnemyMarks();
+    if (state.gimmicks.length) drawGimmicks();
     drawWalls();
     drawWarnings();
     drawGatherMarker();
     for (const u of state.units) if (u.mode === 'path' && u.path) drawPathLine(u, u.path.slice(u.pathIdx), 0.3, 5);
     drawBroken();
+    if (state.items.length) drawItems();
     const bodies = allBodies();
     for (const b of bodies) drawShadow(b);
     for (const e of state.enemies) if (e.alive) drawEnemy(e);
@@ -4217,7 +4536,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   }
   function syncForm() {
     const check = (name, value) => { const el = form.querySelector('input[name="' + name + '"][value="' + value + '"]'); if (el) el.checked = true; };
-    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn); check('wallally', settings.wallAlly); check('wallcap', settings.wallCap); check('enemyatk', settings.enemyAtk);
+    check('freq', settings.freq); check('restore', String(settings.restore)); check('input', settings.input); check('move', settings.moveRate); check('popreturn', settings.popReturn); check('wallally', settings.wallAlly); check('wallcap', settings.wallCap); check('enemyatk', settings.enemyAtk); check('gimmicks', settings.gimmicks); check('items', settings.items);
     check('cooldown', String(settings.cooldown)); check('scatter', settings.scatter);
     $('opt-reenter').checked = settings.reenter;
     $('opt-eventtext').checked = settings.eventText;
@@ -4232,25 +4551,48 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     $('opt-arthit').checked = settings.artHit;
     updateFiles();
   }
-  const takenOf = () => state.enemies.reduce((x, e) => x + e.dmgDone, 0);   // 敵の攻撃で受けたダメージの合計
+  const takenOf = () => state.enemies.reduce((x, e) => x + e.dmgDone, 0) + state.thornDmg;   // 受けたダメージの合計（敵の攻撃と、トゲの床。第7版）
   // 元に戻る決まりの設定を文字にする（結果をコピーしたときに、どの形で遊んだかがわかるように）
   const matCounts = (k, all) => CONTENT.materials.filter((m) => all || m.break !== null).map((m) => m.name + cntLabel(MATERIALS[m.id][k])).join('・');
   const returnLabel = () => ({ count: '衝突カウント（' + matCounts('ret', true) + '）', time: POP_RETURN + '秒', off: 'なし' }[returnMode()]);
   const restoreLabel = () => (settings.restore === 'count' ? '衝突カウント（' + matCounts('restore', false) + '）' : settings.restore > 0 ? settings.restore + '秒' : 'なし');
+  // ギミックとアイテムの記録を文字にする（第7版。置いていないもの、起きなかったものは省く）
+  function gimmickSummary(st) {
+    const has = (k) => st.gimmicks.some((g) => k === 'thorns' ? g.thorns : g.solid === k);
+    const out = [];
+    if (has('bumper')) out.push('バンパーではね返った ' + st.bumps + '回（飛び出し ' + st.bumpPops + '回）');
+    if (has('block')) out.push('ブロックに当たった ' + st.blockHits + '回');
+    if (has('thorns')) out.push('トゲの床 ' + st.thornHits + '回（' + fmt(st.thornDmg) + '。チームの HP の ' + pct(st.thornDmg / st.teamMax) + '）');
+    if (st.drops) out.push('アイテム ' + st.drops + '個落ちて、' + st.picked + '個拾った' + (st.itemLog.length ? '（' + st.itemLog.map((r) => r.name + ' ' + r.t + '秒').join('、') + '）' : ''));
+    return out.join(' ・ ') || 'なし';
+  }
   // 結果を文字にする（「結果をコピー」で、相談に貼ってもらう。U-41）
   function resultText() {
     const st = state, ev = st.events, taken = takenOf(), per = {};
     for (const r of st.skillLog) per[r.name] = (per[r.name] || 0) + r.n;
     const where = st.mode === 'stage' ? st.stage.name + '「' + st.stage.title + '」' : '練習（' + st.lineName + '）';
     return [
-      'cutyPanic 試し遊び（V-9 第6版）の結果',
+      'cutyPanic 試し遊び（V-9 第7版）の結果',
       where + '：' + (st.phase === 'clear' ? 'クリア' : 'ゲームオーバー') + ' ・ チームの形：' + st.comp.name,
       'かかった時間 ' + st.t.toFixed(1) + '秒 ・ 操作した回数 ' + st.ops + '回 ・ 衝突カウント ' + st.count + ' ・ 移動カウント ' + st.moveTurns,
-      '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.dodged ? '（よけた攻撃 ' + st.dodged + '回）' : '') + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
+      '受けたダメージ ' + fmt(taken) + '（チームの HP ' + fmt(st.teamMax) + ' の ' + pct(taken / st.teamMax) + (st.thornDmg ? '。うちトゲの床 ' + fmt(st.thornDmg) : '') + '）・ 敵から受けた攻撃 ' + st.attacks + '回' + (st.dodged ? '（よけた攻撃 ' + st.dodged + '回）' : '') + (st.healed ? ' ・ 回復した HP ' + fmt(st.healed) : '') + (st.itemHealed ? ' ・ アイテムで回復した HP ' + fmt(st.itemHealed) : '') + ' ・ 残りのチームHP ' + fmt(Math.max(0, st.teamHp)),
       'スキル ' + st.skillUses + '回' + (st.skillLog.length ? '（' + Object.entries(per).map(([k, n]) => k + ' ' + n).join('、') + '）' : ''),
-      '中身の変化：飛び出し ' + ev.pop + '、元の玉に戻った ' + ev.home + '、融合 ' + ev.fuse + '、入れ替え ' + ev.swap + '、割れた ' + ev.brk + '、合体 ' + ev.merge + '、ぷにパレード ' + ev.parade,
-      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ かべと味方 ' + WALL_ALLY_LABEL[settings.wallAlly] + ' ・ かべの長さ ' + WALL_CAP_LABEL[settings.wallCap] + ' ・ 敵のスキル ' + ENEMY_ATK_LABEL[settings.enemyAtk] + ' ・ 数字 ' + ({ small: '小さめ', large: '大きい', xlarge: 'とても大きい' }[settings.numSize] || '') + (settings.affNum ? '（相性で見せ方を変える）' : '') + ' ・ データの版 ' + (CONTENT.version || '—'),
+      '中身の変化：飛び出し ' + ev.pop + (st.bumpPops ? '（うちバンパー ' + st.bumpPops + '）' : '') + '、元の玉に戻った ' + ev.home + '、融合 ' + ev.fuse + '、入れ替え ' + ev.swap + '、割れた ' + ev.brk + '、合体 ' + ev.merge + '、ぷにパレード ' + ev.parade,
+      ...(st.gimmicks.length || st.drops ? ['ギミックとアイテム：' + gimmickSummary(st)] : []),
+      '設定：操作 ' + (settings.input === 'buttons' ? 'ボタンで選ぶ' : 'ジェスチャー') + ' ・ 中身の変化 ' + ({ off: '起きない', low: '少なめ', normal: 'ふつう', high: '多め' }[settings.freq] || settings.freq) + ' ・ 元の玉に戻る ' + returnLabel() + ' ・ 割れた玉が戻る ' + restoreLabel() + ' ・ かべと味方 ' + WALL_ALLY_LABEL[settings.wallAlly] + ' ・ かべの長さ ' + WALL_CAP_LABEL[settings.wallCap] + ' ・ 敵のスキル ' + ENEMY_ATK_LABEL[settings.enemyAtk] + ' ・ ギミック ' + GIMMICK_MODE_LABEL[settings.gimmicks] + ' ・ アイテム ' + itemModeLabel(settings.items) + ' ・ 数字 ' + ({ small: '小さめ', large: '大きい', xlarge: 'とても大きい' }[settings.numSize] || '') + (settings.affNum ? '（相性で見せ方を変える）' : '') + ' ・ データの版 ' + (CONTENT.version || '—'),
     ].join('\n');
+  }
+  // 結果の画面の、ギミックとアイテムの行（第7版）
+  function gimmickRows(st) {
+    const has = (k) => st.gimmicks.some((g) => k === 'thorns' ? g.thorns : g.solid === k);
+    const rows = [];
+    if (has('bumper')) rows.push(['バンパーではね返った', st.bumps + ' 回（飛び出し ' + st.bumpPops + ' 回）']);
+    if (has('block')) rows.push(['ブロックに当たった', st.blockHits + ' 回']);
+    if (has('thorns')) rows.push(['トゲの床', st.thornHits + ' 回（' + fmt(st.thornDmg) + '。HP の ' + pct(st.thornDmg / st.teamMax) + '）']);
+    if (st.drops || dropList().length) rows.push(['アイテム', st.drops + ' 個落ちて、' + st.picked + ' 個拾った']);
+    if (st.itemHealed) rows.push(['アイテムで回復した HP', fmt(st.itemHealed)]);
+    if (st.itemGauge) rows.push(['アイテムで溜めたゲージ', st.itemGauge + ' 回分']);
+    return rows;
   }
   function showResult() {
     const clear = state.phase === 'clear';
@@ -4272,9 +4614,10 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       ['移動カウント', isFinite(moveStep()) ? state.moveTurns + '（動いた距離 ' + Math.round(state.moveDist) + '）' : '数えない（設定）'],
       ['敵から受けた攻撃', state.attacks + ' 回' + (state.dodged ? '（よけた攻撃 ' + state.dodged + ' 回）' : '')],
       ['残りのチームHP', fmt(Math.max(0, state.teamHp)) + ' / ' + fmt(state.teamMax)],
-      ['受けたダメージ', fmt(takenOf()) + '（チームの HP の ' + pct(takenOf() / state.teamMax) + '）'],
+      ['受けたダメージ', fmt(takenOf()) + '（チームの HP の ' + pct(takenOf() / state.teamMax) + '）' + (state.thornDmg ? '。うちトゲの床 ' + fmt(state.thornDmg) : '')],
       ['スキルを使った回数', state.skillUses + ' 回'],
-      null,
+      ...(state.gimmicks.length || state.drops ? ['ギミックとアイテム', ...gimmickRows(state)] : []),
+      '中身の変化',
       ['飛び出し', ev.pop + ' 回'],
       ['融合', ev.fuse + ' 回'],
       ['入れ替え', ev.swap + ' 回'],
@@ -4288,7 +4631,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     const dl = $('result-stats');
     dl.textContent = '';
     for (const row of rows) {
-      if (!row) { const s = document.createElement('div'); s.className = 'sep'; s.textContent = '中身の変化'; dl.append(s); continue; }
+      if (typeof row === 'string') { const s = document.createElement('div'); s.className = 'sep'; s.textContent = row; dl.append(s); continue; }
       const dt = document.createElement('dt'); dt.textContent = row[0];
       const dd = document.createElement('dd'); dd.textContent = row[1];
       dl.append(dt, dd);
@@ -4480,12 +4823,22 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     $('aff-rows').innerHTML = cols.map((a) => '<tr><th scope="row" class="l">' + (a ? EL[a].name : '属性なし・玉') + '</th>'
       + cols.map((d) => { const m = AFF(a, d); return '<td>' + (m > 1 ? '<b>' + m + '倍</b>' : m + '倍') + '</td>'; }).join('') + '</tr>').join('');
     $('stage-rows').innerHTML = STAGES.map((g) => '<li><b>' + g.name + '「' + g.title + '」</b>：' + g.slots.map((s, i) => '敵' + (i + 1) + ' ' + elName(s.el) + '（' + BODY_LABEL[s.body] + '：' + partsLabel(s) + '）').join('、')
-      + '。' + (g.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア') + '</li>').join('');
+      + '。' + (g.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア') + stageExtras(g, '。') + '</li>').join('');
     $('enemy-rows').innerHTML = CONTENT.enemies.map((e) => '<li><b>' + e.name + '</b>（' + e.id + '）：' + BODY_LABEL[e.body] + '・' + partsLabel(slotsFrom([{ enemy: e.id }])[0]) + '・スキル ' + (e.skills || ['es_aim']).map((id) => (ENEMY_SKILLS[id] || { name: id }).name).join('→') + '</li>').join('');
     $('enemy-skill-rows').innerHTML = CONTENT.enemySkills.map((x) => '<li><b>' + x.name + '</b>（' + x.id + '）：' + x.desc + '。部品：' + x.effects.map((fx) => (ENEMY_SKILL_PARTS[fx.part] || { name: fx.part }).name).join('＋') + '</li>').join('');
     const esName = (id) => (ENEMY_SKILLS[id] || { name: id }).name;
     $('enemyatk-note').textContent = '敵のスキルは、敵の攻撃の仕方です（D-100）。今の敵は、みんな「' + esName('es_aim') + '」（必ず当たる）です。ほかの3つは、当たる範囲を先にピンク色で見せてから撃つので、ユニットを動かせば、よけられます（'
       + esName('es_quake') + 'は敵のまわり、' + esName('es_beam') + 'はまっすぐな帯、' + esName('es_drop') + 'はユニットがいた場所）。「3つを順番に」では、敵ごとに始めをずらして、順番に使います。戦闘の途中で変えると、次の攻撃から変わります。試しの設定なので、ステージの強さはまだ合わせていません（U-52）。くわしい数値は「説明」の「敵のスキル」にあります。';
+    // ギミックとアイテム（第7版）：設定の選び方と、説明の一覧（データから作る）
+    const gStages = STAGES.filter((g) => g.gimmicks.length), dStages = STAGES.filter((g) => g.drops.length);
+    $('item-pills').innerHTML = ITEM_MODES.map((m) => pillHTML('radio', 'items', m, itemModeLabel(m))).join('');
+    $('gimmick-note').textContent = 'ギミックは、' + (gStages.length ? gStages.map((g) => g.name).join('、') : '（どのステージにもない）') + 'に置いています（第1章のステージ1〜5には置かない。D-105）。「置かない」にすると、同じステージをギミックなしで比べられます（戦闘の途中でも、すぐに変わります）。'
+      + 'アイテムは、' + (dStages.length ? dStages.map((g) => g.name).join('、') : '（どのステージにもない）') + 'で、倒した順に、データの並びのとおりに落とします（決着がつく最後の1体とボスは、落としません）。「…だけ」と「全部を順番に」は、どのステージでも、練習の盤面でも落とします。拾うと、すぐに効きます。'
+      + 'くわしい数値は「説明」の「ギミックとアイテム」にあります。';
+    const fxNames = (d, parts) => d.effects.map((fx) => (parts[fx.part] || { name: fx.part }).name).join('＋');
+    const shapeText = (sh) => (sh.type === 'rect' ? '四角 ' + sh.w + '×' + sh.h : '丸 半径' + sh.r);
+    $('gimmick-rows').innerHTML = CONTENT.gimmicks.map((d) => '<li><b>' + d.name + '</b>（' + d.id + '。' + shapeText(d.shape) + '）：' + d.desc + '。部品：' + fxNames(d, GIMMICK_PARTS) + '</li>').join('')
+      + CONTENT.items.map((d) => '<li><b>' + d.name + '</b>（' + d.id + '。アイテム）：' + d.desc + '。落ちてから' + d.life + '秒で消えます（消える前の' + ITEM_BLINK + '秒は点滅）。部品：' + fxNames(d, ITEM_PARTS) + '</li>').join('');
     $('stat-rules').innerHTML = [
       '与えるダメージ ＝ 攻撃力 × 当たりの強さ × 相性 × パワーアップ。当たりの強さは、当たった速さ ÷ ' + fmt(DMG_REF) + '（' + DMG_LO + '〜' + DMG_HI + '倍）です。ふつうに強くはじくと約1倍なので、攻撃力の数字が、ふつうに当てたときのダメージの目安です（D-80）。',
       '受けるダメージ ＝ 敵の攻撃力 × 相性 × ' + fmt(DEF_STD) + ' ÷ 防御力です（D-81）。',
@@ -4563,6 +4916,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
         settings.enemyAtk = ENEMY_ATK_MODES.includes(t.value) ? t.value : 'data';
         if (state) for (const e of state.enemies) { e.skills = enemySkillsOf(e.slot, e.no - 1); e.skillIdx = 0; }
       }
+      else if (t.name === 'gimmicks') {   // 戦闘の途中でも、すぐに置き直す（第7版）
+        settings.gimmicks = GIMMICK_MODES.includes(t.value) ? t.value : 'data';
+        if (state) state.gimmicks = gimmicksFor(state);
+      }
+      else if (t.name === 'items') settings.items = ITEM_MODES.includes(t.value) ? t.value : 'data';   // 次に倒した敵から変わる
       else if (t.name === 'input') settings.input = t.value;
       else if (t.name === 'cooldown') settings.cooldown = Number(t.value);
       else if (t.name === 'scatter') settings.scatter = t.value;
@@ -5118,7 +5476,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     set('stage', settings.stage); set('comp', settings.comp);
     $('opt-fav').checked = settings.showFav;
     const comp = compById(settings.comp), g = stageById(settings.stage);
-    $('stage-info').textContent = g.name + '「' + g.title + '」：' + (g.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア') + ' ・ 報酬 +' + REWARD + '（仮）';
+    $('stage-info').textContent = g.name + '「' + g.title + '」：' + (g.win === 'boss' ? 'ボスを倒したらクリア' : '敵を全部倒したらクリア') + stageExtras(g, ' ・ ') + ' ・ 報酬 +' + REWARD + '（仮）';
     $('stage-foes').innerHTML = g.slots.map((s, i) => foeLine(s, i, comp, settings.pending)).join('');
     $('practice-foes').innerHTML = settings.lineup.map((s, i) => foeLine(s, i, comp, settings.pending)).join('');
     const hpP = teamHpOf(comp, settings.pending), hpC = teamHpOf(comp, settings.attrs);
@@ -5277,7 +5635,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
   // 速回しの確認用の自動の操作。lead のときは、敵の動く先を読んで狙う（人に近い狙い方）
   // 狙いをしぼる自動の操作（第2版。試験用）：1体を3回続けて狙う。止まりかけのユニットのうち的に近いものを、動く先を読んで強めにはじく
   // delay 秒前に見た位置と速さから、動く先を読む（人は、見てから指を離すまでに時間がかかるため）
-  function botFocus(delay) {
+  // pw：はじく強さの範囲（最大の何倍か。初めは 0.75〜1）
+  function botFocus(delay, pw) {
     endGather();
     const last = state.botLast;
     if (last && last.target.hits > last.hits0) last.target.shotHits += 1;   // 前の1回が、次の操作までに当たったか
@@ -5293,7 +5652,7 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     }
     let seen = { t: state.t, x: target.x, y: target.y, vx: target.vx, vy: target.vy };
     if (delay > 0 && target.seen) for (const sn of target.seen) if (sn.t <= state.t - delay) seen = sn;
-    const sp = 1250 * rand(0.75, 1) * u.speed;
+    const sp = 1250 * (pw ? rand(pw[0], pw[1]) : rand(0.75, 1)) * u.speed;
     let tx = seen.x, ty = seen.y;
     for (let k = 0; k < 3; k++) { const t = state.t - seen.t + Math.hypot(tx - u.x, ty - u.y) / sp; tx = seen.x + seen.vx * t; ty = seen.y + seen.vy * t; }
     tx = clamp(tx, RIM + target.r, W - RIM - target.r); ty = clamp(ty, RIM + target.r, H - RIM - target.r);
@@ -5303,6 +5662,31 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     u.mode = null; u.path = null;
     u.vx = Math.cos(ang) * sp; u.vy = Math.sin(ang) * sp;
     state.ops += 1;
+  }
+  // 人の遊び方に近い自動の操作（第7版。D-103）：集合をよく使う。gatherRate の割合で集合する。集合の場所は、onEnemy の割合で
+  // ユニットのまん中にいちばん近い敵のあたり、ほかは、ユニットのまん中（散らばったチームを集め直す）。scatterRate の割合で、ユニットの
+  // まん中から拡散する。ほかは botFocus と同じく、動く先を読んではじく（見てから離すまで delay 秒。はじく強さは power の範囲）。
+  // 操作の間隔は、simulate の every の0.6〜1.4倍（人の間隔はそろわないため）
+  function botPeople(o) {
+    const alive = state.enemies.filter((e) => e.alive);
+    if (!alive.length || !state.units.length) return;
+    const pg = o.gatherRate === undefined ? 0.42 : o.gatherRate, ps = o.scatterRate === undefined ? 0.08 : o.scatterRate, r = Math.random();
+    if (r < pg + ps) {
+      let cx = 0, cy = 0;
+      for (const u of state.units) { cx += u.x; cy += u.y; }
+      cx /= state.units.length; cy /= state.units.length;
+      const sp = o.gatherSpread === undefined ? 40 : o.gatherSpread;
+      // 人は、トゲの床の上やブロックの中には集めない：その場所なら、ギミックの外へずらす（第7版）
+      const off = (x, y) => { for (const g of state.gimmicks) { const h = shapeHit(g, x, y, 40); if (h) { x += h.nx * h.depth; y += h.ny * h.depth; } } return [x, y]; };
+      if (r < pg && Math.random() < (o.onEnemy === undefined ? 1 : o.onEnemy)) {
+        let best = alive[0], bd = Infinity;
+        for (const e of alive) { const d = Math.hypot(e.x - cx, e.y - cy); if (d < bd) { bd = d; best = e; } }
+        doGather(...off(best.x + rand(-sp, sp), best.y + rand(-sp, sp)));
+      } else if (r < pg) doGather(...off(cx + rand(-sp, sp), cy + rand(-sp, sp)));
+      else doScatter(cx + rand(-30, 30), cy + rand(-30, 30));
+      return;
+    }
+    botFocus(o.delay || 0.35, o.power);
   }
   function botAct(lead) {
     const r = Math.random();
@@ -5339,11 +5723,11 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       for (let i = 0; i < steps; i++) {
         if (o.until && i % 12 === 0 && o.until(state)) break;
         if (o.bot !== false && state.t >= next) {
-          if (o.aim === 'focus' || o.aim === 'human') botFocus(o.aim === 'human' ? (o.delay || 0.35) : 0); else botAct(o.aim === 'lead');
+          if (o.aim === 'people') botPeople(o); else if (o.aim === 'focus' || o.aim === 'human') botFocus(o.aim === 'human' ? (o.delay || 0.35) : 0); else botAct(o.aim === 'lead');
           if (o.skills) for (const s of state.slots) if (Math.random() < (o.skillRate || 0.6) && (!o.skillOk || o.skillOk(state, slotAction(s), s))) fireSkill(s, false);   // 溜まったスキルを使う（V-9）
-          next = state.t + (state.freeT > 0 && o.freeEvery ? o.freeEvery : every);
+          next = state.t + (state.freeT > 0 && o.freeEvery ? o.freeEvery : every) * (o.aim === 'people' ? rand(0.6, 1.4) : 1);
         }
-        if (o.aim === 'human' && i % 6 === 0) for (const e of state.enemies) { (e.seen || (e.seen = [])).push({ t: state.t, x: e.x, y: e.y, vx: e.vx, vy: e.vy }); if (e.seen.length > 24) e.seen.shift(); }
+        if ((o.aim === 'human' || o.aim === 'people') && i % 6 === 0) for (const e of state.enemies) { (e.seen || (e.seen = [])).push({ t: state.t, x: e.x, y: e.y, vx: e.vx, vy: e.vy }); if (e.seen.length > 24) e.seen.shift(); }
         step(STEP);
         if (i % 2 === 1) { processContacts(); updateContents(2 * STEP); }
         updateFx(STEP);
@@ -5353,7 +5737,8 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
       settings.freq = prevFreq;
     }
     return { t: +state.t.toFixed(1), count: state.count, moveTurns: state.moveTurns, moveDist: Math.round(state.moveDist), attacks: state.attacks, dodged: state.dodged, attackHits: state.attackHits, ops: state.ops, units: state.units.length, events: { ...state.events }, teamLoss: state.teamMax - state.teamHp, aff: copy(state.aff),
-      skills: state.skillLog.map((r) => ({ name: r.name, how: r.how, n: r.n })), skillUses: state.skillUses, healed: state.healed, blocked: state.blocked, wallBlocks: state.wallBlocks, allyWallHits: state.allyWallHits, wallLen: state.wallLen, wallLens: state.wallLens,
+      skills: state.skillLog.map((r) => ({ name: r.name, how: r.how, n: r.n })), skillUses: state.skillUses, healed: state.healed, blocked: state.blocked, taken: takenOf(),
+      gim: { bumps: state.bumps, bumpPops: state.bumpPops, blockHits: state.blockHits, thornHits: state.thornHits, thornDmg: state.thornDmg, drops: state.drops, picked: state.picked, itemHealed: state.itemHealed, itemGauge: state.itemGauge }, wallBlocks: state.wallBlocks, allyWallHits: state.allyWallHits, wallLen: state.wallLen, wallLens: state.wallLens,
       enemies: state.enemies.map((e) => ({ no: e.no, body: e.body, el: e.el, hp: Math.round(e.hp), base: baseOf(e), alive: e.alive, hits: e.hits, dodges: e.dodges, dashes: e.dashes, warps: e.warps, switches: e.switches, enraged: e.enraged, atk: e.atk, interval: e.interval, attacks: e.attacksDone, missed: e.missed, dmg: e.dmgDone, shotsAt: e.shotsAt, shotHits: e.shotHits })) };
   }
   function applyPreset(id) {
@@ -5383,13 +5768,13 @@ details.box > summary:focus-visible { outline: 3px solid var(--accent); outline-
     skillConsts: Object.keys(SKILL_CONSTS),
     set(k, v) { if (own(SKILL_CONSTS, k)) return setSkillConst(k, v); switch (k) { case 'COMBO_WAIT': COMBO_WAIT = v; return true; case 'SINGLE_WAIT': SINGLE_WAIT = v; return true; case 'START_IN_BALL': START_IN_BALL = v; return true; case 'START_BARE': START_BARE = v; return true; case 'POP_RETURN': POP_RETURN = v; return true; case 'ADV': ADV = v; return true; case 'DIS': DIS = v; return true; case 'FAV_MUL': FAV_MUL = v; return true; case 'PUNI_HP': PUNI_HP = v; return true; case 'BARE_HP': BARE_HP = v; return true; case 'DEF_STD': DEF_STD = v; return true; case 'EMPTY_ATK': EMPTY_ATK = v; return true; case 'DMG_REF': DMG_REF = v; return true; case 'DMG_LO': DMG_LO = v; return true; case 'DMG_HI': DMG_HI = v; return true; } return false; },
     get(k) { if (own(SKILL_CONSTS, k)) return getSkillConst(k); switch (k) { case 'COMBO_WAIT': return COMBO_WAIT; case 'SINGLE_WAIT': return SINGLE_WAIT; case 'START_IN_BALL': return START_IN_BALL; case 'START_BARE': return START_BARE; case 'POP_RETURN': return POP_RETURN; case 'ADV': return ADV; case 'DIS': return DIS; case 'FAV_MUL': return FAV_MUL; case 'PUNI_HP': return PUNI_HP; case 'BARE_HP': return BARE_HP; case 'DEF_STD': return DEF_STD; case 'EMPTY_ATK': return EMPTY_ATK; case 'DMG_REF': return DMG_REF; case 'DMG_LO': return DMG_LO; case 'DMG_HI': return DMG_HI; } return undefined; },
-    objs: { SKILLS, COMBOS, SKILL_PARTS, MOVE_STEPS, STAGES, COMPS, ENEMY_TYPES, ATTACKS, MATERIALS, PUNI_SIZES, PUNI_DEFS, FREQ_SCALE, TYPES, ATTR_UP, ATTR_DOWN, PRESETS, ENEMY_SKILLS },
+    objs: { SKILLS, COMBOS, SKILL_PARTS, MOVE_STEPS, STAGES, COMPS, ENEMY_TYPES, ATTACKS, MATERIALS, PUNI_SIZES, PUNI_DEFS, FREQ_SCALE, TYPES, ATTR_UP, ATTR_DOWN, PRESETS, ENEMY_SKILLS, GIMMICK_DEFS, ITEM_DEFS },
   };
   window.__cutyProto = { get state() { return state; }, get settings() { return settings; }, get H() { return H; }, simulate, reset: (mode) => resetGame(mode),
     presets: PRESETS.map((p) => p.id), applyPreset, debug: { routeFor, routeAt, nearestS, cornerPoint, baseOf, protectee, chargeAt, speedOf, shieldFor, openSpot,
       AFF, EL, STAGES, COMPS, puniStats, teamHpOf, attackTarget, enemyAttack, popOut, breakCapsule, tryMerge, splitMerged, enterCapsule, refreshUnit, processContacts, finish,
       changedNos, confirmAttrs, revertAttrs, startBattle, openTeam, closeTeam, syncTeamForm, refreshElemUI, badgeImg, userArt, saveSettings,
       SKILLS, COMBOS, SKILL_PARTS, PART_DO, runEffects, slotAction, useSkill, fireSkill, planFor, defaultPlan, buildSkillPlans, askConfirm, answerConfirm, shockWave, openCapsule, chargeUnit, tickSkills, comboIn,
-      comboStatus, comboLeftOf, moveCountdown, moveStep, sanitize, MOVE_STEPS, puniSpot } };
+      comboStatus, comboLeftOf, moveCountdown, moveStep, sanitize, MOVE_STEPS, puniSpot, gimmicksFor, shapeHit, shapeDist, dropItem, pickItem, ITEM_DO, botPeople } };
 })();
 </script>

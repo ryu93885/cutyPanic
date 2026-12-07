@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "it_heal",
+  "status": "test",
+  "name": "回復のハート",
+  "effects": [{ "part": "heal", "rate": 0.15 }],
+  "life": 15,
+  "look": { "mark": "heart", "color": "#FF5C8A" },
+  "memo": "第7版の試し（D-113）。かいふくのスキル（sk_heal）より少し多い"
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "it_gauge",
+  "status": "test",
+  "name": "ゲージの星",
+  "effects": [{ "part": "gauge", "rate": 0.5 }],
+  "life": 15,
+  "look": { "mark": "star", "color": "#FFB020" },
+  "memo": "第7版の試し（D-113）。拾ったユニットの中のぷにの、スキルのゲージを半分溜める"
+}

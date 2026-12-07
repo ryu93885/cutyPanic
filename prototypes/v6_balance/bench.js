@@ -17,6 +17,11 @@ const path = require('path');
 const SRC = path.join(__dirname, '..', 'v9_skills', 'index.html');
 // 第3版（データで動く試し遊びのページ。D-79）
 const PLAY = path.join(__dirname, '..', 'play', 'index.html');
+// 人の遊び方に近い自動の操作（第7版。D-103、D-114）：集合をよく使う。第5版のステージ1を人が遊んだ記録（玉1つ＋ぷに3体。88.4秒、操作59回、
+// 衝突カウント285、移動カウント62、敵の攻撃33回、受けたダメージ123%）に、操作の速さと、衝突カウント・移動カウントの増え方を合わせた（各48戦で
+// 81.5秒、操作55回、衝突カウント275、移動カウント72、敵の攻撃25.8回、受けたダメージ93%）。受けるダメージは、人より約4分の1少なく出る。
+// 使い方：bench.run([{ ...PEOPLE, stage, comp, seed }])。aim: 'people' の中身は、試し遊びのページの botPeople
+const PEOPLE = { aim: 'people', every: 1.5, freeEvery: 0, aimNoise: 0.45, botOpts: { gatherRate: 0.4, onEnemy: 0.15, scatterRate: 0.06, power: [0.4, 1] } };
 // 盤面の高さ（論理単位。幅は 600）。390×844 のスマホで V-9 を開いたときの高さ
 const FIELD_H = 973;
 
@@ -213,7 +218,7 @@ function installRunner() {
       return end !== null;
     };
     const r = P.simulate(maxT, { bot: true, aim: spec.aim || 'human', delay: spec.delay, every: spec.every || 1.2, freeEvery: spec.freeEvery === undefined ? 0.6 : spec.freeEvery,
-      skills: spec.skills !== false, skillRate: spec.skillRate || 0.6, until, skillOk: skillPolicy(spec.use || {}) });
+      skills: spec.skills !== false, skillRate: spec.skillRate || 0.6, until, skillOk: skillPolicy(spec.use || {}), ...(spec.botOpts || {}) });   // botOpts：自動の操作の細かい指定（人に近い操作 aim: 'people' の gatherRate など。第7版）
     const per = {};
     for (const x of r.skills) per[x.name] = (per[x.name] || 0) + x.n;
     const hpLeft = Math.max(0, st.teamHp);
@@ -222,7 +227,7 @@ function installRunner() {
       downAt: downAt === null ? null : +downAt.toFixed(1),
       count: r.count, moveTurns: r.moveTurns, attacks: r.attacks, dodged: r.dodged || 0, attackHits: r.attackHits || 0, ops: r.ops, uses: r.skillUses, per,
       firstUse: firstUse === null ? null : +firstUse.toFixed(1), firstReady: firstReady === null ? null : +firstReady.toFixed(1),
-      healed: r.healed, blocked: r.blocked, wallBlocks: r.wallBlocks, allyWallHits: r.allyWallHits || 0, wallLen: r.wallLen || 0, wallLens: r.wallLens || [], events: r.events,
+      healed: r.healed, blocked: r.blocked, taken: r.taken === undefined ? null : r.taken, gim: r.gim || null, wallBlocks: r.wallBlocks, allyWallHits: r.allyWallHits || 0, wallLen: r.wallLen || 0, wallLens: r.wallLens || [], events: r.events,
       give: { up: r.aff.give.up, even: r.aff.give.even, down: r.aff.give.down }, take: { up: r.aff.take.up, even: r.aff.take.even, down: r.aff.take.down },
       enemyHp: sum(st.enemies.map((e) => Math.max(0, e.hp))), enemyHpMax: sum(st.enemies.map((e) => e.hpMax)), H: P.H,
       diag: st.diag,   // 調べもの用（o.patch で state.diag に書いたもの。ふつうはない）
@@ -296,4 +301,4 @@ function contentSkills() {
   return out;
 }
 
-module.exports = { openBench, patchSource, prepare, wrapPage, contentSkills, TUNABLE, ADDED, OBJS, FIELD_H, SRC, PLAY };
+module.exports = { openBench, patchSource, prepare, wrapPage, contentSkills, TUNABLE, ADDED, OBJS, FIELD_H, SRC, PLAY, PEOPLE };

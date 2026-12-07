@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "try_block",
+  "status": "test",
+  "name": "試し：ブロック",
+  "title": "かべのある盤面",
+  "win": "all",
+  "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
+  "gimmicks": [
+    { "gimmick": "gm_block", "x": 0.26, "y": 0.64 },
+    { "gimmick": "gm_block", "x": 0.74, "y": 0.64 },
+    { "gimmick": "gm_block", "x": 0.5, "y": 0.13, "w": 28, "h": 110 },
+    { "gimmick": "gm_block", "x": 0.13, "y": 0.4, "w": 120, "angle": 45 }
+  ],
+  "drops": ["it_heal", "it_gauge"],
+  "timeLimit": null,
+  "knobs": { "atkMul": 0.6, "everyMul": 1.5 },
+  "target": null,
+  "reward": null,
+  "unlock": null,
+  "estimate": null,
+  "memo": "第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ。下の2つのブロックの間は、玉が1つ通れる幅"
+}

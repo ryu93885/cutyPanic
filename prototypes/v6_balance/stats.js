@@ -36,6 +36,8 @@ function summarize(rows) {
     // 負けない設定（noDefeat）で回したときの、受けたダメージの合計（HP を超えることがある）と、HP が0になった対戦の割合
     lossRaw: r1(mean(rows.map((r) => (r.lossRaw === undefined ? r.loss : r.lossRaw)))), lossRawPct: r1(mean(rows.map((r) => (100 * (r.lossRaw === undefined ? r.loss : r.lossRaw)) / r.teamMax))),
     down: pct(rows.filter((r) => r.downAt !== null && r.downAt !== undefined).length, n),
+    // 受けたダメージの合計（回復を引く前。結果の画面の「受けたダメージ」と同じ。第7版の bench から）
+    takenPct: rows.every((r) => r.taken !== null && r.taken !== undefined) ? r1(mean(rows.map((r) => (100 * r.taken) / r.teamMax))) : null,
     teamMax: r1(mean(rows.map((r) => r.teamMax))),
     attacks: r1(mean(rows.map((r) => r.attacks))),
     firstReady: r1(mean(ready)), noReady: pct(n - ready.length, n),

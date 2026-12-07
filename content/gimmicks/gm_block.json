@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "gm_block",
+  "status": "test",
+  "name": "ブロック",
+  "shape": { "type": "rect", "w": 150, "h": 30 },
+  "effects": [{ "part": "block" }],
+  "look": { "color": "#7D8597" },
+  "memo": "第7版の試し（D-113）。大きさと向きは、ステージの置き場所（gimmicks）でも変えられる"
+}

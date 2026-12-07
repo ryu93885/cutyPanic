@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "try_thorns",
+  "status": "test",
+  "name": "試し：トゲの床",
+  "title": "トゲをよけて",
+  "win": "all",
+  "enemies": [{ "enemy": "e_wander", "el": "mm", "count": 2 }, { "enemy": "e_flee", "el": null }],
+  "gimmicks": [
+    { "gimmick": "gm_thorns", "x": 0.22, "y": 0.55 },
+    { "gimmick": "gm_thorns", "x": 0.78, "y": 0.55 }
+  ],
+  "drops": ["it_heal", "it_gauge"],
+  "timeLimit": null,
+  "knobs": { "atkMul": 0.6, "everyMul": 1.5 },
+  "target": null,
+  "reward": null,
+  "unlock": null,
+  "estimate": null,
+  "memo": "第7版でギミックを触って選ぶための試しのステージ（D-113）。敵はステージ1と同じ。トゲの床は左右に2つ。まん中は空けてある（はじく向きを選べば、トゲを踏まずに敵へ届く）"
+}

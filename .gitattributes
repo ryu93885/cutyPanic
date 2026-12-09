@@ -26,3 +26,6 @@
 *.dll  binary
 *.aar  binary
 *.jar  binary
+
+# 受け取ったライセンス・規約の文書は、受け取ったまま入れる（改行コードを変えない。2026-12-09）
+art/licenses/** -text

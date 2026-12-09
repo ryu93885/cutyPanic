@@ -45,18 +45,22 @@
 | `elements/*.png`、`enemies/enemy01.png`、`web/**/*.webp` | 上の元の絵から、`prepare.py` で作った | 2026-12-05 | 元の絵と同じ | 切り抜き、大きさと位置の調整だけ。まんまるの印は、描きこまれていた背景のチェック模様を消した |
 | `originals/enemy02.png` | ユーザー（このプロジェクトのオリジナルのイラスト） | 2026-12-08 に受け取った | このプロジェクトの中で使う | 受け取ったまま入れた（1254×1254）。描くのに使った道具や素材に決まりがあれば、ここに書き足す |
 | `enemies/enemy02.png`、`web/enemies/enemy02.webp` | 上の元の絵から、`prepare.py` で作った | 2026-12-08 | 元の絵と同じ | 大きさと位置の調整だけ（合わせ方 `body`。D-121） |
-| `effects/thunder/textures/thunder_bolt.png`、`effects/thunder/textures/thunder_spark.png` | ユーザーが ChatGPT（OpenAI の AI）で作った（U-65 の④の回答。D-128） | 雷のエフェクトの相談（U-65）で受け取った（`雷.efkpkg` の中のもの） | OpenAI の利用規約による（下の「AI で作った絵」）【要確認】 | 受け取ったまま入れた（1536×1024、1672×941）。名前だけ英数字に変えた。元の名前は「ネオンブルーの稲妻エネルギーエフェクト.png」「電撃スパークの光粒子エフェクト.png」。sha256 の頭16けた：`bfec1be3e4d427f4`、`31fb0374d17f7339`。絵の中に、ChatGPT（gpt-image）で作ったという記録（C2PA という来歴の情報。作った時刻は 2026-12-08 23:52 と 2026-12-09 01:22（日本時間））が入っている |
+| `effects/thunder/textures/thunder_bolt.png`、`effects/thunder/textures/thunder_spark.png` | ユーザーが ChatGPT（OpenAI の AI）で作った（U-65 の④の回答。D-128） | 雷のエフェクトの相談（U-65）で受け取った（`雷.efkpkg` の中のもの） | OpenAI の利用規約（2026年1月1日発効の日本語版。`licenses/openai_terms_of_use_ja_2026-01-01.txt`）による。作ったもの（アウトプット）はユーザーのもの（下の「AI で作った絵」。D-130） | 受け取ったまま入れた（1536×1024、1672×941）。名前だけ英数字に変えた。元の名前は「ネオンブルーの稲妻エネルギーエフェクト.png」「電撃スパークの光粒子エフェクト.png」。sha256 の頭16けた：`bfec1be3e4d427f4`、`31fb0374d17f7339`。絵の中に、ChatGPT（gpt-image）で作ったという記録（C2PA という来歴の情報。作った時刻は 2026-12-08 23:52 と 2026-12-09 01:22（日本時間））が入っている |
 | `effects/thunder/original/thunder_original.efkefc`、`effects/thunder/original/thunder_original.efk` | ユーザー（Effekseer で作った元の雷のエフェクト） | 雷のエフェクトの相談（U-65）で受け取った | このプロジェクトの中で使う | 受け取ったまま入れた（元の名前は `雷.efkefc`、`雷.efk`）。中の絵の場所は、ユーザーの PC のダウンロードのフォルダ（`../../../Downloads/`）を指したままなので、このフォルダで開いても絵は出ない。`雷.efkpkg` は、この2つと上の2枚の絵をまとめたものなので、入れていない |
-| `effects/thunder/textures/arc_sheet.png`、`glow_soft.png`、`ring_soft.png`、`spark_star.png`、`beam_preview.png`、`effects/thunder/preview/*.png` | このプロジェクト（Claude が `effects/thunder/tools/` のプログラムで描いた。D-126） | 2026-12-09 | このプロジェクトの中で自由に使ってよい | 外から持ってきた絵や素材は使っていない。`preview/` の絵は、受け取った2枚の絵も写っている（その絵の決まりにも従う） |
-| `effects/thunder/*.efkefc` | このプロジェクト（Claude が `effects/thunder/tools/build_thunder.py` で書いた。ユーザーの元のエフェクトをもとにした） | 2026-12-09 | このプロジェクトの中で使う | 受け取った2枚の絵を使う（その絵の決まりにも従う） |
+| `effects/thunder/textures/bolt_sheet_blue.png`、`bolt_sheet_red.png`、`arc_sheet.png`、`glow_soft.png`、`ring_soft.png`、`spark_star.png`、`beam_preview.png`、`effects/thunder/preview/*.png` | このプロジェクト（Claude が `effects/thunder/tools/` のプログラムで描いた。D-126、D-131） | 2026-12-09（`bolt_sheet_*.png` は第2版で足した） | このプロジェクトの中で自由に使ってよい | 外から持ってきた絵や素材は使っていない。`preview/skill_*.png` には、受け取った2枚の絵も写っている（その絵の決まりにも従う）。`preview/line_*.png`、`preview/line_preview_*.png` には写っていない |
+| `effects/thunder/*.efkefc` | このプロジェクト（Claude が `effects/thunder/tools/build_thunder.py` で書いた。ユーザーの元のエフェクトをもとにした） | 2026-12-09（第1版）、2026-12-10（第2版。D-131） | このプロジェクトの中で使う | 受け取った2枚の絵を使うのは `thunder_skill.efkefc` だけ（その絵の決まりにも従う）。レーザー用の2つは、第2版から使っていない |
+| `licenses/openai_terms_of_use_ja_2026-01-01.txt` | OpenAI（OpenAI OpCo, LLC）の利用規約（日本語版。2026年1月1日発効） | 2026-12-09 に受け取った（ユーザーが保存して送ったもの） | 規約の文書（ライセンスの文書の代わりとして入れる。CLAUDE.md） | 受け取ったまま入れた（UTF-8、改行は CRLF。改行が変わらないように、`.gitattributes` で `art/licenses/**` を `-text` にした）。元の名前は「chatGPT利用規約.txt」。sha256 の頭16けた：`e1609c9862b29efc`。規約が従うように書いている「共有及び公開に関するポリシー」「使用に関するポリシー」は別のページで、入っていない（U-67） |
 
 `web/` の絵は、試し遊びのページ（[`../prototypes/play/index.html`](../prototypes/play/index.html)。`build.js` が入れる）と、ぷにの動きの試作（[`../prototypes/puni_motion/images.js`](../prototypes/puni_motion/images.js)。`make_images.js` が作る）に、文字に変えて入れています。テストプレー用のページの説明のページ（[`../testplay/index.html`](../testplay/index.html)。D-112）は、`web/` の絵をそのまま読んでいます。使い方の決まりは、元の絵と同じです。
 
 ### AI で作った絵
 
-`effects/thunder/textures/thunder_bolt.png` と `thunder_spark.png` は、ユーザーが ChatGPT（OpenAI の AI）で作った絵です（2026-12-09 の回答。D-128）。
+`effects/thunder/textures/thunder_bolt.png` と `thunder_spark.png` は、ユーザーが ChatGPT（OpenAI の AI）で作った絵です（2026-12-09 の回答。D-128）。OpenAI の利用規約は、ユーザーが送ってくれた日本語版（2026年1月1日発効。[`licenses/openai_terms_of_use_ja_2026-01-01.txt`](licenses/openai_terms_of_use_ja_2026-01-01.txt)）で確かめました（2026-12-10。D-130）。規約の相手は OpenAI OpCo, LLC で、規約にはカリフォルニア州の法律が使われると書かれています。
 
-- OpenAI の利用規約では、利用者と OpenAI の間では、作ったもの（出力）は利用者のもので、OpenAI が持つ権利があれば利用者に渡す、と書かれています。同じ規約に、ほかの人にも似たものが作られることがある（自分だけのものにはならない）、ともあります。
-- ただし、これは検索で見つけた規約の文（前の版をふくむ）で確かめたものです。こちらの作業環境からは、規約のページ（`https://openai.com/policies/terms-of-use/` など。日本からの利用にどの版が当たるかもふくめて）を開けず、今の文面は確かめていません【要確認】。
-- ライセンスの文書の代わりに、規約のページを PC で開いて確かめ、PDF などで保存して、このフォルダに入れる【要確認】（CLAUDE.md の決まり）。
+- **作ったものの権利**：「コンテンツの所有権限」に、「お客様と OpenAI との間において、適用される法律で認められる範囲において、お客様は、（a）インプットに対する所有権を保持し、（b）アウトプットを所有します。当社はアウトプットに関する権利、権原、及び利益がある場合、これらすべての権限をお客様に譲渡します。」とあります。ChatGPT で作った絵（アウトプット）はユーザーのもので、このプロジェクトで使ってよいと読めます。
+- **自分だけのものではない**：「コンテンツの類似性」に、ほかの人にも同じようなアウトプットが作られることがあり、上の譲渡はほかの人のアウトプットには当たらない、とあります。似た絵を、ほかの人が使っていることがあります。
+- **責任**：「お客様のコンテンツ情報」に、入力したもの（インプット）に必要な権利を持っていること、作ったものが法律や規約に反していないかを確かめる責任は利用者にあることが書かれています。ほかの人の作品や商標に似せた絵は使いません。
+- **してはいけないこと**（禁止事項から、このプロジェクトにかかわるもの）：ほかの人の権利を侵害すること。人が作ったものでないのに、アウトプットを人が作ったものと表示すること（たとえば、クレジットに「手描き」と書かない）。アウトプットを使って OpenAI と競合する AI のモデルを作ること（このプロジェクトでは当たらない）。
+- **ほかのポリシー**：規約は、「共有及び公開に関するポリシー」「使用に関するポリシー」にも従うように書いています。この2つは別のページで、まだ確かめていません（U-67）。
+- **日本の法律での注意**（規約ではなく、一般的な注意）：AI だけで作った絵は、日本の著作権法では著作物にならないことがあります（ほかの人がまねしても、著作権では止められないことがある）【要確認】。公開の前に、必要なら専門家に確かめます。
 - 絵の中の来歴の情報（C2PA）は、受け取ったまま残しています（絵を変えていないので）。

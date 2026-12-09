@@ -64,7 +64,7 @@ WRAP_CLAMP = 1         # 絵のふちをくり返さない
 
 def node(name, tex, life, *, count=1, infinite=False, every=1.0, offset=0.0,
          loc=None, rot=None, scale=None, spawn=None, color=None,
-         fade_in=None, fade_out=None, flip=0, uv=None, blend=BLEND_ADD, children=()):
+         fade_in=None, fade_out=None, flip=0, uv=None, blend=BLEND_ADD, emissive=None, children=()):
     """1つの部品（粒の出し方）を作る。
     life     … 1粒が消えるまでのフレーム数（60で1秒）。(最小, 最大)
     count    … 出す粒の数（infinite=True で、止めるまで出し続ける）
@@ -76,6 +76,7 @@ def node(name, tex, life, *, count=1, infinite=False, every=1.0, offset=0.0,
     color    … ('fixed', (r,g,b,a)) / ('random', r, g, b, a)。値は数か (最小, 最大)
     uv       … コマ送り：dict(size=(w,h), cols, rows, frame, start=(最小, 最大))
     blend    … 重ね方（BLEND_ADD 加算 / BLEND_NORMAL ふつう）
+    emissive … エミッシブ倍率（色を何倍に明るくするか。書かなければ 1）
     """
     kids = []
     common = [
@@ -148,7 +149,10 @@ def node(name, tex, life, *, count=1, infinite=False, every=1.0, offset=0.0,
         else:
             raise ValueError(kind)
 
-    rc = [E('ColorTexture', tex), E('Filter', 1), E('Wrap', WRAP_CLAMP), E('AlphaBlend', int(blend))]
+    rc = []
+    if emissive is not None:
+        rc.append(E('EmissiveScaling', float(emissive)))
+    rc += [E('ColorTexture', tex), E('Filter', 1), E('Wrap', WRAP_CLAMP), E('AlphaBlend', int(blend))]
     if fade_in is not None:
         rc += [E('FadeInType', 1), E('FadeIn', kids=[E('Frame', float(fade_in))])]
     if fade_out is not None:
@@ -285,7 +289,7 @@ ALLOWED = {
     'GenerationLocationValues': {'EffectsRotation', 'Type', 'Line', 'Circle'},
     'Line': {'Division', 'PositionStart', 'PositionEnd', 'PositionNoize', 'Type'},
     'Circle': {'AxisDirection', 'Division', 'Radius', 'AngleStart', 'AngleEnd', 'AngleNoize', 'Type'},
-    'RendererCommonValues': {'ColorTexture', 'Filter', 'Wrap', 'AlphaBlend', 'FadeInType', 'FadeIn', 'FadeOutType',
+    'RendererCommonValues': {'EmissiveScaling', 'ColorTexture', 'Filter', 'Wrap', 'AlphaBlend', 'FadeInType', 'FadeIn', 'FadeOutType',
                              'FadeOut', 'UVFlipHorizontalProbability', 'UV', 'UVAnimation'},
     'FadeIn': {'Frame'}, 'FadeOut': {'Frame'},
     'UVAnimation': {'AnimationParams'},

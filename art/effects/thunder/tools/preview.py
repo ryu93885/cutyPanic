@@ -1,6 +1,7 @@
 # .efkefc（エディタ用のデータ）を読み、粒の動きを近似で描く（こちらで見た目を確かめるため）
 # Effekseer の描き方の全部をまねたものではない。位置・速さ・加速度、大きさ、向き、色、
-# 出てくる・消えるときの薄さ（フェード）、コマ送り、左右反転、出す場所（点・線・円）、重ね方（加算・ふつう）だけを近似する。
+# 出てくる・消えるときの薄さ（フェード）、コマ送り、左右反転、出す場所（点・線・円）、重ね方（加算・ふつう）、
+# エミッシブ倍率だけを近似する。
 # 使い方: python preview.py <.efkefc> <出力の接頭辞> <1単位の画素数> <幅> <高さ> <フレーム,...> [bg=r,g,b | bgimg=画像] [skip=部品名,...]
 import os, sys, zlib, math
 import numpy as np
@@ -47,7 +48,7 @@ class Tex:
             cls.cache[path] = a
         return cls.cache[path]
 
-def sample_sprite(canvas, ppu, cx, cy, tex, uv0, uv1, flip, pos, sx, sy, ang, tint, alpha, blend=2):
+def sample_sprite(canvas, ppu, cx, cy, tex, uv0, uv1, flip, pos, sx, sy, ang, tint, alpha, blend=2, emissive=1.0):
     H, W = canvas.shape[:2]
     th, tw = tex.shape[:2]
     # 画面の座標（上が +y）
@@ -76,9 +77,9 @@ def sample_sprite(canvas, ppu, cx, cy, tex, uv0, uv1, flip, pos, sx, sy, ang, ti
     smp = (t00 * ((1 - fu) * (1 - fv))[..., None] + t10 * (fu * (1 - fv))[..., None]
            + t01 * ((1 - fu) * fv)[..., None] + t11 * (fu * fv)[..., None])
     a = smp[..., 3:4] * alpha * m[..., None]
-    col = smp[..., :3] * np.array(tint)[None, None, :]
-    if blend == 1:      # ふつう（上に塗る）
-        canvas[y0:y1, x0:x1] = canvas[y0:y1, x0:x1] * (1 - a) + col * a
+    col = smp[..., :3] * np.array(tint)[None, None, :] * emissive   # エミッシブ倍率は色（RGB）だけにかかる
+    if blend == 1:      # ふつう（上に塗る）。1 をこえた明るさは、白で止まる
+        canvas[y0:y1, x0:x1] = np.minimum(canvas[y0:y1, x0:x1] * (1 - a) + col * a, 1)
     else:               # 加算（光を足す）
         canvas[y0:y1, x0:x1] = np.minimum(canvas[y0:y1, x0:x1] + col * a, 1)
 
@@ -103,6 +104,7 @@ def simulate(tree, base, frames, rng):
         fout = fnum(rc, 'FadeOut/Frame', 1) if text(rc, 'FadeOutType', '0') == '1' else 0
         flipp = int(text(rc, 'UVFlipHorizontalProbability', 0)) / 100
         blend = int(text(rc, 'AlphaBlend', 1))
+        emis = fnum(rc, 'EmissiveScaling', 1.0)
         uv = None
         if text(rc, 'UV', '0') == '2':
             ap = at(rc, 'UVAnimation/AnimationParams')
@@ -118,12 +120,13 @@ def simulate(tree, base, frames, rng):
         while (inf or k < count) and t <= last:
             p = Particle()
             p.name, p.t0, p.tex, p.fin, p.fout = name, t, tex, fin, fout
-            p.life = int(rng.integers(int(life[0]), int(life[1]) + 1))
+            # 幅のある整数（生存時間・開始枚数）は、Effekseer と同じく「最小以上・最大未満」の小数で選ぶ
+            p.life = rng.uniform(*life) if life[1] > life[0] else life[0]
             p.flip = rng.random() < flipp
-            p.blend = blend
+            p.blend, p.emis = blend, emis
             p.uv = uv
             if uv:
-                p.sheet0 = int(rng.integers(int(uv['start'][0]), int(uv['start'][1]) + 1))
+                p.sheet0 = int(rng.uniform(*uv['start'])) if uv['start'][1] > uv['start'][0] else int(uv['start'][0])
             # 色
             if ctype == '1':
                 p.col = [rng.uniform(*frange(ca, 'Random/' + c, 255)) / 255 for c in 'RGBA']
@@ -218,7 +221,7 @@ def render(parts, f, ppu, W, H, bg):
             cxi, cyi = idx % p.uv['cols'], idx // p.uv['cols']
             uv0 = (cxi * p.uv['w'] / tw, cyi * p.uv['h'] / th)
             uv1 = ((cxi + 1) * p.uv['w'] / tw, (cyi + 1) * p.uv['h'] / th)
-        sample_sprite(canvas, ppu, cx, cy, p.tex, uv0, uv1, p.flip, pos, sc[0], sc[1], ang, p.col[:3], alpha, p.blend)
+        sample_sprite(canvas, ppu, cx, cy, p.tex, uv0, uv1, p.flip, pos, sc[0], sc[1], ang, p.col[:3], alpha, p.blend, p.emis)
     return Image.fromarray((np.clip(canvas, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 def run(path, prefix, ppu, W, H, frames, bg=(18, 20, 30), seed=7, skip=()):

@@ -8,5 +8,6 @@
   "use": "now",
   "effects": [
     { "part": "burst", "r": 190, "base": 600000, "per": 250000 }
-  ]
+  ],
+  "look": { "fx": "thunder_skill" }
 }

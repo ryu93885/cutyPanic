@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readContent, check, normalizeSkill } = require('./check.js');
+const { readEffect } = require('./effects.js');
 
 const PAGE = path.join(__dirname, 'index.html');
 const ART = path.join(__dirname, '..', '..', 'art');
@@ -39,6 +40,14 @@ function bundle(by) {
   // 絵（D-109）：データに書いた絵の、ページ用の小さい版（art/web/ の .webp）を、場所ごとに data URL にして入れる
   const L = b.rules.looks, paths = new Set();
   for (const p of [...Object.values(L.elements || {}), ...Object.values(L.defaultArt || {}), ...[...b.enemies, ...b.punis].map((x) => (x.look || {}).art)]) if (typeof p === 'string') paths.add(p);
+  // エフェクト（第10版。D-132）：looks.json の effects の Effekseer のファイルを読み、ノードごとの設定にして入れる（effects.js）。
+  // radius・length は、ゲームの中の大きさの合わせ方。使う絵は、ほかの絵と同じく、ページ用の版を b.art に入れる
+  b.effects = {};
+  for (const k of Object.keys(L.effects || {}).sort()) {
+    const d = L.effects[k], r = readEffect(ART, d.file, d.skip);
+    b.effects[k] = { file: d.file, radius: d.radius || 0, length: d.length || 0, nodes: r.nodes };
+    for (const t of r.textures) paths.add(t);
+  }
   b.art = Object.fromEntries([...paths].sort().map((p) => [p, 'data:image/webp;base64,' + fs.readFileSync(path.join(ART, 'web', p.replace(/\.png$/, '.webp'))).toString('base64')]));
   // データの版：中身から作る7文字（中身が同じなら同じ版。結果をコピーしたときに、どのデータで遊んだかがわかる）
   const version = crypto.createHash('sha1').update(JSON.stringify(b)).digest('hex').slice(0, 7);
@@ -84,7 +93,7 @@ function main() {
   const j = page.indexOf(CLOSE, i + OPEN.length);
   const next = page.slice(0, i + OPEN.length) + '\n' + text + '\n' + page.slice(j);
   const summary = '（データの版 ' + b.version + '。ぷに ' + b.punis.length + '、スキル ' + b.skills.length + '、素材 ' + b.materials.length + '、玉 ' + b.capsules.length + '、チームの形 ' + b.teams.length
-    + '、敵 ' + b.enemies.length + '、敵のスキル ' + b.enemySkills.length + '、ギミック ' + b.gimmicks.length + '、アイテム ' + b.items.length + '、顔ぶれ ' + b.lineups.length + '、ステージ ' + b.stages.length + '）';
+    + '、敵 ' + b.enemies.length + '、敵のスキル ' + b.enemySkills.length + '、ギミック ' + b.gimmicks.length + '、アイテム ' + b.items.length + '、顔ぶれ ' + b.lineups.length + '、ステージ ' + b.stages.length + '、エフェクト ' + Object.keys(b.effects).length + '）';
   if (process.argv.includes('--check')) {
     if (next !== page) { console.log('ページの中身が content/ と違います。node build.js を実行してください' + summary); process.exit(1); }
     console.log('ページの中身は content/ と同じです' + summary);

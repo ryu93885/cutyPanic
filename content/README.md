@@ -1,7 +1,7 @@
 # content（ステージやキャラクターのデータ）
 
 ぷに（キャラクター）、スキル、敵、ステージなどを、1つずつ JSON のファイルに書いて置く場所です（[`../docs/content_system.md`](../docs/content_system.md)、[`../docs/decisions.md`](../docs/decisions.md) の D-76〜D-79）。
-試し遊びのページ（[`../prototypes/play/`](../prototypes/play/)。V-9 の第9版）は、ここのデータを読んで動きます。
+試し遊びのページ（[`../prototypes/play/`](../prototypes/play/)。V-9 の第10版）は、ここのデータを読んで動きます。
 本番（Unity）でも、同じデータを使う予定です（読み込み方は、Unity で戦闘を作るときに決めます）。
 
 JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方です。メモ帳などで直せます。
@@ -10,7 +10,7 @@ JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方�
 
 | フォルダ | 中身 | 今の数 |
 |---|---|---|
-| `rules/` | 戦闘のきまり（`battle`。第8版から、はじく速さも。D-120）、ステータスのきまり（`stats`）、敵の体と攻撃の型（`bodies`）、スキルの効果の部品（`skill_parts`）、敵のスキルの部品（`enemy_skill_parts`）、ギミックの部品（`gimmick_parts`）、アイテムの部品（`item_parts`）、見た目のきまり（`looks`：属性の印の絵と、絵のない敵・ぷにに使う絵。D-109。絵のない敵は、第9版から敵2号の絵。D-121）。ゲーム全体に効く数値 | 8 |
+| `rules/` | 戦闘のきまり（`battle`。第8版から、はじく速さも。D-120）、ステータスのきまり（`stats`）、敵の体と攻撃の型（`bodies`）、スキルの効果の部品（`skill_parts`）、敵のスキルの部品（`enemy_skill_parts`）、ギミックの部品（`gimmick_parts`）、アイテムの部品（`item_parts`）、見た目のきまり（`looks`：属性の印の絵と、絵のない敵・ぷにに使う絵。D-109。絵のない敵は、第9版から敵2号の絵。D-121。第10版から、スキルを使ったときに出すエフェクトの一覧 `effects` も。D-132）。ゲーム全体に効く数値 | 8 |
 | `punis/` | ぷに（キャラクター）。1体ずつ | 7 |
 | `skills/` | スキル（`sk_` で始まる）と、コンボスキル（`cb_` で始まる）。効果の部品を並べて書く（D-96） | 9 |
 | `materials/` | 玉の素材（ガラス、鉄、ゴム） | 3 |
@@ -70,6 +70,7 @@ JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方�
 | `use` | 使い方。今は `now`（すぐ効く）だけ。向きや場所を選ぶスキル（D-68）は、作るときに足す |
 | `effects` | 効果の部品の並び。`{ "part": 部品の ID, 数値の名前: 値 }` を1つ以上。**書いた順に動く**（ぷにパレードは、しょうげき波 → 玉を開く） |
 | `desc` | 説明の文（書かなくてよい）。書かなければ、部品から自動で作る。書くときは `{r}` や `{rate%}` のように、部品の数値を入れられる（`%` を付けると百分率） |
+| `look` | 見た目（書かなくてよい。第10版から。D-132）。今は `fx` だけ：スキルを使ったときに、盤面に出すエフェクトの名前（[`rules/looks.json`](rules/looks.json) の `effects` に書いた名前。下の「エフェクトの書き方」）。ぷにのスキルには、大きさをスキルの届く半径に合わせるもの（`radius` を書いたもの）を選ぶ。ユニットのまわりに出る。見た目だけで、強さは変わらない（例：しょうげき `"look": { "fx": "thunder_skill" }`） |
 | `memo` | 作った人のメモ（書かなくてよい。ゲームには出ない） |
 
 ### 効果の部品
@@ -136,6 +137,7 @@ JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方�
 | `id` | `es_` で始める（ぷにのスキルの `sk_` と分けるため） |
 | `effects` | 敵のスキルの部品の並び。1つ以上。並べた部品は、同時に撃つ |
 | `desc` | 説明の文（なくてよい。書かなければ、部品から自動で作る） |
+| `look` | 見た目（なくてよい。第10版から。D-132）。今は `fx` だけ：撃ったときに、盤面に出すエフェクトの名前（`rules/looks.json` の `effects` に書いた名前）。ビーム（`beam`）を含むスキルには、大きさをビームの長さに合わせるもの（`length` を書いたもの）を、振動・落下（`quake`、`drop`）を含むスキルには、範囲の半径に合わせるもの（`radius` を書いたもの）を選ぶ。見た目だけで、強さは変わらない（例：ビーム `"look": { "fx": "thunder_line" }`） |
 | `memo` | メモ（なくてよい） |
 
 | 部品（`part`） | 名前 | 数値（初めの値があるものは、書かなくてよい） |
@@ -150,6 +152,31 @@ JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方�
 - 敵のファイル（`enemies/`）の `skills` に、使う敵のスキルを1〜4つ並べます（`"skills": ["es_aim"]`）。敵は、並べた順に、攻撃のたびに1つずつ使います。顔ぶれとステージの敵ごとに、`skills` で変えることもできます。
 - `node check.js enemy-skills` で、敵のスキルの一覧（数値を埋めた説明の文と、使っている敵）を出せます。
 - 新しい種類の部品を足すときは、`rules/enemy_skill_parts.json` に書き足し、試し遊びのページ（`../prototypes/play/index.html` の `areaOf` と `drawWarnings` のあたり）にその部品の動きを作り、`../prototypes/play/check.js` とページの `ENEMY_PAGE_PARTS` に ID を足します。
+
+## エフェクト（`rules/looks.json` の `effects`）の書き方
+
+スキルを使ったときに盤面に出すエフェクトは、[`rules/looks.json`](rules/looks.json) の `effects` に、名前ごとに書きます（第10版から。D-132）。スキルと敵のスキルの `look.fx` に、この名前を書くと出ます。エフェクトは、Effekseer（エフェクトを作るソフト）で作ったファイルを、そのまま使います（[`../art/effects/thunder/README.md`](../art/effects/thunder/README.md)）。
+
+```json
+"effects": {
+  "thunder_skill": { "file": "effects/thunder/thunder_skill.efkefc", "radius": 3 },
+  "thunder_line": { "file": "effects/thunder/thunder_line.efkefc", "length": 10 },
+  "thunder_line_red": { "file": "effects/thunder/thunder_line_preview.efkefc", "length": 10, "skip": ["BeamPreview"] }
+}
+```
+
+| 項目 | 意味 |
+|---|---|
+| `file` | Effekseer のファイル（`.efkefc`）の場所。`art/` から書く |
+| `radius` | 大きさを、スキルの届く半径に合わせるとき：ファイルの中の何単位を、届く範囲のふち（しょうげき波の輪）に合わせるか。ぷにのスキルと、敵の振動・落下に使う |
+| `length` | 大きさを、ビームの長さに合わせるとき：ファイルの中の何単位を、ビームの長さに合わせるか。敵のビームに使う。ビームの向きにも合わせて回す |
+| `skip` | 出さないノード（Effekseer の中の部品）の名前の並び（なくてよい）。確かめ用の仮の部品を外すときに使う |
+
+- `radius` と `length` は、どちらか1つを書きます。
+- 名前の後ろに `_red` を付けた版（`thunder_line_red` など）があれば、試し遊びのページの「設定」の「雷のエフェクト」で「ビームの電気を赤に」を選んだときに、元の名前の代わりに使います（U-66 を決めるため）。大きさの合わせ方（`radius` か `length` か）は、元と同じにします。
+- 試し遊びのページは、ファイルの中の設定を読んで、似せて出します（[`../prototypes/play/effects.js`](../prototypes/play/effects.js)。本物の Effekseer とは、光のにじみ方などが少し違う）。絵は `art/web/effects/` の小さい版を使うので、絵を変えたら、リポジトリの一番上で `python3 art/prepare.py effects` を実行してから、`node build.js` を実行します。
+- 見た目だけで、戦いの結果（強さ）は変わりません。
+- `node check.js` が、ファイルが読めるか、絵の小さい版がそろっているか、`look.fx` の名前と合わせ方がスキルに合っているかを確かめます。
 
 ## ギミック（`gimmicks/`）とアイテム（`items/`）の書き方
 
@@ -236,7 +263,7 @@ JSON は、`{ "名前": 値 }` の形で書く、文字のデータの書き方�
 [`../prototypes/play/`](../prototypes/play/) で、次の順に実行します（Node.js が要ります。Playwright は [`../prototypes/v6_balance/`](../prototypes/v6_balance/) で `npm install` したものを使います）。
 
 1. `node check.js` … 書き方を確かめる。間違いがあれば、ファイルと理由が出ます（すぐ終わる）。`node check.js cards` で、ぷにのステータスの計算結果も表で出ます。`node check.js skills` で、スキルの一覧が出ます。`node check.js enemy-skills` で、敵のスキルの一覧が出ます。`node check.js gimmicks` で、ギミックとアイテムの一覧が出ます
-2. `node build.js` … データを、試し遊びのページ（`index.html`）に入れる。間違いがあれば、ページは書き換えません
+2. `node build.js` … データを、試し遊びのページ（`index.html`）に入れる。間違いがあれば、ページは書き換えません。エフェクトの絵（`art/effects/*/textures/*.png`）を変えたときは、先にリポジトリの一番上で `python3 art/prepare.py effects` を実行します
 3. `node estimate.js` … 自動の対戦で、ステージごとの長さと受けるダメージを見積もる（約30秒。`node estimate.js s001` で1つだけ）。`AIM=people node estimate.js` で、人の遊び方に近い自動の操作（集合をよく使う。D-114）で見積もる（約45秒）
 4. ページを開いて遊ぶ
 

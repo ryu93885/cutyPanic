@@ -3,7 +3,12 @@
   "id": "looks",
   "status": "test",
   "name": "見た目のきまり",
-  "note": "絵の場所は、リポジトリの art/ から書く（型は docs/art_format.md。D-101、D-109）。敵とぷにの絵は、それぞれのデータの look.art に書く。そこが null のときは、ここの defaultArt（絵のない敵・ぷにに使う絵）を使い、それも null なら、今の形（敵は色の体、ぷには白いまる）で出す。敵1号は暫定でボスの絵（ボスの look.art。D-111）。敵2号は、モブ（ボスでない敵）の絵として defaultArt.enemy に入れた（暫定。2026-12-08。D-121）",
+  "note": "絵の場所は、リポジトリの art/ から書く（型は docs/art_format.md。D-101、D-109）。敵とぷにの絵は、それぞれのデータの look.art に書く。そこが null のときは、ここの defaultArt（絵のない敵・ぷにに使う絵）を使い、それも null なら、今の形（敵は色の体、ぷには白いまる）で出す。敵1号は暫定でボスの絵（ボスの look.art。D-111）。敵2号は、モブ（ボスでない敵）の絵として defaultArt.enemy に入れた（暫定。2026-12-08。D-121）。エフェクト（effects）：名前ごとに、Effekseer のファイル（.efkefc。art/ からの場所）と、ゲームの中の大きさの合わせ方を書く（第10版。D-132）。radius は、ファイルの中の何単位をスキルの届く半径（しょうげき波の輪）に合わせるか。length は、ファイルの中の何単位をビームの長さに合わせるか。skip は、出さないノードの名前（確かめ用の仮のレーザーなど）。スキルと敵のスキルの look.fx にここの名前を書くと、使ったときに出る。名前の後ろに _red を付けた版があれば、試し遊びのページの設定「雷のエフェクト」で「ビームの電気を赤に」を選んだときに、そちらを使う（U-66 を決めるため）。ページは、ファイルの中のエディタ用のデータを読み、簡易の再生（art/effects/thunder/tools/preview.py）と同じ近似で出す。Unity では Effekseer for Unity で出す（U-60）",
   "elements": { "mm": "elements/el_mm.png", "ob": "elements/el_ob.png", "tn": "elements/el_tn.png" },
-  "defaultArt": { "enemy": "enemies/enemy02.png", "puni": null }
+  "defaultArt": { "enemy": "enemies/enemy02.png", "puni": null },
+  "effects": {
+    "thunder_skill": { "file": "effects/thunder/thunder_skill.efkefc", "radius": 3 },
+    "thunder_line": { "file": "effects/thunder/thunder_line.efkefc", "length": 10 },
+    "thunder_line_red": { "file": "effects/thunder/thunder_line_preview.efkefc", "length": 10, "skip": ["BeamPreview"] }
+  }
 }

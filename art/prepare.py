@@ -3,6 +3,7 @@
 # 試し遊びのページに入れる小さい版（art/web/）を作る。
 #   python3 art/prepare.py            （全部の絵）
 #   python3 art/prepare.py enemy02    （作る絵の名前に enemy02 を含む絵だけ）
+#   python3 art/prepare.py effects    （エフェクトの絵のページ用の版だけ）
 # 要るもの：Python 3、Pillow、NumPy（pip install pillow numpy）
 #
 # 1枚ずつ、次のようにする。
@@ -12,6 +13,9 @@
 #     手足・角・しっぽなどが体の円から出ている絵は、合わせ方を 'body' にする（体の円だけに合わせる。敵2号）。
 #   - 背景が透明でない絵（チェック模様が描きこまれた絵）は、端からつながっている灰色と白の所を消す。
 # 元の絵は、変えない。作り直すときは、このプログラムを実行し直す。
+#
+# エフェクトの絵（art/effects/<名前>/textures/*.png）は、形を変えずに、ページ用の版（art/web/effects/<名前>/textures/*.webp）
+# だけを作る。長い辺が EFFECT_WEB_MAX より大きい絵は、縦横の比のまま縮める（第10版。エフェクトをページで出すため）。
 import os
 import sys
 import numpy as np
@@ -33,6 +37,29 @@ SPEC = {
     'element': {'side': 512, 'radius': 226, 'web': 256},
     'enemy': {'side': 1024, 'radius': 400, 'web': 512},
 }
+EFFECT_WEB_MAX = 1024
+
+
+def effects(only):
+    root = os.path.join(ART, 'effects')
+    for name in sorted(os.listdir(root)):
+        tex = os.path.join(root, name, 'textures')
+        if not os.path.isdir(tex):
+            continue
+        for f in sorted(os.listdir(tex)):
+            if not f.endswith('.png'):
+                continue
+            dst = os.path.join('web', 'effects', name, 'textures', f[:-4] + '.webp')
+            if only and not any(w in dst for w in only):
+                continue
+            im = Image.open(os.path.join(tex, f)).convert('RGBA')
+            k = min(1.0, EFFECT_WEB_MAX / max(im.size))
+            if k < 1:
+                im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+            path = os.path.join(ART, dst)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            im.save(path, quality=90, method=6)
+            print('%-46s → %-52s %d×%d  %d KB' % (os.path.join('effects', name, 'textures', f), dst, im.width, im.height, os.path.getsize(path) // 1024))
 
 
 def remove_checker(im):
@@ -178,6 +205,7 @@ def main():
         print('%-22s → %-20s 中心 (%.0f, %.0f)、半径 %.0f → %d（%.3f 倍）%s%s  %d KB、web %d KB' % (
             src, dst, cx, cy, r, sp['radius'], scale, note, '  ※端で切れている' if cut > 8 else '',
             os.path.getsize(path) // 1024, os.path.getsize(web) // 1024))
+    effects(only)
 
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { readEffect } = require('./effects.js');   // エフェクト（Effekseer のファイル）を読む（第10版。D-132）
 
 const CONTENT = path.join(__dirname, '..', '..', 'content');
 const ART = path.join(__dirname, '..', '..', 'art');   // 絵（docs/art_format.md。D-101）
@@ -244,6 +245,47 @@ function check(files) {
   for (const k of ELS) checkArt(LF, '属性の印の絵（elements.' + k + '）', ((RL && RL.elements) || {})[k] === undefined ? '' : RL.elements[k]);
   for (const k of ['enemy', 'puni']) checkArt(LF, '絵のないときの絵（defaultArt.' + k + '）', ((RL && RL.defaultArt) || {})[k] === undefined ? '' : RL.defaultArt[k]);
   for (const dir of ['enemies', 'punis']) for (const [, x] of by[dir]) checkArt(x.file, '絵（look.art）', ((x.obj.look || {}).art === undefined) ? null : x.obj.look.art);
+  // エフェクト（第10版。D-132）：rules/looks.json の effects に、名前ごとに Effekseer のファイル（.efkefc。art/ からの場所）と、
+  // ゲームの中の大きさの合わせ方（radius：スキルの届く半径に合わせる、ファイルの中の長さ。length：ビームの長さに合わせる長さ）を書く。
+  // スキルと敵のスキルの look.fx に名前を書くと、使ったときに出る。ページは、ファイルの中の設定を読んで出す（effects.js）
+  const FXS = (RL && RL.effects) || {};
+  if (RL && RL.effects !== undefined && (!RL.effects || typeof RL.effects !== 'object' || Array.isArray(RL.effects))) E(LF, 'エフェクト（effects）は、名前ごとの { "file": …, "radius" か "length": … }');
+  for (const [k, d] of Object.entries(FXS)) {
+    const w = 'エフェクト（effects.' + k + '）';
+    if (!/^[a-z0-9_]+$/.test(k)) E(LF, w + 'の名前は、半角の小文字・数字・_');
+    if (!d || typeof d !== 'object') { E(LF, w + 'は { "file": …, … }'); continue; }
+    if (typeof d.file !== 'string' || !/^[a-z0-9_]+(\/[a-z0-9_]+)*\.efkefc$/.test(d.file)) { E(LF, w + 'の file は、art/ からの .efkefc の場所（"effects/thunder/thunder_skill.efkefc" など）'); continue; }
+    if ((d.radius === undefined) === (d.length === undefined)) E(LF, w + 'には、radius（スキルの届く半径に合わせる、ファイルの中の長さ）か length（ビームの長さに合わせる長さ）のどちらか1つを書く');
+    for (const n of ['radius', 'length']) if (d[n] !== undefined && !(isNum(d[n]) && d[n] > 0 && d[n] <= 100)) E(LF, w + 'の ' + n + ' は、0より大きく100までの数');
+    if (d.skip !== undefined && (!Array.isArray(d.skip) || d.skip.some((s) => typeof s !== 'string'))) E(LF, w + 'の skip は、出さないノードの名前の並び');
+    const base = /_red$/.test(k) ? FXS[k.slice(0, -4)] : null;   // 名前_red は、設定で「赤」を選んだときに使う版（U-66）。合わせ方は元と同じにする
+    if (base && (base.radius === undefined) !== (d.radius === undefined)) E(LF, w + 'は ' + k.slice(0, -4) + ' の赤の版なので、radius か length かを同じにする');
+    if (!fs.existsSync(path.join(ART, d.file))) { E(LF, w + 'のファイルがない：art/' + d.file); continue; }
+    let r;
+    try { r = readEffect(ART, d.file, d.skip); } catch (err) { E(LF, w + 'のファイルを読めない：art/' + d.file + '（' + err.message + '）'); continue; }
+    if (!r.nodes.length) E(LF, w + 'に、ページで出せるノードがない');
+    for (const m of r.warns) warns.push(LF + '：' + w + '：' + m);
+    for (const t of r.textures) {
+      if (!fs.existsSync(path.join(ART, t))) E(LF, w + 'の絵のファイルがない：art/' + t);
+      else if (!fs.existsSync(path.join(ART, 'web', t.replace(/\.png$/, '.webp')))) E(LF, w + 'の絵の、ページに入れる小さい版がない：art/web/' + t.replace(/\.png$/, '.webp') + '（python3 art/prepare.py effects で作る）');
+    }
+  }
+  // スキルと敵のスキルの見た目（look）：fx は、上の effects の名前。ぷにのスキルは radius のもの（ユニットのまわりに出す）。
+  // 敵のスキルは、ビーム（beam）を含むなら length のもの、振動・落下（quake、drop）を含むなら radius のもの
+  const checkFx = (f, o, enemy) => {
+    if (o.look === undefined) return;
+    if (!o.look || typeof o.look !== 'object' || Array.isArray(o.look)) { E(f, '見た目（look）は { "fx": エフェクトの名前 }'); return; }
+    const k = o.look.fx;
+    if (k === undefined) return;
+    if (!Object.prototype.hasOwnProperty.call(FXS, k)) { E(f, 'エフェクト（look.fx）がない：' + k + '（rules/looks.json の effects に書いた名前）'); return; }
+    const parts = (Array.isArray(o.effects) ? o.effects : []).map((fx) => fx && fx.part);
+    const byLen = !!FXS[k] && FXS[k].length !== undefined;
+    if (!enemy && byLen) E(f, 'ぷにのスキルのエフェクト（look.fx）は、radius で大きさを合わせるもの（ユニットのまわりに出す）');
+    if (enemy && byLen && !parts.includes('beam')) E(f, 'length で大きさを合わせるエフェクト（look.fx）は、ビーム（beam）を含む敵のスキルに使う');
+    if (enemy && !byLen && !parts.some((p) => p === 'quake' || p === 'drop')) E(f, 'radius で大きさを合わせるエフェクト（look.fx）は、振動・落下（quake、drop）を含む敵のスキルに使う');
+  };
+  for (const [, x] of by.skills) checkFx(x.file, x.obj, false);
+  for (const [, x] of by.enemy_skills) checkFx(x.file, x.obj, true);
   // 敵のスキル（攻撃の仕方。D-100）：敵のスキルの部品を並べる。敵は、ファイルの skills に書いた順に使う
   for (const [id, x] of by.enemy_skills) {
     const o = x.obj, f = x.file;

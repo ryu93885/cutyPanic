@@ -9,9 +9,9 @@
 | `elements/` | 属性の印の絵（512×512。`el_mm.png` まんまる、`el_ob.png` おばか、`el_tn.png` 短足） |
 | `enemies/` | 敵の絵（1024×1024。`enemy01.png` 敵1号：暫定でボスの絵。D-111。`enemy02.png` 敵2号：暫定でモブ（ボスでない敵）の絵。D-121） |
 | `punis/` | キャラクター（ぷに）の絵（まだない） |
-| `web/` | 試し遊びのページに入れる小さい版（WebP。属性の印は256、敵は512） |
-| `effects/` | エフェクト（Effekseer）。`effects/thunder/` 雷（スキル用と、敵のビームにまとわせる電気。D-124〜D-129）。使い方は、それぞれのフォルダの README |
-| `prepare.py` | 元の絵から、型に合わせた絵と小さい版を作るプログラム |
+| `web/` | 試し遊びのページに入れる小さい版（WebP。属性の印は256、敵は512。第10版から、エフェクトの絵 `web/effects/` も：長い辺が1024より大きい絵だけ、1024に縮める。D-132） |
+| `effects/` | エフェクト（Effekseer）。`effects/thunder/` 雷（スキル用と、敵のビームにまとわせる電気。D-124〜D-129）。第10版から、試し遊びのページにも出す（D-132）。使い方は、それぞれのフォルダの README |
+| `prepare.py` | 元の絵から、型に合わせた絵と小さい版を作るプログラム。エフェクトの絵は、形を変えずに小さい版（`web/effects/`）だけを作る |
 
 ## 絵を足す・直す
 
@@ -23,7 +23,7 @@
    python3 art/prepare.py
    ```
 
-   1枚だけ作り直すときは、作る絵の名前の一部を付ける（例：`python3 art/prepare.py enemy02`）。
+   1枚だけ作り直すときは、作る絵の名前の一部を付ける（例：`python3 art/prepare.py enemy02`）。エフェクトの絵（`effects/*/textures/*.png`）の小さい版だけを作り直すときは、`python3 art/prepare.py effects`。
 
 4. データに、絵の場所を書く。
    - 敵とぷに：それぞれのデータの `look.art`（例：`"enemies/enemy01.png"`）。
@@ -49,6 +49,7 @@
 | `effects/thunder/original/thunder_original.efkefc`、`effects/thunder/original/thunder_original.efk` | ユーザー（Effekseer で作った元の雷のエフェクト） | 雷のエフェクトの相談（U-65）で受け取った | このプロジェクトの中で使う | 受け取ったまま入れた（元の名前は `雷.efkefc`、`雷.efk`）。中の絵の場所は、ユーザーの PC のダウンロードのフォルダ（`../../../Downloads/`）を指したままなので、このフォルダで開いても絵は出ない。`雷.efkpkg` は、この2つと上の2枚の絵をまとめたものなので、入れていない |
 | `effects/thunder/textures/bolt_sheet_blue.png`、`bolt_sheet_red.png`、`arc_sheet.png`、`glow_soft.png`、`ring_soft.png`、`spark_star.png`、`beam_preview.png`、`effects/thunder/preview/*.png` | このプロジェクト（Claude が `effects/thunder/tools/` のプログラムで描いた。D-126、D-131） | 2026-12-09（`bolt_sheet_*.png` は第2版で足した） | このプロジェクトの中で自由に使ってよい | 外から持ってきた絵や素材は使っていない。`preview/skill_*.png` には、受け取った2枚の絵も写っている（その絵の決まりにも従う）。`preview/line_*.png`、`preview/line_preview_*.png` には写っていない |
 | `effects/thunder/*.efkefc` | このプロジェクト（Claude が `effects/thunder/tools/build_thunder.py` で書いた。ユーザーの元のエフェクトをもとにした） | 2026-12-09（第1版）、2026-12-10（第2版。D-131） | このプロジェクトの中で使う | 受け取った2枚の絵を使うのは `thunder_skill.efkefc` だけ（その絵の決まりにも従う）。レーザー用の2つは、第2版から使っていない |
+| `web/effects/thunder/textures/*.webp` | 上の `effects/thunder/textures/*.png` から、`prepare.py` で作った（`python3 art/prepare.py effects`） | 2026-12-10 | 元の絵と同じ（`thunder_bolt.webp`、`thunder_spark.webp` は OpenAI の利用規約。ほかは、このプロジェクトの中で自由に使ってよい） | WebP（質 90）に変えただけ。長い辺が1024より大きい `thunder_bolt`（1536×1024 → 1024×683）と `thunder_spark`（1672×941 → 1024×576）だけ、縦横の比のまま縮めた。切り取りはしていない。元の絵は変えていない（U-57）。試し遊びのページ（第10版。D-132）に入れる |
 | `licenses/openai_terms_of_use_ja_2026-01-01.txt` | OpenAI（OpenAI OpCo, LLC）の利用規約（日本語版。2026年1月1日発効） | 2026-12-09 に受け取った（ユーザーが保存して送ったもの） | 規約の文書（ライセンスの文書の代わりとして入れる。CLAUDE.md） | 受け取ったまま入れた（UTF-8、改行は CRLF。改行が変わらないように、`.gitattributes` で `art/licenses/**` を `-text` にした）。元の名前は「chatGPT利用規約.txt」。sha256 の頭16けた：`e1609c9862b29efc`。規約が従うように書いている「共有及び公開に関するポリシー」「使用に関するポリシー」は別のページで、入っていない（U-67） |
 
 `web/` の絵は、試し遊びのページ（[`../prototypes/play/index.html`](../prototypes/play/index.html)。`build.js` が入れる）と、ぷにの動きの試作（[`../prototypes/puni_motion/images.js`](../prototypes/puni_motion/images.js)。`make_images.js` が作る）に、文字に変えて入れています。テストプレー用のページの説明のページ（[`../testplay/index.html`](../testplay/index.html)。D-112）は、`web/` の絵をそのまま読んでいます。使い方の決まりは、元の絵と同じです。
